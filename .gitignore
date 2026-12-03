@@ -1,0 +1,12 @@
+/target
+**/target
+build/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Ignore scratch visual diffs and ad-hoc snapshots; keep checked-in docs images.
+*.png
+!docs/images/*.png
+!assets/*.png
