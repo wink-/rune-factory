@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.1
+
+- Grid search now finds rows containing every space-separated term, in any order and across columns. For example, `off port` matches Aster Office shipments to Portland. The same rule applies to the browser demo, local grids and database-backed Dispatch.
+
 ## 0.3.0
 
 - Released the Factory CLI and the Rune Builder skill under MIT. Generated projects include the license. The starter version remains independent at 0.1.0.

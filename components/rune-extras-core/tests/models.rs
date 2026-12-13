@@ -23,6 +23,40 @@ fn data(rows: Vec<Item>) -> Result<Data<Item>, String> {
     )
 }
 #[test]
+fn search_requires_every_term_in_one_row_and_rechecks_changes() {
+    let mut d = data(vec![
+        ("Aster Office".into(), 128),
+        ("Field Office".into(), 84),
+        ("Aster Studio".into(), 12),
+    ])
+    .unwrap();
+    d.search("off");
+    assert_eq!(d.len(), 2);
+    d.search("off 12");
+    assert_eq!(d.len(), 1);
+    assert_eq!(d.id(0), "Aster Office");
+    d.search("  12\t OFF   ast ");
+    assert_eq!(d.len(), 1);
+    d.search("12 off missing");
+    assert!(d.is_empty());
+    d.search("12 off");
+    d.sort("stock", false).unwrap();
+    d.edit("Field Office", "stock", "12").unwrap();
+    d.edit("Aster Office", "stock", "9").unwrap();
+    d.insert(("Home Office".into(), 112)).unwrap();
+    assert_eq!(d.len(), 2);
+    assert_eq!(d.id(0), "Field Office");
+    assert_eq!(d.id(1), "Home Office");
+    d.set_filter(|r| r.1 > 100);
+    assert_eq!(d.len(), 1);
+    d.clear_filter();
+    d.search("off ast");
+    assert_eq!(d.len(), 1);
+    assert_eq!(d.id(0), "Aster Office");
+    d.search(" \t ");
+    assert_eq!(d.len(), d.total());
+}
+#[test]
 fn predicate_and_search_compose_across_inserts_and_edits() {
     let mut d = data(vec![("a".into(), 2), ("b".into(), 9)]).unwrap();
     d.sort("stock", true).unwrap();

@@ -30,6 +30,14 @@ export async function interactions(env) {
     return n > 0 && n < 100000;
   });
   assert(await page.getByRole("gridcell", { name: "Montréal" }).count() > 0);
+  for (const query of ["off port", "  PORT   Off  "]) {
+    await press("Control+a");
+    await page.keyboard.type(query);
+    await until(() => window.readDispatch().state.rows === 1212);
+    assert.equal((await read()).state.first, "SH-000010");
+  }
+  await page.keyboard.type(" impossible");
+  await until(() => window.readDispatch().state.rows === 0);
   await press("Control+a");
   await page.keyboard.type("SH-000042");
   await until(() => window.readDispatch().state.rows === 1);

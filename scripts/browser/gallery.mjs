@@ -48,6 +48,12 @@ try {
   await page.getByRole("link",{name:/live grid/}).click();
   await page.getByRole("gridcell",{name:"SH-000000",exact:true}).waitFor({timeout:60000});
   await page.keyboard.press("Control+f");
+  await page.keyboard.type("off port");
+  for(const id of ["SH-000000","SH-000001"]) {
+    await page.getByRole("gridcell",{name:id,exact:true}).waitFor({state:"hidden",timeout:10000});
+  }
+  await page.getByRole("gridcell",{name:"SH-000010",exact:true}).waitFor({timeout:10000});
+  await page.keyboard.press("Control+a");
   await page.keyboard.type("SH-000042");
   await page.getByRole("gridcell",{name:"SH-000042",exact:true}).waitFor();
   await page.getByRole("gridcell",{name:"SH-000000",exact:true}).waitFor({state:"hidden"});

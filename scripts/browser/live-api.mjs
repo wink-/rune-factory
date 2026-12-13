@@ -33,6 +33,21 @@ export async function restore(original) {
 export function median(array,p=.5) {
   return Math.round([...array].sort((a,b)=>a-b)[Math.ceil(array.length*p)-1]*10)/10;
 }
+export async function multiTermSearch() {
+  const {rows}=await (await api("shipments?q=off+port",null,reader)).json();
+  assert.equal(rows.length,100);
+  assert.equal(rows[0].id,"SH-000010");
+  assert(rows.every(r=>r.client==="Aster Office" && r.destination==="Portland"));
+  const groups=await (await api("groups?group=status&q=off+port",null,reader)).json();
+  const result=await (await api("grid/query",{
+    dataset:"dispatch",search:"  PORT   Off  ",summary:true
+  },reader)).json();
+  assert.equal(result.summary.count,12121);
+  assert.equal(groups.reduce((n,g)=>n+g.shipments,0),result.summary.count);
+  assert.deepEqual(result.rows.slice(0,100).map(r=>r.id),rows.map(r=>r.id));
+  // LIKE wildcards in a term are literal characters.
+  assert.equal((await (await api("shipments?q=off+%25",null,reader)).json()).rows.length,0);
+}
 export async function contract() {
   await api("shipments",null,"wrong",401);
   const {rows,editor:canEdit}=await page();
@@ -63,6 +78,7 @@ export async function contract() {
   assert(combined.slice(1).every((r,i)=>combined[i].cents>r.cents || (combined[i].cents===r.cents && combined[i].id>r.id)));
   const narrow=await page("q=SH-999999");
   assert.deepEqual(narrow.rows.map(r=>r.id),["SH-999999"]);
+  await multiTermSearch();
   const groups=await (await api("groups?group=status")).json();
   const total=groups.reduce((a,g)=>a+g.shipments,0);
   assert.equal(total,1000000);

@@ -8,6 +8,21 @@ fn bind(sql: &mut Sql, col: &Field, value: &str) {
     }
 }
 
+/// Append one literal substring condition per term to a query with a lowercase
+/// `searchable` column. Both shipment pages and Workbench use this predicate.
+pub fn push_search(sql: &mut QueryBuilder<'_, Postgres>, search: &str) {
+    for term in search.split_whitespace() {
+        let escaped = term
+            .to_lowercase()
+            .replace('!', "!!")
+            .replace('%', "!%")
+            .replace('_', "!_");
+        sql.push(" AND searchable LIKE ")
+            .push_bind(format!("%{escaped}%"))
+            .push(" ESCAPE '!'");
+    }
+}
+
 pub(crate) fn conditions(sql: &mut Sql, user: &Access, src: &Source, q: &Query, expanded: bool) {
     sql.push(" FROM (SELECT version");
     for col in &src.schema.fields {
@@ -25,18 +40,7 @@ pub(crate) fn conditions(sql: &mut Sql, user: &Access, src: &Source, q: &Query, 
         .push_bind(user.tenant.clone()).push(" AND dataset=").push_bind(q.dataset.clone());
     }
     sql.push(") AS records WHERE true");
-    if !q.search.trim().is_empty() {
-        let escaped = q
-            .search
-            .trim()
-            .to_lowercase()
-            .replace('!', "!!")
-            .replace('%', "!%")
-            .replace('_', "!_");
-        sql.push(" AND searchable LIKE ")
-            .push_bind(format!("%{escaped}%"))
-            .push(" ESCAPE '!'");
-    }
+    push_search(sql, &q.search);
     for rule in &q.filters {
         let col = src.schema.field(&rule.key).expect("validated column");
         let key = &col.key;

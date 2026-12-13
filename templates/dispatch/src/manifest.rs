@@ -46,22 +46,13 @@ impl Filter {
         }
         sql.push(" WHERE true");
         let q = self.q.trim();
-        if !q.is_empty() {
-            if q.len() == 9
-                && q.get(..3).is_some_and(|p| p.eq_ignore_ascii_case("SH-"))
-                && q[3..].bytes().all(|b| b.is_ascii_digit())
-            {
-                sql.push(" AND id=").push_bind(q.to_ascii_uppercase());
-            } else {
-                let escaped = q
-                    .to_lowercase()
-                    .replace('!', "!!")
-                    .replace('%', "!%")
-                    .replace('_', "!_");
-                sql.push(" AND searchable LIKE ")
-                    .push_bind(format!("%{escaped}%"))
-                    .push(" ESCAPE '!'");
-            }
+        if q.len() == 9
+            && q.get(..3).is_some_and(|p| p.eq_ignore_ascii_case("SH-"))
+            && q[3..].bytes().all(|b| b.is_ascii_digit())
+        {
+            sql.push(" AND id=").push_bind(q.to_ascii_uppercase());
+        } else {
+            rune_laravel::push_search(sql, q);
         }
         if include_group && !self.value.is_empty() {
             sql.push(" AND ")

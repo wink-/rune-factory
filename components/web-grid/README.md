@@ -4,6 +4,8 @@ For persistent edits and server-side search, use [Dispatch with Laravel Rust](..
 
 Dispatch runs the [Rune Extras grid](../rune-extras/src/grid.rs), its Rust data model and its shortcut registry in WebAssembly. JavaScript chooses the download, starts Rune and optionally fetches a shipment snapshot. The browser renders the same Rune view that the offline Rust test exercises.
 
+Try `off port` in the [live grid](https://wink-.github.io/rune-factory/dispatch/?renderer=cpu). It finds **Aster Office** shipments to **Portland**. Each word can match part of any column in the same row. Order, case and extra spaces do not matter. Add `air` to narrow the results to air shipments.
+
 ![Dispatch with a pinned shipment column in the roomy dark theme](../../docs/gallery/dispatch-web.png)
 
 ## Run it locally

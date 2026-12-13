@@ -27,7 +27,7 @@ On a fresh load the browser can display the first authorized rows in a read-only
 
 | Action | Behavior |
 | --- | --- |
-| Search or sort | Search covers the database. Each page uses a cursor, with shipment ID breaking sort ties. Previous returns to an earlier cursor. A new search or sort starts at page one. |
+| Search or sort | Search covers the database. Each term must match the same row, in any order. Try `off port` for Aster Office shipments to Portland. Each page uses a cursor, with shipment ID breaking sort ties. Previous returns to an earlier cursor. A new search or sort starts at page one. |
 | Click, Shift-click or Shift + arrow | Extend a rectangular selection within the current page. Copy as tab-separated text. |
 | Double-click or Enter | Edit Units or Freight. Enter commits and Escape cancels. Units range from 1 to 9,999. Freight uses integer cents up to $20,000,000. |
 | Ctrl/Cmd + V | Paste a rectangular block starting at the selection, or fill it with one value. Every edited cell must be writable. The transaction succeeds or fails as a unit. |
