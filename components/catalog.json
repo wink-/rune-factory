@@ -23,11 +23,11 @@
       "title": "Data grid",
       "api": "Grid<R>",
       "native": "Table, TableState, Cell",
-      "features": "Typed sorting, density, configurable search and inline highlights, editable cells, layout JSON and TSV. Windowed mode adds rectangular selection and server-owned sorting and search.",
+      "features": "Typed sorting, density, configurable search and inline highlights, editable cells, configurable column persistence, layout JSON and TSV. Windowed mode adds rectangular selection and server-owned sorting and search.",
       "limits": "The host supplies remote pages, validates writes and owns storage, clipboard paste and conflict handling.",
       "maturity": "Reusable",
       "source": "grid.rs",
-      "modules": ["grid/window.rs", "grid/search.rs"],
+      "modules": ["grid/window.rs", "grid/search.rs", "grid/layout.rs"],
       "reuse": "orders",
       "scenes": [
         "services",

@@ -8,7 +8,9 @@ Try `off port` in the [live grid](https://wink-.github.io/rune-factory/dispatch/
 
 ![Dispatch with a pinned shipment column in the roomy dark theme](../../docs/gallery/dispatch-web.png)
 
-Open **All terms** at the right of the search field to choose **Phrase** or turn off **Highlight matches**. The defaults are All terms and highlighting on. The demo saves these preferences in this browser and clears the search text on reload. Open **Columns** to sort or hide a column. Escape closes either panel.
+Open **All terms** at the right of the search field to choose **Phrase** or turn off **Highlight matches**. The defaults are All terms and highlighting on. The demo saves these preferences in this browser and clears the search text on reload. Escape closes either panel.
+
+Drag a header divider to resize columns, drag a header to reorder it, or open **Columns** to hide or show a column. Dispatch remembers these changes automatically in this browser when local storage is available. The sample, API snapshot and live shipment grid each have a separate layout. **Columns → Reset columns** restores the starting widths, order and visibility without clearing the active search or sort. See [column persistence](../README.md#column-persistence) for per-grid defaults.
 
 ## Run it locally
 

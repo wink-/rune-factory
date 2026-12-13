@@ -20,6 +20,18 @@ The search field defaults to **All terms** and **Highlight matches**. Use its me
 
 For styled text cells use `with_text_style` and `GridText::new(color)`. Custom `with_renderer` elements own their content. Use `highlight_matches` with a `SearchQuery` to mark text inside a custom element. Windowed hosts must apply the selected mode on the server.
 
+## Column persistence
+
+By default, `Grid` includes user-adjusted widths, order and hidden column IDs in `column_preferences()`. Flexible columns keep adapting to the available space until someone resizes them. The **Columns** menu follows the header order. **Reset columns** restores the declared widths, order and visibility.
+
+Choose what to remember when building each grid. For example, `Grid::new("orders", data).with_column_persistence(ColumnPersistence { widths: false, ..Default::default() })` remembers order and visibility while letting widths start fresh each session. The three flags are `widths`, `order` and `hidden`. Use `ColumnPersistence::NONE` for a temporary grid. These settings leave resizing, reordering, hiding and explicit saved views available.
+
+The host owns storage. [Dispatch](web-grid/src/browser.rs) uses browser local storage. For another host, scope each key to the user and grid, and follow these steps.
+
+1. Load a `ColumnPreferences` value and call `grid.restore_columns(&saved)` before the first frame. Invalid layouts leave the grid untouched.
+2. Keep a copy of `grid.column_preferences()`. After pointer release, check `grid.columns_changed(&saved)` before taking a fresh snapshot. Skip storage entirely for `ColumnPersistence::NONE`.
+3. Remove the saved value when the new snapshot is empty. Otherwise serialize it with Serde. Only column IDs and explicit widths belong in these preferences. Use `grid.layout()` and `grid.restore(&layout)` for full saved views that also include sorting, pinning and search options.
+
 ## Choose a dependency
 
 - [Rune Charts and Dashboard](rune-charts/README.md) provide single plots, sparklines, linked selections and two resizable panels. Enable the optional `dashboard` feature of `rune-grid` to use them with the remote grid.

@@ -1,5 +1,6 @@
 use super::dispatch::{State, view};
 use rune::{App, AppSpec, Runtime};
+use rune_extras::{ColumnPersistence, ColumnPreferences};
 use std::cell::RefCell;
 use wasm_bindgen::prelude::{JsValue, wasm_bindgen};
 use web_sys::{UrlSearchParams, Window};
@@ -14,6 +15,17 @@ fn param(window: &Window, name: &str) -> Option<String> {
 }
 const SEARCH: &str = "dispatch.search.v1";
 const PROFILE: &str = "dispatch.keys.v1";
+
+// Scope preferences by data source, independently of renderer or sample row count.
+fn column_key(s: &State) -> &'static str {
+    if s.live.is_some() {
+        "dispatch.columns.v1.live"
+    } else if s.snapshot {
+        "dispatch.columns.v1.snapshot"
+    } else {
+        "dispatch.columns.v1.sample"
+    }
+}
 
 // Instrument only explicit test URLs. The regular grid never walks the element tree.
 #[derive(Default)]
@@ -51,6 +63,14 @@ fn prepare(start: f64, mut s: State) -> State {
         && let Ok(options) = serde_json::from_str(&prefs)
     {
         s.grid.set_search_options(options);
+    }
+    if s.grid.column_persistence() != ColumnPersistence::NONE
+        && let Ok(Some(store)) = w.local_storage()
+        && let Ok(Some(raw)) = store.get_item(column_key(&s))
+        && !serde_json::from_str(&raw).is_ok_and(|prefs| s.grid.restore_columns(&prefs).is_ok())
+    {
+        // Ignore corrupt data or a removed column without losing other preferences.
+        let _ = store.remove_item(column_key(&s));
     }
     s
 }
@@ -116,6 +136,7 @@ pub fn start(snapshot: Option<String>, session: Option<String>) -> Result<(), Js
     }
     let mut previous = String::new();
     let mut last_options = None;
+    let mut last_columns: Option<ColumnPreferences> = None;
     app.on_frame_drawn(move |rt| {
         if live {
             super::live::publish(rt, &mut previous);
@@ -131,7 +152,23 @@ pub fn start(snapshot: Option<String>, session: Option<String>) -> Result<(), Js
                 el.remove();
             }
         }
-        let options = rt.state.grid.search_options();
+        // Save the final divider position, not intermediate steps in a drag.
+        let grid = &rt.state.grid;
+        if !rt.pressing() && grid.column_persistence() != ColumnPersistence::NONE {
+            let previous = last_columns.get_or_insert_with(|| grid.column_preferences());
+            if grid.columns_changed(previous) {
+                *previous = grid.column_preferences();
+                if let Ok(Some(store)) = w.local_storage() {
+                    let key = column_key(&rt.state);
+                    if previous.is_empty() {
+                        let _ = store.remove_item(key);
+                    } else if let Ok(raw) = serde_json::to_string(previous) {
+                        let _ = store.set_item(key, &raw);
+                    }
+                }
+            }
+        }
+        let options = grid.search_options();
         if last_options
             .replace(options)
             .is_some_and(|old| old != options)

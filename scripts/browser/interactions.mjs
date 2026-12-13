@@ -75,9 +75,20 @@ export async function interactions(env) {
   await until(() => window.readDispatch().state.searchKey === "Ctrl+J");
   await press("Escape");
   await until(() => !window.readDispatch().state.settings);
+  // Reload with a hidden field and a customized shortcut. The query and sample edits are temporary.
+  await button("Columns");
+  await button("Hide Service");
+  const serviceToggle = label => page.getByRole("button", {name: label + " Service", exact: true});
+  await serviceToggle("Show").waitFor({timeout: 4000});
   await page.reload({ waitUntil: "domcontentloaded" });
   await until(() => window.readDispatch?.().state?.searchKey === "Ctrl+J");
   await page.waitForTimeout(1200);
+  await button("Columns");
+  await serviceToggle("Show").waitFor({timeout: 4000});
+  await button("Reset columns");
+  await serviceToggle("Hide").waitFor({timeout: 4000});
+  await press("Escape");
+  await serviceToggle("Hide").waitFor({state:"hidden",timeout: 4000});
   await press("Control+j");
   await until(() => window.readDispatch().state.focus === "input");
   await page.keyboard.type("SH-000042");

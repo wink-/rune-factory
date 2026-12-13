@@ -19,6 +19,7 @@ fn source(name: &str) -> Result<&'static str> {
         "grid.rs",
         "grid/window.rs",
         "grid/search.rs",
+        "grid/layout.rs",
         "query.rs",
         "form.rs",
         "tree.rs",

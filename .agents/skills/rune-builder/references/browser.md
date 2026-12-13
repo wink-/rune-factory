@@ -2,7 +2,7 @@
 
 For an existing Rune project, confirm the locked revision and read that revision's WEB.md. In Rune Factory, the working examples are `components/web-grid` and `templates/dispatch`. Look for those directories in the checkout, since the installed skill has no bundled application or Cargo cache.
 
-Check `components/COMPATIBILITY.md` before promising a widget works on the web. Compiling the library for WASM only proves that the code type-checks. For an exported grid, include `code` and every module in `sources`, including `grid/window.rs` and `grid/search.rs` from `rf extras grid --json`.
+Check `components/COMPATIBILITY.md` before promising a widget works on the web. Compiling the library for WASM only proves that the code type-checks. For an exported grid, include `code` and every module in `sources`, including `grid/window.rs`, `grid/search.rs` and `grid/layout.rs` from `rf extras grid --json`.
 
 For plots tied to the grid, see [charts and linked grids](charts.md). Dispatch commands separately from frame observations so an unchanged drawing cannot suppress a request.
 

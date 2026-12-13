@@ -4,18 +4,8 @@ use rune_kit_core::{
     Button, ButtonVariant, Cell, Kit, SortDir, Table, TableColumn, TableState, TableStyle,
     TextInput,
 };
-use serde::{Deserialize, Serialize};
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct GridLayout {
-    pub order: Vec<String>,
-    pub hidden: Vec<String>,
-    pub widths: Vec<(String, f32)>,
-    pub sort: Option<(String, bool)>,
-    pub pin_first: bool,
-    #[serde(default)]
-    pub search_options: GridSearchOptions,
-}
+mod layout;
+pub use layout::{ColumnPersistence, ColumnPreferences, GridLayout};
 mod search;
 pub use search::{GridSearchOptions, GridText, highlight_matches};
 mod window;
@@ -32,6 +22,7 @@ pub struct Grid<R> {
     key: String,
     data: Data<R>,
     table: TableState,
+    persistence: ColumnPersistence,
     search: TextEdit,
     search_options: GridSearchOptions,
     search_menu: bool,
@@ -50,6 +41,7 @@ impl<R: Clone + 'static> Grid<R> {
             key: key.into(),
             data,
             table: TableState::new().key(key).multi_select(true),
+            persistence: ColumnPersistence::default(),
             search: TextEdit::default(),
             search_options: GridSearchOptions::default(),
             search_menu: false,
@@ -231,74 +223,6 @@ impl<R: Clone + 'static> Grid<R> {
             })
             .collect()
     }
-    pub fn layout(&self) -> GridLayout {
-        let columns = self.data.columns();
-        GridLayout {
-            order: self.table.column_order().to_vec(),
-            hidden: columns
-                .iter()
-                .filter(|c| self.table.is_column_hidden(c.id))
-                .map(|c| c.id.into())
-                .collect(),
-            widths: columns
-                .iter()
-                .filter_map(|c| self.table.column_width(c.id).map(|w| (c.id.into(), w)))
-                .collect(),
-            sort: self
-                .table
-                .sort()
-                .map(|(id, d)| (id.into(), d == SortDir::Descending)),
-            pin_first: self.pin,
-            search_options: self.search_options,
-        }
-    }
-    /// Reject stale IDs and layouts with no visible columns before changing the grid.
-    pub fn restore(&mut self, l: &GridLayout) -> Result<(), String> {
-        let valid = |id: &String| self.data.column(id).is_some();
-        if !l.order.iter().all(valid)
-            || !l.hidden.iter().all(valid)
-            || l.order
-                .iter()
-                .collect::<std::collections::HashSet<_>>()
-                .len()
-                != l.order.len()
-            || self
-                .data
-                .columns()
-                .iter()
-                .all(|c| l.hidden.iter().any(|id| id == c.id))
-            || l.widths
-                .iter()
-                .any(|(id, w)| !valid(id) || !w.is_finite() || !(1.0..=10000.0).contains(w))
-            || l.sort
-                .as_ref()
-                .is_some_and(|(id, _)| !valid(id) || l.hidden.contains(id))
-        {
-            return Err("Layout does not match the grid schema".into());
-        }
-        self.draft = None;
-        self.message.clear();
-        self.pin = l.pin_first;
-        self.set_search_options(l.search_options);
-        self.table.set_column_order(l.order.clone());
-        for c in self.data.columns() {
-            self.table.show_column(c.id);
-            self.table.reset_column_width(c.id);
-        }
-        for id in &l.hidden {
-            self.table.hide_column(id);
-        }
-        for (id, w) in &l.widths {
-            self.table.set_column_width(id, *w);
-        }
-        if let Some((id, desc)) = &l.sort {
-            self.sort(id, *desc)?
-        } else {
-            self.table.clear_sort();
-            self.data.reset_order();
-        }
-        Ok(())
-    }
     pub fn selected_tsv(&self) -> String {
         let cols = self.table.visible_columns(&self.columns());
         self.data.tsv(
@@ -448,7 +372,18 @@ impl<R: Clone + 'static> Grid<R> {
             .max_h(316.)
             .padding(2.)
             .scroll(Default::default());
-        for c in self.data.columns() {
+        // Include hidden columns in their original slots when following a header drag.
+        let mut columns: Vec<_> = self.data.columns().iter().collect();
+        let order = self.table.column_order();
+        if !order.is_empty() {
+            let positions: std::collections::HashMap<_, _> = order
+                .iter()
+                .enumerate()
+                .map(|(index, id)| (id.as_str(), index))
+                .collect();
+            columns.sort_by_key(|c| positions.get(c.id).copied().unwrap_or(usize::MAX));
+        }
+        for c in columns {
             let id = c.id;
             let hidden = self.table.is_column_hidden(id);
             let sort = self.table.sort().filter(|(key, _)| *key == id);
@@ -508,7 +443,15 @@ impl<R: Clone + 'static> Grid<R> {
                     ),
             );
         }
-        options
+        options.child(
+            Button::new("Reset columns")
+                .variant(ButtonVariant::Outline)
+                .disabled(!self.has_column_changes())
+                .help("Restore the original widths, order and visibility")
+                .on_press(move |s: &mut S| (b.edit)(s).reset_columns())
+                .build(k)
+                .key(format!("{}-reset-columns", self.key)),
+        )
     }
     pub fn view<S: 'static>(s: &S, k: &Kit, b: Bind<S, Self>, name: &str, compact: bool) -> El {
         Self::with_density(s, k, b, name, compact, crate::design::Density::Comfortable)

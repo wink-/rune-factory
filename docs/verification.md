@@ -1,6 +1,6 @@
 # Windows verification for Rune Factory
 
-## 0.3.2 release checks
+## 0.3.3 release checks
 
 The [workflow](../.github/workflows/ci.yml) runs Windows desktop and browser jobs in parallel. The desktop job exercises the offline gate, installs the CLI and skill, checks their versions and compiles the grid, keyboard and design examples in a fresh project. The browser job builds both WebAssembly variants and runs Chromium on synthetic datasets through 100,000 rows. Workbench uses local stub responses to check command availability, focus, inspection opt-in, failure recovery and redaction.
 
@@ -12,12 +12,12 @@ pwsh -NoProfile -File scripts/package-factory.ps1
 pwsh -NoProfile -File scripts/package-gallery.ps1 -Setup
 ```
 
-The first script runs the full repository gate and checks the extracted release CLI by creating, verifying and inspecting a fresh starter. The second runs the browser tests, renders the examples and checks mobile layout, scene selection and live filtering against the extracted gallery. Both write archives and SHA-256 sidecars in `build/packages/rune-factory-0.3.2/`. Each archive has its own file checksums, license and dependency notices.
+The first script runs the full repository gate and checks the extracted release CLI by creating, verifying and inspecting a fresh starter. The second runs the browser tests, renders the examples and checks mobile layout, scene selection and live filtering against the extracted gallery. Both write archives and SHA-256 sidecars in `build/packages/rune-factory-0.3.3/`. Each archive has its own file checksums, license and dependency notices.
 
 After publishing both ZIPs and their sidecars on the release, run the [Pages workflow](../.github/workflows/pages.yml) from the permitted `main` branch. Pass the published version as an input. The workflow checks both sets of gallery hashes before deploying. Wait for the workflow to complete, then test the public site.
 
 ```powershell
-gh workflow run pages.yml --ref main -f tag=v0.3.2
+gh workflow run pages.yml --ref main -f tag=v0.3.3
 # After the Publish gallery job succeeds
 node scripts/browser/gallery.mjs https://wink-.github.io/rune-factory/
 ```

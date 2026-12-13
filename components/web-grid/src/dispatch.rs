@@ -122,7 +122,7 @@ pub struct State {
     pub look: Appearance,
     pub keys: Shortcuts,
     pub grid: Grid<Shipment>,
-    snapshot: bool,
+    pub(crate) snapshot: bool,
     #[cfg(target_arch = "wasm32")]
     pub live: Option<super::live::Model>,
 }
@@ -180,7 +180,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     }
     let mut bar = row().gap(10.).center_y().child(d.heading("Shipments"));
     if !d.narrow {
-        bar = bar.child(d.caption("Edit units in place  ·  Changes last until reload"));
+        bar = bar.child(d.caption("Edit units in place  ·  Edits reset on reload"));
     } else if s.snapshot {
         bar = bar.child(d.caption("Local edits"));
     }
@@ -295,6 +295,122 @@ mod tests {
             assert_eq!(ui.state.grid.layout().hidden, ["city"]);
         }
     }
+    #[test]
+    fn column_changes_survive_a_new_grid_and_reset_independently() {
+        let mut ui = rune::Runtime::new(
+            State::new(100),
+            view,
+            (1380., 800.),
+            rune::Env::new(false, 1.),
+        );
+        ui.frame(0.);
+        ui.settle_all();
+        ui.frame(0.);
+        let initial = ui.state.grid.column_preferences();
+        assert!(initial.is_empty());
+        for (source, dest) in [
+            ("header/id/resize", None),
+            ("header/city", Some("header/id")),
+        ] {
+            let (x, y) = ui.find(source).unwrap();
+            let target = dest.map(|name| ui.find(name).unwrap().0).unwrap_or(x + 46.);
+            ui.pointer_down(x, y);
+            for i in 1..=8 {
+                ui.pointer_move(x + (target - x) * i as f32 / 8., y);
+                ui.frame(0.);
+            }
+            ui.pointer_up(target, y);
+            ui.settle_all();
+            ui.frame(0.);
+        }
+        tap(&mut ui, "manifest-columns");
+        tap(&mut ui, "manifest-toggle-mode");
+        let row_y = |id: &str| ui.presented(&format!("manifest-column-{id}")).unwrap().0[1];
+        assert!(row_y("city") < row_y("id") && row_y("mode") < row_y("status"));
+        let grid = &mut ui.state.grid;
+        grid.search("off port");
+        grid.sort("city", true).unwrap();
+        assert!(grid.columns_changed(&initial));
+        let prefs = grid.column_preferences();
+        assert!(!grid.columns_changed(&prefs));
+        assert_eq!(prefs.hidden, ["mode"]);
+        assert_eq!(prefs.order[0], "city");
+        assert!(prefs.widths.iter().any(|(key, w)| key == "id" && *w > 150.));
+        let raw = serde_json::to_string(&prefs).unwrap();
+        assert!(!raw.contains("off port") && !raw.contains("sort"));
+        let mut other = State::new(10).grid;
+        other
+            .restore_columns(&serde_json::from_str(&raw).unwrap())
+            .unwrap();
+        assert_eq!(other.column_preferences(), prefs);
+        assert!(other.query().is_empty() && other.layout().sort.is_none());
+        tap(&mut ui, "manifest-reset-columns");
+        assert!(ui.state.grid.column_preferences().is_empty());
+        assert_eq!(ui.state.grid.query(), "off port");
+        assert_eq!(ui.state.grid.layout().sort, Some(("city".to_owned(), true)));
+    }
+
+    #[test]
+    fn persistence_is_per_grid_and_can_filter_each_preference() {
+        use rune_extras::{ColumnPersistence, ColumnPreferences};
+        let mut source = State::new(1).grid.layout();
+        source.order = vec!["units".into(), "id".into()];
+        source.hidden = vec!["mode".into()];
+        source.widths = vec![("units".into(), 171.)];
+        let all = ColumnPreferences {
+            order: source.order.clone(),
+            hidden: source.hidden.clone(),
+            widths: source.widths.clone(),
+        };
+        assert_eq!(
+            State::new(1).grid.column_persistence(),
+            ColumnPersistence::ALL
+        );
+        for bits in 0..8 {
+            let persist = ColumnPersistence {
+                widths: bits & 1 != 0,
+                order: bits & 2 != 0,
+                hidden: bits & 4 != 0,
+            };
+            let mut grid = State::new(1).grid.with_column_persistence(persist);
+            grid.restore_columns(&all).unwrap();
+            let layout = grid.layout();
+            assert_eq!(!layout.order.is_empty(), persist.order);
+            assert_eq!(!layout.hidden.is_empty(), persist.hidden);
+            assert_eq!(!layout.widths.is_empty(), persist.widths);
+            let prefs = grid.column_preferences();
+            assert_eq!(prefs.is_empty(), bits == 0);
+            grid.restore(&source).unwrap();
+            assert_eq!(grid.layout(), source);
+            assert!(!grid.columns_changed(&prefs));
+            assert_eq!(grid.column_preferences(), prefs);
+            let raw = serde_json::to_value(&prefs).unwrap();
+            assert_eq!(raw.get("widths").is_some(), persist.widths);
+            assert_eq!(raw.get("order").is_some(), persist.order);
+            assert_eq!(raw.get("hidden").is_some(), persist.hidden);
+        }
+    }
+
+    #[test]
+    fn invalid_preferences_leave_the_current_grid_untouched() {
+        let mut grid = State::new(3).grid;
+        grid.sort("id", true).unwrap();
+        let before = grid.layout();
+        for bad in [
+            r#"{"order":["mode","removed"]}"#,
+            r#"{"order":["units","units"]}"#,
+            r#"{"hidden":["id","client","city","mode","status","units","charge"]}"#,
+            r#"{"hidden":["id"],"widths":[["id",-9]]}"#,
+            r#"{"widths":[["client",135],["client",222]]}"#,
+        ] {
+            assert!(
+                grid.restore_columns(&serde_json::from_str(bad).unwrap())
+                    .is_err()
+            );
+            assert_eq!(grid.layout(), before);
+        }
+    }
+
     #[test]
     fn snapshot_checks_quantities_and_identity() {
         let row = r#"{"id":"A","client":"North","destination":"Québec","mode":"Air","status":"Packed","units":12,"cents":1234}"#;

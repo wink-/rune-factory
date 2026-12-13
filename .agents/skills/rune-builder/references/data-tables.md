@@ -7,6 +7,7 @@ Use native Kit Table for a simple virtual grid. The portable `rf sample datatabl
 3. In a native table the sort header changes TableState. Reorder the app's data on that event. Rune Extras handles this for you. Virtualized rendering limits mounted rows. Filtering cost is separate. See [performance](performance.md).
 4. Define what happens to hidden selections and copied data. Extras keeps IDs across filters and exports selected visible rows in visible column order. Treat TSV as plain text and apply destination-specific escaping for untrusted spreadsheet imports. The grid edits a copy, validates and reindexes before publishing. Application storage remains the caller's responsibility.
 5. Prefer Kit's built-in resize, reorder, horizontal scroll and frozen columns. Supply keyboard access to sorting when headers expose click without focus. Persist stable column IDs and validate restored layouts against the current schema.
+6. In Factory 0.3.3 or later, use `Grid::with_column_persistence(ColumnPersistence { widths: false, ..Default::default() })` to remember order and visibility while leaving widths flexible between sessions. All three default to true. Restore `ColumnPreferences` with `restore_columns` on startup. Check `columns_changed` after pointer release, then save `column_preferences()` under a key scoped to the grid and user. Remove empty preferences after Reset columns. Use `layout()` and `restore` for explicit full views.
 
 ## Choose the search contract first
 

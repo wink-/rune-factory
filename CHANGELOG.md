@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.3
+
+- Dispatch remembers adjusted widths, column order and hidden columns in this browser. Use **Columns → Reset columns** to restore the original layout without clearing the search. Samples, API snapshots and live pages have separate preferences.
+- Added `ColumnPersistence` and `ColumnPreferences` to Rune Extras. Builders can opt out of remembering each setting independently. Explicit saved views still capture the complete layout. Updated the embedded grid modules and the Factory and components lockfiles.
+
 ## 0.3.2
 
 - Grid search highlights matching text by default. Choose All terms or Phrase and switch highlighting on or off independently. Dispatch remembers these preferences in the browser. The shared grid exposes `GridSearchOptions`, `GridText` and a new `grid/search.rs` module. Older layouts use the defaults.
