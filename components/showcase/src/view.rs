@@ -191,7 +191,8 @@ fn content(s: &State, k: &Kit, size: [f32; 2], compact: bool) -> El {
         8 => Form::view(s, k, bind!(order), "Submit request"),
         9 => Spreadsheet::view(s, k, bind!(sheet)),
         10 => Plan::view(s, k, bind!(plan), size),
-        _ => Workflow::view(s, k, bind!(graph), size),
+        11 => Workflow::view(s, k, bind!(graph), size),
+        _ => unreachable!("trade log mounts its own overlays"),
     }
 }
 pub fn theme(dark: bool) -> Kit {
@@ -234,7 +235,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         8 => Form::actions(&mut commands, bind!(order), None),
         9 => Spreadsheet::actions(&mut commands, bind!(sheet)),
         10 => Plan::actions(s, &mut commands, bind!(plan)),
-        _ => Workflow::actions(s, &mut commands, bind!(graph)),
+        11 => Workflow::actions(s, &mut commands, bind!(graph)),
+        _ => (),
     }
     let mut tools = row().gap(if w < 480. { 3. } else { 8. }).center_y().h(32.);
     if narrow {
@@ -310,7 +312,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         )
         .key("summary"),
     );
-    let panel = content(s, &k, [width, (h - 2. * pad - 130.).max(170.)], compact);
+    let mut layers = Vec::new();
+    let panel = if s.page == 12 {
+        rune_showcase_demo::trade_log::panel(s, &k, bind!(trade_dates), w, &mut layers)
+    } else {
+        content(s, &k, [width, (h - 2. * pad - 130.).max(170.)], compact)
+    };
     let page = col()
         .key(format!("page-{}", PAGES[s.page].0))
         .padding(pad)
@@ -328,5 +335,5 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     if !narrow {
         layout = layout.child(side(s, &k));
     }
-    commands.wrap(s, &k, root(layout.child(page), vec![]))
+    commands.wrap(s, &k, root(layout.child(page), layers))
 }

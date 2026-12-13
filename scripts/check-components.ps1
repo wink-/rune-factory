@@ -46,8 +46,10 @@ try {
         $info = Get-WorkspaceInfo $PWD
         $showcase = $info.packages | Where-Object name -eq 'rune-showcase'
         $runner = @($showcase.dependencies | Where-Object name -eq 'rune')
-        if ($runner.Count -ne 1 -or $runner[0].features -cnotcontains 'tooling' -or
-            $runner[0].source -notlike "*$($pin.rev)*") { throw 'Check Rune tooling and revision' }
+        if ($runner.features -cnotcontains 'tooling' -or
+            @($runner | Where-Object source -NotLike "*$($pin.rev)*").Count) {
+            throw 'Check Rune tooling and revision'
+        }
         cargo fmt --all --check
         # Build in isolation so features enabled only by the showcase cannot hide missing dependencies.
         cargo check --locked -p rune-extras --lib
@@ -108,7 +110,10 @@ test = true
                 steps = @{steps='group'}; commands = @{'actions-orders'='button'}
                 night = @{orders='grid'}; empty = @{'orders-clear'='button'}; matched = @{orders='grid'}
             }
-            $contract = @{ scenes = @($catalog.components.reuse) + @('night','empty','matched')
+            $reuseScenes = $catalog.components | ForEach-Object {
+                if ($_.ContainsKey('reuse')) { $_.reuse }
+            }
+            $contract = @{ scenes = @($reuseScenes) + @('night','empty','matched')
                 controls = @{theme='button'}; byScene = $checks }
             $report.reuse = @(Test-Scenes $exe $contract)
         }

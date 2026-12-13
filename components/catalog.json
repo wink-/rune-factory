@@ -19,6 +19,17 @@
   },
   "components": [
     {
+      "id": "date-range",
+      "title": "Date range picker",
+      "api": "DateRangePicker",
+      "native": "TextField, DatePicker range mode, Popover",
+      "features": "Strict ISO date entry, an inclusive calendar range, presets, validation and apply or cancel",
+      "limits": "The host supplies today's civil date and owns timezone and storage decisions.",
+      "maturity": "Example",
+      "source": "date_range.rs",
+      "scenes": ["trade-log"]
+    },
+    {
       "id": "grid",
       "title": "Data grid",
       "api": "Grid<R>",
@@ -163,6 +174,15 @@
     }
   ],
   "controls": {
+    "trade-log": {
+      "trade-dates-button": "button",
+      "trade-dates-content": "dialog",
+      "trade-dates-start": "text-input",
+      "trade-dates-end": "text-input",
+      "trade-dates-calendar-day-2024-02-29": "grid-cell",
+      "trade-dates-calendar-prev-month": "button",
+      "trade-dates-apply": "button"
+    },
     "services": {
       "refresh": "button",
       "services": "grid",

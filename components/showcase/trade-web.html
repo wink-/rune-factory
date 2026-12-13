@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rune Extras Trade Log</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; min-height: 100%; background: #15171b; color: #eee; font: 16px system-ui; }
+  #boot { margin: 1rem; }
+</style>
+<p id="boot" role="status">Opening the trade log…</p>
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  // This local demo uses Rune's CPU renderer so it runs on headless browsers too.
+  window.RUNE_CPU_FIRST = "only";
+  const boot = document.querySelector("#boot");
+  try {
+    const { default: init, start } = await import("./trade_log.js");
+    await init();
+    start(params.get("theme") !== "light");
+    boot.remove();
+  } catch (error) {
+    boot.textContent = "The trade log could not start. Serve the built folder over localhost.";
+    console.error(error);
+  }
+</script>
+</html>

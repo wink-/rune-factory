@@ -2,7 +2,7 @@
 
 For web apps, start with the [component compatibility matrix](COMPATIBILITY.md). The [Laravel Rust template](../templates/dispatch/README.md) shows how to connect the grid to a shared PostgreSQL database. The separate [rune-grid crate](rune-grid) drives [six browser apps](../templates/dispatch/APPS.md) using a bounded scroll window and a shared query protocol.
 
-Rune Extras supplies reusable models and views for desktop applications built with Rune. Start with [the ten components](catalog.json), [the showcase](showcase/src/view.rs) or [a second application](evaluation/README.md). The advanced data grid appears in three showcase views and an independent print queue. [Dispatch](web-grid/README.md) runs it as WebAssembly with browser keyboard, clipboard, touch and snapshot tests.
+Rune Extras supplies reusable models and views for desktop applications built with Rune. Start with [the component catalog](catalog.json), [the showcase](showcase/src/view.rs) or [a second application](evaluation/README.md). The advanced data grid appears in three showcase views and an independent print queue. [Dispatch](web-grid/README.md) runs it as WebAssembly with browser keyboard, clipboard, touch and snapshot tests.
 
 | Inventory with editable bins and quantities | Query builder with nested conditions |
 | --- | --- |
@@ -10,9 +10,54 @@ Rune Extras supplies reusable models and views for desktop applications built wi
 | **Project timeline** | **Workflow graph** |
 | ![Days and tasks in five lanes](../docs/gallery/extras-timeline.png) | ![Import, validation and publishing connected across a canvas](../docs/gallery/extras-graph-light.png) |
 
-Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+Shift+P searches commands for the active component. Ctrl+K opens the showcase page picker. The ten components expose opt-in action handlers so the host owns keyboard policy and persistence.
+Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+Shift+P searches commands for the active component. Ctrl+K opens the showcase page picker. Component actions let the host own keyboard policy and persistence.
 
 The [desktop design system](DESIGN.md) adds a shared Kit palette, typography, density and frame. See [Rune Workbench](apps/README.md) for five complete consumers, including local SQLite, a streaming portfolio simulation and an executable graph. Use `rf extras design --json` to inspect the source and pin.
+
+## Date range picker
+
+Open **Trade log** in the showcase to filter six fictional fills. Run the showcase from the Factory root.
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+cargo run --manifest-path components/Cargo.toml --locked -p rune-showcase
+```
+
+Open **All dates**. Type dates as `YYYY-MM-DD` or use the calendar's arrow keys and Enter to choose both endpoints. **Last 7 days** includes the supplied today, and **This month** includes the entire calendar month. **Apply** commits both endpoints inclusively. **Clear** empties the draft and **Apply** removes the filter. **Cancel**, Escape, and outside dismissal keep the current filter. The example supplies `2024-02-29` as today. Try `2023-12-29` through `2024-02-29` to show five trades.
+
+Store a `DateRangePicker` on the host state, supply a unique key, a label, today's `CivilDate`, and an optional initial `DateRange`. Pass the host's overlay layer and a `Bind` to `DateRangePicker::view`. Read `committed()` to filter data, or use `view_with_apply` to update host state after Apply. Supply and persist civil dates according to the host's timezone and storage policy. The type accepts Gregorian years 0001–9999. See the [trade-log adapter](showcase/src/trade_log.rs) and use `rf extras date-range --json` for the pinned component source.
+
+### Browser demo
+
+Install the `wasm32-unknown-unknown` Rust target and the `wasm-bindgen` CLI version in the [components lockfile](Cargo.lock). Build and serve on loopback.
+
+```powershell
+./scripts/build-trade-log.ps1
+python -m http.server 8087 --bind 127.0.0.1 --directory build/trade-log
+```
+
+Open [the local demo](http://127.0.0.1:8087/) or [the light variant](http://127.0.0.1:8087/?theme=light). The build script accepts `-Bindgen` if the CLI lives outside PATH. The Chromium test starts its own loopback server. Run `node scripts/browser/trade-log.mjs` with Factory's local Playwright installation, or set `RF_PLAYWRIGHT` to its `index.mjs`.
+
+### Verification
+
+Use the checkout-built `rf` for this showcase. The installed 0.2 CLI can look up the pinned API but lacks `discover` and saved-tree inspection.
+
+```powershell
+cargo build --locked -p factory-cli
+./target/debug/rf discover --manifest-path components/showcase/Cargo.toml
+./target/debug/rf api DatePicker --manifest-path components/showcase/Cargo.toml
+./target/debug/rf extras date-range --json
+./target/debug/rf verify --manifest-path components/showcase/Cargo.toml
+cargo build --manifest-path components/Cargo.toml --locked -p rune-showcase
+New-Item -ItemType Directory -Force build/date-range | Out-Null
+./components/target/debug/rune-showcase --snap build/date-range/light-narrow.png --tree build/date-range/light-narrow.json --scene trade-log-light --size 360x690 --settle
+./target/debug/rf inspect --tree build/date-range/light-narrow.json --key trade-dates-start
+./target/debug/rf verify --tree build/date-range
+```
+
+Repeat with the `trade-log` scene for dark mode and `1040x690` for the wide view. Give each capture a distinct filename. Factory's existing-app verify runs locked tests. Use the showcase's headless flags to generate captures. The audit can then verify the saved trees.
+
+This composition uses Rune's keyed text field to reject impossible typed dates, which the pinned segmented date field can clamp. Rune's native range calendar exposes individual selected cells in the desktop runtime. The browser mirror exposes the endpoints through the picker's selection status. The WASM demo exercises the CPU renderer in Chromium, including emulated touch. Physical touch and screen-reader sessions remain unverified.
 
 ## Grid search
 

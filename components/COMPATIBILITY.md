@@ -1,9 +1,10 @@
 # Rune Extras compatibility
 
-The [catalog](catalog.json) and Factory CLI use Rune revision `a431624`. All ten components have desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
+The [catalog](catalog.json) and Factory CLI use Rune revision `a431624`. The catalog lists the desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
 
 | Component | Desktop | Browser evidence | Next useful browser check |
 | --- | --- | --- | --- |
+| [DateRangePicker](showcase/src/trade_log.rs) | Offline Runtime and headless captures | Local WASM trade log, with the selected dates exposed as a status | Physical touch and screen readers |
 | Grid · `Grid<R>` | Checked | Local and PostgreSQL-backed interactions | Physical touch, IME and a real screen reader |
 | Remote grid · `rune_grid::VirtualGrid` | Offline Runtime | Scroll, jump, filters, sorts, layout, groups, edit, export and live refresh | Touch momentum and high network latency |
 | [Rune Charts](rune-charts/README.md) | Geometry and hit tests for 19 kinds | Hover, click, brush, pan, zoom, legend and histogram filters | Physical touch, assistive technology and dense traces on lower-power devices |

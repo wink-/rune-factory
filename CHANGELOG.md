@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.
+
 - Added `rf discover`, project diagnostics, optional adoption, locked checks for existing apps and inspection of saved trees. The first [external compatibility benchmark](benchmarks/openperipheral/README.md) uses OpenPeripheral read-only.
 - Added accessibility, layout, solid-color contrast and regression audits. PNG comparisons now report missing and extra files by name and support JSON and intersection mode.
 - Added command help, public method lookup and cached API comparisons, dependency metadata, a keyboard-only Rune test without Kit and updated Rune Builder guidance. The CLI now uses Syn with source locations.

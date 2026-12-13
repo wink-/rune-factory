@@ -27,7 +27,8 @@ fn source(name: &str) -> Result<&'static str> {
         "palette.rs",
         "sheet.rs",
         "plan.rs",
-        "workflow.rs"
+        "workflow.rs",
+        "date_range.rs"
     )
 }
 fn catalog() -> Result<Value> {
@@ -136,7 +137,7 @@ mod tests {
             }
         }
         assert_eq!(scenes.len(), index["controls"].as_object().unwrap().len());
-        assert_eq!(ids.len(), 10);
+        assert_eq!(ids.len(), 11);
         let keys = &index["shortcuts"];
         assert!(
             source(keys["source"].as_str().unwrap())

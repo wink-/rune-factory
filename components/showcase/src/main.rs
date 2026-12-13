@@ -8,7 +8,7 @@ mod view;
 use models::State;
 use rune::AppSpec;
 
-const PAGES: [(&str, &str, &str); 12] = [
+const PAGES: [(&str, &str, &str); 13] = [
     (
         "services",
         "Service monitor",
@@ -68,6 +68,11 @@ const PAGES: [(&str, &str, &str); 12] = [
         "graph",
         "Workflow editor",
         "Move steps, connect ports or select and delete a connection.",
+    ),
+    (
+        "trade-log",
+        "Trade log",
+        "Filter six fictional fills by an inclusive date range.",
     ),
 ];
 fn main() {
@@ -138,6 +143,15 @@ fn main() {
             ("graph", |s| s.page = 11),
             ("graph-light", |s| {
                 s.page = 11;
+                s.dark = false;
+            }),
+            ("trade-log", |s| {
+                s.page = 12;
+                s.trade_dates.open();
+            }),
+            ("trade-log-light", |s| {
+                s.page = 12;
+                s.trade_dates.open();
                 s.dark = false;
             }),
             ("inventory-error", |s| {

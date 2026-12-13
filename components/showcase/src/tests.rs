@@ -2,6 +2,9 @@ use super::{State, records, view};
 use rune::{Env, Key, KeyEvent, Runtime};
 use rune_extras::{Plan, Value};
 
+#[path = "trade_tests.rs"]
+mod trade_tests;
+
 type Ui = Runtime<State>;
 fn runtime(page: usize) -> Ui {
     sized(
