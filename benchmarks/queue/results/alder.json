@@ -1,0 +1,172 @@
+{
+  "id": "alder",
+  "brief": "A07D51571B312C062F8F8FE15E6BFDA0AC22C108586F40B29A29E06F91D4D12D",
+  "skill": [
+    "BAB34B830E73BE4DF4641552CF4767E6D38CA14696C1023C0DFFA44740937138",
+    "DEF9EDA8D7754862D7CF02A745F6D31E7F71A542A6340ADC9709F206EF8F877E",
+    "B9BC52E91A7D9CBA81D81254F3806D0AF9DB2945F1B08112C407DAD10A296AA2",
+    "DC9549596E9487495B14FB66452FF5FFFD393333B87D660F6B2F4CBF567FE1B9",
+    "F549B7A2B1364C3527BB9A200849F39838F5C9E839160DE4FC74EF95E69DC807",
+    "655FE4AA83DD3332AE1D6CB4EDC0BC2F8A81148888D24083E97EAAE5F7186CAB"
+  ],
+  "tests": "19C4CB950E86685B2FA19E19FFF6C3D808879148AF6871626F8FA2924D12DD41",
+  "firstBuild": true,
+  "buildSeconds": 138.896,
+  "verifiedSeconds": 339.316,
+  "failedChecks": 5,
+  "rustLines": 705,
+  "acceptance": {
+    "compact_controls": "ok",
+    "filters": "ok",
+    "identity": "ok",
+    "initial": "ok",
+    "insertion": "ok",
+    "numeric": "ok",
+    "recovery": "ok",
+    "reject_then_correct": "ok"
+  },
+  "exitCode": 0,
+  "events": [
+    {
+      "step": "start",
+      "utc": 1797110030359,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110163569,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110169255,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110200966,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110202458,
+      "ok": false
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110206036,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110213423,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110215589,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110217895,
+      "ok": false
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110231010,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110240146,
+      "ok": false
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110244777,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110251859,
+      "ok": false
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110261791,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110267379,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110269575,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110316998,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110332184,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110336433,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110338769,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110344437,
+      "ok": false
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110349922,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110354254,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110356554,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110369675,
+      "ok": true
+    }
+  ],
+  "visual": {
+    "legibility": 1,
+    "uncroppedPrimaryControls": 1,
+    "hierarchy": 1,
+    "themes": 1
+  },
+  "images": {
+    "light": "48E53F53B7D2012E91F07A59A54A38BF76C470D43740B8877AF5C780A3A213CF",
+    "dark": "2E1652FF7BC0F52C3CCB74FBF338CF855F172539C2AA0D843EB8F5D18343ED26",
+    "narrow": "F6595A3975A22B040D6A76874440D009256A25C132551425F6B27A85E2A75034"
+  },
+  "source": {
+    "jobs.rs": "03CA7D9699B65FDFE06792E7C7695D2F8B09654C19E096ECCE4099EB82B498F2",
+    "main.rs": "0314C01FC758E8F7EB23701665AE9CA6F3B4E64E3B07C3DD6BA6F54CE8FC8E46",
+    "tests.rs": "FABB790A294B51AA26C19CE2A68B0BEFF66D7B4EF2F19A2967F41A586E036274"
+  }
+}

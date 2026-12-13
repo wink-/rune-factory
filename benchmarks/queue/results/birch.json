@@ -1,0 +1,165 @@
+{
+  "id": "birch",
+  "brief": "A07D51571B312C062F8F8FE15E6BFDA0AC22C108586F40B29A29E06F91D4D12D",
+  "skill": [
+    "BAB34B830E73BE4DF4641552CF4767E6D38CA14696C1023C0DFFA44740937138",
+    "C7AD37392274CA4DB0CA5A6D3FABDCAFA74408FE7F84B174ECA7F7F106D3C5FC",
+    "A887834482A20826C0E08656C4DC6388A2FF2F19A42A8D4E5988DE0FC10E74D5",
+    "4276640B465801194F072519720ACD15AE99B311F0967B1A546F34FC3F986662",
+    "65D4E02C010F7DC2B95BA567B7863126A3DB80A831C5BE58E7FB5DDBDE5FB0DA",
+    "B9BC52E91A7D9CBA81D81254F3806D0AF9DB2945F1B08112C407DAD10A296AA2",
+    "B61910FB23B8C89C8893D63F9CE378E605735DCED005DDC9CF39F1A0BBF8AE21",
+    "F549B7A2B1364C3527BB9A200849F39838F5C9E839160DE4FC74EF95E69DC807",
+    "5038D14BAADA68A44638AC7C9796A4BC8C063410ADE30D7B4D6BDB1CE598CC78"
+  ],
+  "tests": "19C4CB950E86685B2FA19E19FFF6C3D808879148AF6871626F8FA2924D12DD41",
+  "firstBuild": true,
+  "buildSeconds": 151.772,
+  "verifiedSeconds": 336.516,
+  "failedChecks": 2,
+  "rustLines": 749,
+  "acceptance": {
+    "compact_controls": "ok",
+    "filters": "ok",
+    "identity": "ok",
+    "initial": "ok",
+    "insertion": "ok",
+    "numeric": "ok",
+    "recovery": "ok",
+    "reject_then_correct": "ok"
+  },
+  "exitCode": 0,
+  "events": [
+    {
+      "step": "start",
+      "utc": 1797110035714,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110181665,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110187486,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110189713,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110195278,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110227845,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110233431,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110235951,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110243651,
+      "ok": false
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110252489,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110257405,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110257990,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110263879,
+      "ok": false
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110271626,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110282161,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110295952,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110305207,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110308243,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110320638,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110352463,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110358232,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110360768,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110372230,
+      "ok": true
+    }
+  ],
+  "visual": {
+    "legibility": 1,
+    "uncroppedPrimaryControls": 1,
+    "hierarchy": 1,
+    "themes": 1
+  },
+  "images": {
+    "light": "C845E512A4C98E00B4E6D66393E02865406F3CAA9AD4ED7B8089861AA3BB1EAD",
+    "dark": "95FCB1FCA12D56C7506A86934C270D9F312067F961B16B8F71DA9C55F3EB9EB0",
+    "narrow": "DF2AC7CD69B39FB91B7B954A78710FDAF746F00B558AC046D9A01662CF590AC9"
+  },
+  "source": {
+    "main.rs": "076CC13CC96077F3EF004E8BC043FDFEAEA416282594F49B60EC54E68F4383DD",
+    "queue.rs": "D54D8BCFE76375651E5CCF533D11E4EC865D3A5872740DEA591438663657CCC6",
+    "tests.rs": "712C33533E9F1AA1E0CA2F2BCBE04694A3EA6A4122E0D9167BCEB1362FD72B02"
+  }
+}

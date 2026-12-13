@@ -1,0 +1,44 @@
+{
+  "version": "159.0.8154.59",
+  "projection": {
+    "rows": 1000000,
+    "panels": 2,
+    "requests": 5,
+    "medianMs": 250.5,
+    "maxMs": 447.8
+  },
+  "apps": [
+    "portfolio",
+    "inventory",
+    "crm",
+    "ledger",
+    "operations",
+    "dispatch"
+  ],
+  "primary": {
+    "renderer": "webgpu",
+    "samples": 49,
+    "inputToDrawMs": 11,
+    "p95Ms": 14.3,
+    "stepIntervalMs": 18.9,
+    "sweep": {
+      "inputs": 180,
+      "frames": 180,
+      "elapsedMs": 3000,
+      "drawsPerSecond": 60
+    }
+  },
+  "cpu": {
+    "renderer": "cpu",
+    "samples": 49,
+    "inputToDrawMs": 10.7,
+    "p95Ms": 12.8,
+    "stepIntervalMs": 28.6,
+    "sweep": {
+      "inputs": 180,
+      "frames": 180,
+      "elapsedMs": 3004,
+      "drawsPerSecond": 59.9
+    }
+  }
+}

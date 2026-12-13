@@ -1,0 +1,10 @@
+[package]
+name = "pulse-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+pulse-core = { path = "../pulse-core" }
+
+[lints]
+workspace = true

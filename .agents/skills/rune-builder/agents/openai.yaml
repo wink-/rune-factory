@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rune Builder"
+  short_description: "Build and check desktop and browser apps with Rune"
+  default_prompt: "Use $rune-builder to build a Rune app and verify its layout and interactions headlessly."

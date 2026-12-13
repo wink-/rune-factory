@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench · Rune Factory</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./workbench.css">
+<link rel="modulepreload" href="./panels.js">
+</head>
+<body>
+<main id="boot">
+<div class="brand"><span aria-hidden="true"></span>Rune Factory</div>
+<section id="sign" hidden>
+<h1>Open Workbench</h1>
+<p>Use your personal access key to open the apps in your workspace.</p>
+<form id="login" method="post">
+<label>Access key<input id="key" type="password" autocomplete="current-password" required autofocus></label>
+<button>Continue</button>
+</form>
+</section>
+<section id="home" hidden>
+<div class="heading"><h1>Applications</h1><button class="quiet" id="logout">Sign out</button></div>
+<p id="identity"></p>
+<nav aria-label="Applications"></nav>
+<a id="classic" href="./" hidden>Open Dispatch with page controls ↗</a>
+</section>
+<output id="notice" role="status">Opening workspace…</output>
+</main>
+<dialog aria-labelledby="title"><form id="panel">
+<div class="heading"><h2 id="title"></h2><button type="button" class="quiet" aria-label="Close" id="dismiss">×</button></div>
+<section id="body"></section>
+<output id="error" role="alert"></output>
+<footer><button type="button" class="quiet" id="cancel">Cancel</button><button id="save">Apply</button></footer>
+</form></dialog>
+<div id="announce" aria-live="polite" class="sr"></div>
+<script type="module" src="./workbench.js"></script>
+</body></html>

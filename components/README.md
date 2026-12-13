@@ -1,0 +1,107 @@
+# Rune Extras
+
+For web apps, start with the [component compatibility matrix](COMPATIBILITY.md). The [Laravel Rust template](../templates/dispatch/README.md) shows how to connect the grid to a shared PostgreSQL database. The separate [rune-grid crate](rune-grid) drives [six browser apps](../templates/dispatch/APPS.md) using a bounded scroll window and a shared query protocol.
+
+Rune Extras supplies reusable models and views for desktop applications built with Rune. Start with [the ten components](catalog.json), [the showcase](showcase/src/view.rs) or [a second application](evaluation/README.md). The advanced data grid appears in three showcase views and an independent print queue. [Dispatch](web-grid/README.md) runs it as WebAssembly with browser keyboard, clipboard, touch and snapshot tests.
+
+| Inventory with editable bins and quantities | Query builder with nested conditions |
+| --- | --- |
+| ![Inventory and stock status](../docs/gallery/extras-inventory.png) | ![Service filters and live local matches](../docs/gallery/extras-query-light.png) |
+| **Project timeline** | **Workflow graph** |
+| ![Days and tasks in five lanes](../docs/gallery/extras-timeline.png) | ![Import, validation and publishing connected across a canvas](../docs/gallery/extras-graph-light.png) |
+
+Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+Shift+P searches commands for the active component. Ctrl+K opens the showcase page picker. The ten components expose opt-in action handlers so the host owns keyboard policy and persistence.
+
+The [desktop design system](DESIGN.md) adds a shared Kit palette, typography, density and frame. See [Rune Workbench](apps/README.md) for five complete consumers, including local SQLite, a streaming portfolio simulation and an executable graph. Use `rf extras design --json` to inspect the source and pin.
+
+## Choose a dependency
+
+- [Rune Charts and Dashboard](rune-charts/README.md) provide single plots, sparklines, linked selections and two resizable panels. Enable the optional `dashboard` feature of `rune-grid` to use them with the remote grid.
+
+- [`rune-extras-core`](rune-extras-core/src/lib.rs) has no dependencies. It owns typed columns, indexed data, predicates, fuzzy ranking, field validation, selection ranges and undoable TSV edits. The root Factory workspace runs its tests without compiling the graphics stack.
+- [`rune-extras`](rune-extras/src/lib.rs) provides the interactive views, re-exports the models, Rune and Kit, and uses Kit's `timeline`, `node-graph` and `serde` features. The [UI workspace](Cargo.toml) has its own lockfile. The library enables Rune accessibility. The binary chooses its rendering backends and tooling.
+- [`rune-showcase`](showcase/src/main.rs) supplies sample data, a host theme, navigation and preference storage. The library has no dependency on the showcase or Print Desk.
+
+For a portable example that travels with a generated project, see `rf sample datatable`. For a shared component, add the following dependency to your Studio manifest, adjusting the path **from that manifest**. Use `[dev-dependencies]` for example-only use.
+
+```toml
+[dependencies]
+rune-extras = { path = "../../../rune-factory/components/rune-extras" }
+```
+
+Match the Rune SHA and the five patches from [Cargo.toml](Cargo.toml) in the consuming workspace. Cargo takes patches from the workspace root. Check the consumer's UI lockfile after resolving the path dependency. Keep it in version control. A model-only consumer can take a path dependency on `rune-extras-core` instead. Both are local crates. Installing `rf` embeds a source index and the UI modules for reference.
+
+### Connect a grid
+
+This example shows the model and view boundary inside a Studio app. The application initializes the model once and gives the view a bounded parent. Each grid instance needs a distinct key.
+
+```rust
+use rune_extras::{Bind, Column, Data, Grid, kit::Kit, rune::El};
+
+#[derive(Clone)]
+struct Part {
+    sku: String,
+    count: u32,
+}
+struct State {
+    stock: Grid<Part>,
+}
+fn stock(rows: Vec<Part>) -> Result<Grid<Part>, String> {
+    let columns = vec![
+        Column::<Part>::new("sku", "Part", |r| r.sku.clone(), |a, b| a.sku.cmp(&b.sku)),
+        Column::<Part>::new("count", "On hand", |r| r.count.to_string(),
+                            |a, b| a.count.cmp(&b.count))
+            .numeric()
+            .editable(|r, v| {
+                r.count = v.trim().parse().map_err(|_| "Use a nonnegative integer")?;
+                Ok(())
+            }),
+    ];
+    Ok(Grid::new("stock", Data::new(rows, |r| &r.sku, columns)?))
+}
+fn inventory(s: &State, k: &Kit, compact: bool) -> El {
+    let model = Bind::new(|s: &State| &s.stock, |s| &mut s.stock);
+    Grid::view(s, k, model, "Inventory", compact)
+}
+```
+
+See [the complete grid definitions](showcase/src/records.rs) and [Print Desk orders](evaluation/press/orders.rs) for custom health and currency cells, typed numeric comparators and validated quantity writes.
+
+- Keep nonempty, unique IDs stable. `records()` gives insertion order, `row(i)` uses a valid visible index and `get(id)` looks across all records. Search uses cached lowercased display values, including hidden columns. Keep sensitive fields out of the column schema.
+- Call `set_filter` with a captured predicate to intersect business rules with text search. Provide a way to call `clear_filter`. Insertions and accepted edits rerun both filters. A full `refresh` accepts the same IDs in insertion order and rejects an active draft.
+- Click a header to sort, drag its edge to resize or drag the header to reorder. Use Columns to hide fields or activate sorting with Space. Pin freezes the first visible column. Shift extends selection. Search retains selected IDs. Copy rows exports a header and selected visible rows in displayed column order. TSV is plain text. Apply destination-specific escaping before sending untrusted content to formula-aware software.
+- Click an editable value or press Enter on a row. An invalid write retains the draft. Save or Enter commits, Escape cancels. A custom renderer returning a cell overrides the default editor button for that column.
+- `layout()` captures sort, hidden columns, order, widths and first-column pinning. `restore()` validates the snapshot before applying it. The [showcase](showcase/src/prefs.rs) saves JSON on explicit request under `rune-extras-showcase` in the user's local state directory. Navigation and scenes do no file I/O. Filters, record edits, command results and form submissions live in memory. Interactive shortcut changes use a separate profile.
+
+## Pinned Rune audit
+
+Checked local sources at [`a43162475f413393d37418984faef4b4059c534f`](https://github.com/anomalyco/rune/tree/a43162475f413393d37418984faef4b4059c534f/crates/rune-kit-core/src). The table below describes that revision. Inspect `rf api Table --json`, `rf api Dock --json`, `rf api Timeline --json` and `rf api NodeGraph --json` before adapting the code to another pin. Look under `crates/rune-kit-core/src` and `crates/rune-headless/src` in its checkout.
+
+| Component | Built into Rune at this pin | Behavior added here |
+| --- | --- | --- |
+| [Data grid](rune-extras/src/grid.rs) | `containers/table` provides virtual rows and columns, frozen columns, reordering, resizing, header sort events and multi-selection | Typed data ordering and edits, search, predicates, rendering hooks, copy and layout snapshots |
+| [Query builder](rune-extras/src/query.rs) | Text inputs and buttons | Recursive All/Any groups, comparisons, draft rules and stable editor keys after removal |
+| [Property inspector](rune-extras/src/form.rs) | Labeled inputs and switches | Search across field labels, per-field reset to defaults, revert to saved values and atomic apply |
+| [Tree grid](rune-extras/src/tree.rs) | Native Tree, table nesting, disclosure and keyboard actions in `table/treegrid.rs` | Checked multi-column branches, visible row indexing and expand/collapse all |
+| [Dockable panels](rune-extras/src/dock.rs) | `shell/dock.rs`, split geometry, drop targets and serializable layout | Panel chrome, payloads, maximize controls and validated geometry restore |
+| [Command palette](rune-extras/src/palette.rs) | Text input, buttons, focus and scroll actions | Fuzzy ranking, wrapping keyboard navigation, dispatch and dismissal callbacks |
+| [Form builder](rune-extras/src/form.rs) | Text inputs, switches and buttons | Text, bounded integers and flags, field errors and atomic submitted values |
+| [Spreadsheet](rune-extras/src/sheet.rs) | Two-axis scrolling, keyboard, focus and clipboard transactions | Cell addressing, range selection, a value editor, rectangular paste and undo |
+| [Timeline and Gantt](rune-extras/src/plan.rs) | `timeline/view.rs` supplies tracks, clips, zoom, drag/trim previews and transactions | One frame per day, task labels, predecessor and lane validation, history |
+| [Node graph](rune-extras/src/workflow.rs) | `node_graph/view.rs` supplies nodes, ports, wiring, pan/zoom, cycle rules and graph events | Add and fit actions, history of committed mutations, undo/redo preserving the viewport |
+
+## Verify the library
+
+From the Factory root, with the [repository prerequisites](../README.md#install) available, run the following commands.
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+cargo test --locked -p rune-extras-core
+pwsh -NoProfile -File scripts/check-components.ps1
+rf extras
+rf extras grid --json
+```
+
+Open `build/apps.html` for the five Workbench apps. Open `build/components.html` for the showcase, Print Desk, accessible controls and measured timings. Its linked files are in `build/runs`. The machine-readable report is `build/components.json`. The guide uses relative links, so keep it inside this checkout. The PowerShell script builds the local CLI even when the installed version lacks `extras`. Run `scripts/check.ps1` for the complete repository gate. Both accept `-NoRender` for the offline tests without image capture.
+
+Evidence comes from [core tests](rune-extras-core/tests/models.rs), [showcase interactions](showcase/src/tests.rs), headless scenes in both themes and [the independent application](evaluation/README.md). These components meet the skill's **Reusable** criterion. Production readiness depends on the target app's data scale, security, keyboard and accessibility requirements, persistence, supported layouts and platforms. See [the learning workflow](../.agents/skills/rune-builder/references/component-development.md) for what to check when extending the catalog.

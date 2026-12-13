@@ -1,0 +1,59 @@
+{
+  "repeatSummaryMs": 2,
+  "filtered": {
+    "rows": 1316,
+    "bytes": 93567,
+    "elapsedMs": 270
+  },
+  "full": {
+    "rows": 1000000,
+    "bytes": 58263712,
+    "elapsedMs": 1654
+  },
+  "version": "159.0.8154.59",
+  "cold": {
+    "previewMs": 460,
+    "firstMs": 457,
+    "renderer": "webgpu",
+    "readyMs": 1162,
+    "modules": [
+      [
+        "/suite_bg.wasm",
+        3604745
+      ]
+    ],
+    "reloadMedianMs": 171.1
+  },
+  "firstMs": 367,
+  "renderer": "webgpu",
+  "bytes": 3604745,
+  "jumpMs": 840,
+  "lastWindow": 999808,
+  "sortMedianMs": 26.6,
+  "sortP95Ms": 49.6,
+  "memoryMiB": 22.3,
+  "noGpu": {
+    "previewMs": null,
+    "firstMs": 371,
+    "renderer": "cpu",
+    "readyMs": 388,
+    "modules": [
+      [
+        "/suite_bg.wasm",
+        3604745
+      ]
+    ]
+  },
+  "webgl": {
+    "previewMs": 80,
+    "firstMs": 384,
+    "renderer": "webgl2",
+    "readyMs": 24799,
+    "modules": [
+      [
+        "/suite-webgl_bg.wasm",
+        4117105
+      ]
+    ]
+  }
+}

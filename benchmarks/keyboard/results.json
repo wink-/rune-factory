@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "rev": "a43162475f413393d37418984faef4b4059c534f",
+  "passed": 18,
+  "total": 18,
+  "exitCode": 0,
+  "cases": [
+    {
+      "area": "profiles",
+      "case": "conflicts_only_across_simultaneous_actions",
+      "passed": true
+    },
+    {
+      "area": "profiles",
+      "case": "round_trip_clear_reset_and_bad_preferences",
+      "passed": true
+    },
+    {
+      "area": "profiles",
+      "case": "failed_write_preserves_active_keys",
+      "passed": true
+    },
+    {
+      "area": "settings",
+      "case": "recorder_conflict_then_change_and_palette",
+      "passed": true
+    },
+    {
+      "area": "settings",
+      "case": "clear_cancel_reset_and_return_to_field",
+      "passed": true
+    },
+    {
+      "area": "settings",
+      "case": "navigation_labels_and_text_aliases",
+      "passed": true
+    },
+    {
+      "area": "grid",
+      "case": "grid_and_field_clipboards_are_independent",
+      "passed": true
+    },
+    {
+      "area": "grid",
+      "case": "edit_selected_visible_row",
+      "passed": true
+    },
+    {
+      "area": "grid",
+      "case": "replaced_native_grid_chord",
+      "passed": true
+    },
+    {
+      "area": "grid",
+      "case": "palette_selects_rows_after_the_grid_remounts",
+      "passed": true
+    },
+    {
+      "area": "other_components",
+      "case": "component_contexts",
+      "passed": true
+    },
+    {
+      "area": "other_components",
+      "case": "sheet_and_timeline",
+      "passed": true
+    },
+    {
+      "area": "other_components",
+      "case": "dock_and_graph",
+      "passed": true
+    },
+    {
+      "area": "applications",
+      "case": "explorer",
+      "passed": true
+    },
+    {
+      "area": "applications",
+      "case": "portfolio",
+      "passed": true
+    },
+    {
+      "area": "applications",
+      "case": "folders",
+      "passed": true
+    },
+    {
+      "area": "applications",
+      "case": "projects",
+      "passed": true
+    },
+    {
+      "area": "applications",
+      "case": "automate",
+      "passed": true
+    }
+  ]
+}

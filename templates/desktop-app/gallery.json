@@ -1,0 +1,167 @@
+{
+  "scenes": [
+    "library",
+    "filtered",
+    "empty",
+    "activity",
+    "activity-review",
+    "activity-empty",
+    "trends",
+    "settings",
+    "picker",
+    "confirm"
+  ],
+  "controls": {},
+  "byScene": {
+    "library": {
+      "input": "text-input",
+      "save-0": "button",
+      "segment0": "radio-button"
+    },
+    "filtered": {
+      "input": "text-input",
+      "save-0": "button"
+    },
+    "empty": {
+      "input": "text-input",
+      "clear": "button"
+    },
+    "activity": {
+      "imports": "grid",
+      "sections": "radio-group",
+      "input": "text-input",
+      "status-filter": "radio-group"
+    },
+    "activity-review": {
+      "imports": "grid",
+      "input": "text-input",
+      "status-filter": "radio-group",
+      "clear-import-search": "button",
+      "clear-selection": "button"
+    },
+    "activity-empty": {
+      "input": "text-input",
+      "status-filter": "radio-group",
+      "clear-import-search": "button",
+      "clear-filters": "button"
+    },
+    "trends": {
+      "compare": "switch",
+      "files": "group",
+      "segment2": "radio-button"
+    },
+    "settings": {
+      "trail-value-trigger": "combo-box",
+      "autosave": "switch",
+      "request-reset": "button",
+      "segment3": "radio-button"
+    },
+    "picker": {
+      "trail-content": "dialog",
+      "trail-value-trigger": "combo-box"
+    },
+    "confirm": {
+      "restore-dialog": "dialog",
+      "cancel": "button",
+      "reset": "button"
+    }
+  },
+  "samples": [
+    {
+      "id": "library",
+      "title": "Search and saved notes",
+      "tags": "TextInput TextEdit filter list scroll empty state clear button stable keys",
+      "source": "examples/gallery/library.rs",
+      "scenes": [
+        "library",
+        "filtered",
+        "empty"
+      ]
+    },
+    {
+      "id": "activity",
+      "title": "Import history",
+      "tags": "Data table virtual grid 1000 rows sort keyboard multi selection resize search status filter",
+      "source": "examples/gallery/activity.rs",
+      "scenes": [
+        "activity",
+        "activity-review",
+        "activity-empty"
+      ]
+    },
+    {
+      "id": "datatable",
+      "title": "Reusable data table",
+      "tags": "DataTable TableState virtual grid Record sort filter stable row IDs multi selection",
+      "source": "examples/gallery/datatable.rs",
+      "scenes": [
+        "activity",
+        "activity-review",
+        "activity-empty"
+      ]
+    },
+    {
+      "id": "trends",
+      "title": "Weekly comparison",
+      "tags": "LineChart chart series Switch legend data visualization",
+      "source": "examples/gallery/trend.rs",
+      "scenes": [
+        "trends"
+      ]
+    },
+    {
+      "id": "preferences",
+      "title": "Preferences and confirmation",
+      "tags": "Combobox picker search Switch Dialog modal overlay reset cancel",
+      "source": "examples/gallery/preferences.rs",
+      "scenes": [
+        "settings",
+        "picker",
+        "confirm"
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "Responsive navigation",
+      "tags": "SegmentedControl AppSpec scenes Kit theme root tabs compact",
+      "source": "examples/gallery/main.rs",
+      "scenes": [
+        "library",
+        "activity",
+        "trends",
+        "settings"
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Offline interactions",
+      "tags": "Runtime input mouse keyboard focus layout bounds tests",
+      "source": "examples/gallery/tests.rs",
+      "scenes": [
+        "empty",
+        "activity",
+        "picker",
+        "confirm"
+      ]
+    },
+    {
+      "id": "minimal",
+      "title": "Minimal app",
+      "tags": "AppSpec Switch mute state keyboard test starter",
+      "source": "examples/minimal.rs",
+      "scenes": [
+        "sound",
+        "muted"
+      ]
+    }
+  ],
+  "minimal": {
+    "scenes": [
+      "sound",
+      "muted"
+    ],
+    "controls": {
+      "mute": "switch"
+    }
+  }
+}

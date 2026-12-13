@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["rune-charts", "rune-dashboard", "rune-grid", "grid-apps", "rune-extras", "showcase", "apps", "web-grid"]
+exclude = ["rune-extras-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f", default-features = false }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f", default-features = false }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rune-extras-core = { path = "rune-extras-core" }
+
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+
+[profile.browser]
+inherits = "release"
+strip = "none"
+opt-level = "s"
+panic = "abort"
+
+[profile.delivery]
+inherits = "browser"
+lto = "fat"
+opt-level = "z"
+codegen-units = 1

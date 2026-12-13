@@ -1,0 +1,26 @@
+name: Factory checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install validation and Rune tools
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = 'Stop'
+          python -m pip install PyYAML
+          $pin = Get-Content templates/desktop-app/crates/pulse-studio/.rune-pin.json -Raw | ConvertFrom-Json
+          cargo install --locked --git $pin.repo --rev $pin.rev rune-cli
+      - name: Check the factory, template and a generated app without a GPU
+        shell: pwsh
+        run: ./scripts/check.ps1 -NoRender

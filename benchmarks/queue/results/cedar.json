@@ -1,0 +1,86 @@
+{
+  "id": "cedar",
+  "brief": "A07D51571B312C062F8F8FE15E6BFDA0AC22C108586F40B29A29E06F91D4D12D",
+  "skill": [
+    "BAB34B830E73BE4DF4641552CF4767E6D38CA14696C1023C0DFFA44740937138",
+    "B79C2A25CF9DBABCD92D7F58C8290C66174433C9AEAF19BA1AFCE1C259B1B61F",
+    "6D9571D9DB1FA0E8F6211BD12431EEC311D443639FD3D6E3778CD8FD0F06CC76",
+    "A887834482A20826C0E08656C4DC6388A2FF2F19A42A8D4E5988DE0FC10E74D5",
+    "FD72BE1A6056E6E97C21A6F5FC0EC14010A6AC4C3C6BD694ECE1F443A9BB991A",
+    "65D4E02C010F7DC2B95BA567B7863126A3DB80A831C5BE58E7FB5DDBDE5FB0DA",
+    "B9BC52E91A7D9CBA81D81254F3806D0AF9DB2945F1B08112C407DAD10A296AA2",
+    "B61910FB23B8C89C8893D63F9CE378E605735DCED005DDC9CF39F1A0BBF8AE21",
+    "F549B7A2B1364C3527BB9A200849F39838F5C9E839160DE4FC74EF95E69DC807",
+    "781B648BD6F50881B2307748A218B5B704D9763B61EEAD8685D684F0C226335F"
+  ],
+  "tests": "19C4CB950E86685B2FA19E19FFF6C3D808879148AF6871626F8FA2924D12DD41",
+  "firstBuild": true,
+  "buildSeconds": 121.192,
+  "verifiedSeconds": 172.59,
+  "failedChecks": 0,
+  "rustLines": 666,
+  "acceptance": {
+    "compact_controls": "ok",
+    "filters": "ok",
+    "identity": "ok",
+    "initial": "ok",
+    "insertion": "ok",
+    "numeric": "ok",
+    "recovery": "ok",
+    "reject_then_correct": "ok"
+  },
+  "exitCode": 0,
+  "events": [
+    {
+      "step": "start",
+      "utc": 1797110764598,
+      "ok": true
+    },
+    {
+      "step": "build-begin",
+      "utc": 1797110880711,
+      "ok": true
+    },
+    {
+      "step": "build",
+      "utc": 1797110885790,
+      "ok": true
+    },
+    {
+      "step": "test-begin",
+      "utc": 1797110916801,
+      "ok": true
+    },
+    {
+      "step": "test",
+      "utc": 1797110922837,
+      "ok": true
+    },
+    {
+      "step": "finish-begin",
+      "utc": 1797110925304,
+      "ok": true
+    },
+    {
+      "step": "finish",
+      "utc": 1797110937188,
+      "ok": true
+    }
+  ],
+  "visual": {
+    "legibility": 1,
+    "uncroppedPrimaryControls": 1,
+    "hierarchy": 1,
+    "themes": 1
+  },
+  "images": {
+    "light": "E7B9C82160EC253FF769E89F9389E4EB0757084EBF78EFD83C6A298D16188FEF",
+    "dark": "455C7097EB89609323B6E8AC69FD7F2857CDBEB1E18054A7A30D1BAC3F339D23",
+    "narrow": "4325049402B1DC6D790D1C111AAE5A3DACCC8200DB77C0FBDB0BCD1DB21A99C0"
+  },
+  "source": {
+    "main.rs": "F79BD49FEBBEFC71EBD2EF2DFC410F815143B3F49CFD33933D62CED09A86CAB1",
+    "queue.rs": "091E24D0CF28C6DEC745DA2636D9C11D58E8111CF6734F021B00608D10255958",
+    "tests.rs": "1FF24E6BD8BEE4A45AB25E9373D991F849DCA08856A09BBF616A7C703E6D2C84"
+  }
+}

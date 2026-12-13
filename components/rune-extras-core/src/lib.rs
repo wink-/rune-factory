@@ -1,0 +1,11 @@
+#![forbid(unsafe_code)]
+//! Offline data models shared by UI and command-line applications.
+mod data;
+mod fields;
+mod query;
+mod sheet;
+
+pub use data::*;
+pub use fields::*;
+pub use query::*;
+pub use sheet::*;

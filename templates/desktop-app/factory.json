@@ -1,0 +1,6 @@
+{
+  "name": "pulse",
+  "scenes": ["overview", "issues", "light", "recovered", "clear"],
+  "controls": { "theme": "switch", "run": "button", "filter": "switch" },
+  "separate": [["headline", "run"], ["services", "footer"], ["theme", "run"]]
+}

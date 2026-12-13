@@ -1,18 +1,109 @@
-# `rune-factory`
+# Rune Factory
 
-An **"Agent Next to the Loop" Software Factory** for building, verifying, and shipping high-craft **Rust + [Rune](https://github.com/anomalyco/rune)** desktop applications.
+Build Rust desktop and browser apps with [Anomaly's Rune](https://github.com/anomalyco/rune), then check their behavior and appearance headlessly.
 
-Born directly out of building [openperipheral-rs](https://github.com/wink-/openperipheral-rs) (`v0.1.0` → `v0.5.1`) with autonomous coding agents, `rune-factory` turns the lessons from a fast Windows desktop project—dual-workspace speed, headless GPU UI verification, deterministic hardware simulators, `4m 47s` parallel cloud releases, and sidecar/Cockpit human supervision—into reusable Rust crates, templates, and verification harnesses.
+- [Rune Builder](.agents/skills/rune-builder/SKILL.md) is the Codex skill for new and existing Rune apps.
+- [Pulse](templates/desktop-app) is a runnable template. Its core, replay CLI and Studio share deterministic service data.
+- [Field Notes](docs/components.md) is a searchable collection of compiled Rust examples with screenshots and interaction tests.
+- [Rune Extras](components/README.md) provides ten reusable components, a showcase and an independent Print Desk application that checks their public APIs.
+- [Keyboard shortcuts](components/SHORTCUTS.md) connect all ten Rune Extras components to a searchable command palette and rebindable keys. See the [keyboard benchmark](benchmarks/keyboard/README.md) for repeatable checks.
+- [Dispatch](components/web-grid/README.md) runs the editable Rune Extras grid in a browser. See [browser measurements](benchmarks/browser/README.md) for the WASM download, interaction latency and scaling limits.
+- [Dispatch with Laravel Rust](templates/dispatch/README.md) runs the same grid against a million PostgreSQL shipments. See the [release benchmark](benchmarks/dispatch/README.md) and [component compatibility](components/COMPATIBILITY.md).
+- [Workbench for the web](templates/dispatch/APPS.md) shares a continuously scrolling [Rune grid](components/rune-grid) across portfolio, inventory, CRM, ledger, operations and Dispatch. See the [local measurements](benchmarks/workbench/README.md).
+- [Rune Charts and Dashboard](components/rune-charts/README.md) add 19 chart types, including sparklines, to the six browser apps. See [linked selection and filters](templates/dispatch/APPS.md#use-the-charts) and [chart measurements](benchmarks/charts/README.md).
+- [Rune Workbench](components/apps/README.md) exercises a [shared design system](components/DESIGN.md) in five applications. The [skill benchmark](benchmarks/queue/results.md) compares three fresh builders on one brief.
+- [`rf`](crates/factory-cli) looks up the app's Rune APIs, creates apps, checks scenes, compares upstream revisions and packages Windows releases.
 
-## Core Idea
+![Pulse showing three healthy services, one degraded queue and one offline search index](docs/images/overview.png)
 
-Instead of putting a human **inside** the execution loop (slow PR/tool micromanagement) or completely **outside** the loop (silent drift and reward-hacked unit tests), `rune-factory` pairs autonomous builder loops with an **Observer Sidecar Agent ("Next to the Loop")**:
+## Install
 
-- **Builders build in isolated worktrees** against modular crates (`rune-kit`, `desktop-host`, `factory-bridge`) and fast inner-loop checks.
-- **The Sidecar observes trajectories, holdout scenarios, digital-twin replays, Rune pixel/bounds diffs, and diff policies** out-of-band—compiling machine-verifiable evidence bundles.
-- **The Human stays "on/next to the loop"**, approving intent specs, resolving true exceptions or structural escalations (even directly via a desk Cockpit / MCP bridge), and reviewing compiled proof rather than raw diffs.
+Use Git, Rustup, PowerShell 7.3+ and, on Windows, Visual Studio C++ build tools with the MSVC Rust toolchain. The project pins Rust 1.99.1. First builds need network access to fetch the pinned sources.
 
-## Documents
+From this checkout, run the installer once.
 
-- [PLAN.md](./PLAN.md) — Research synthesis, empirical lessons from `openperipheral-rs`, extracted crate abstractions, sidecar architecture, and phased implementation roadmap.
-- [AGENTS.md](./AGENTS.md) — Workspace engineering guardrails for humans and autonomous agents.
+```powershell
+pwsh -NoProfile -File scripts/install.ps1
+```
+
+It installs `rf` through Cargo, installs the pinned Rune CLI if absent and copies the skill to the user's Codex skills directory. Use `-SkillOnly` to copy just the skill. For an existing installation, `pwsh -NoProfile -File scripts/install.ps1 -Update` saves the previous skill under `$CODEX_HOME/skill-backups` (default `~/.codex/skill-backups`) and replaces it. Start a new Codex thread after installing.
+
+> Use $rune-builder to build a native desktop utility for comparing two folders. Include an empty state and a readable differences view. Test keyboard navigation and inspect screenshots at narrow and wide sizes.
+
+For a manually managed installation, the canonical skill is [`.agents/skills/rune-builder`](.agents/skills/rune-builder). The CLI embeds the template at compile time. After changing template files, run `cargo install --locked --path crates/factory-cli` again with Rustup first on PATH.
+
+To verify an installation from this checkout, run `pwsh -NoProfile -File scripts/check-installed.ps1`. It compares the installed skill and component modules to the checkout, generates a fresh app under `build/installed` and exercises both the documented grid and desktop frame with headless runtime tests.
+
+## Try the workflow
+
+Run these commands from a directory where you want to create a new project. The generator requires a new directory name and refuses to overwrite an existing one.
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+rf new desk-watch
+Set-Location desk-watch
+rf check
+rf verify
+rf gallery
+```
+
+Open `build/gallery.html` in a browser. It embeds the local Rust files, twelve Rune renders and the verified bounds of the controls. Search for `datatable`, `TextInput` or `Dialog`. Select a scene to check its appearance and accessibility details, then copy the Rust. The guide runs offline. From the Factory repository root the output is in `templates/desktop-app/build/`.
+
+## Find a working pattern
+
+```powershell
+rf samples empty textinput
+rf sample library
+rf sample navigation
+rf api TextInput --json
+```
+
+The first three commands read the CLI's embedded examples, even outside an app. The last resolves the app's locked revision and searches the corresponding Git objects in Cargo's cache. Results include source file, line, excerpt and a pinned link. Specify `--manifest-path <ui-Cargo.toml>` for another workspace or `--rev <full-sha>` for a cached commit. Fetch missing dependencies with `cargo fetch --locked` in Studio. A project using local paths or forks needs direct source inspection. Outside a Cargo project the CLI uses the bundled revision.
+
+## Verify a change
+
+| Command | Result |
+| --- | --- |
+| `rf new <name>` | An editable copy of the dashboard with renamed crates, its own scripts, pinned Rune dependencies and two Cargo lockfiles |
+| `rf check` | Formatting, strict Clippy, tests and a replay for the fast workspace |
+| `rf verify` | Adds Studio version and pin checks, runtime tests, names, roles, actions, bounds, separation rules and headless PNGs |
+| `rf verify --scene issues` | Runs tests and captures a single scene for diagnosis |
+| `rf verify --no-render` | Checks both workspaces without capturing scenes |
+| `rf inspect --scene overview --key theme --json` | Reads the declared switch, supported actions and checked state from the last successful scene capture |
+| `rf gallery` | Tests and renders local examples, then writes `build/gallery.html` and `build/gallery.json` |
+| `rf extras` | Lists the desktop design system and reusable components, their Rust entry points and capabilities |
+| `rf extras shortcuts --json` | Shows command registration, default bindings, recorder, conflict checks and profile storage |
+| `rf extras design --json` | Shows the shared Kit theme, typography, density, window frame and consumers |
+| `rf extras grid --json` | Returns the embedded UI module, API, limitations, Rune revision and example names |
+| `rf diff <baseline-dir> <current-dir>` | Reports exact pixel differences and fails on changed, resized, unpaired or missing images |
+| `rf package` | Runs verification and creates a Windows ZIP with dependency notices, hashes and extracted binary smoke checks |
+
+Run app commands only in trusted generated projects or this repository. They execute the project's scripts. The [template README](templates/desktop-app/README.md) lists standalone equivalents and how to declare expected controls. Older projects retain their own scripts when you update `rf`. Compare a fresh scaffold before adopting new commands there.
+
+Read `build/evidence.json` for the last run's mode and status. A full run writes fresh PNGs under `build/runs/<id>`. Open them and compare them with the requested behavior. Check the light and dark themes, text clipping and focus states. Generate and review a separate candidate when changing a baseline.
+
+## Inspect behavior
+
+Run `rf verify`, then `rf inspect` to browse all captured controls. Filter by scene or key and append `--json` for an agent. The command reads local evidence without starting an app. It omits raw text and undeclared nodes. A fast or no-render run replaces the evidence, so capture a scene again before inspecting. See [the starter's keyboard checks](templates/desktop-app/crates/pulse-studio/tests/support/mod.rs).
+
+For an active Workbench grid, [enable read-only inspection](templates/dispatch/APPS.md#inspect-the-grid). The [action registry](components/SHORTCUTS.md#inspect-commands) reports available commands, bindings and disabled reasons. The optional grid history distinguishes requested actions from changes the host applied.
+
+## Check Rune upstream
+
+1. Run `rf upstream` to read the local pin, the current GitHub `dev` commit and a comparison URL. This needs a network connection. Append `--json` for scripts. `samples`, `sample` and `api` also accept that flag.
+2. Review the proposed commit. Run `rf trial <full-sha>` in a trusted directory. This builds dependencies and executes tests, so choose code you trust. Allow space and time for two clean Rust builds.
+3. Read `build/upstream/<run>/trial.json`. Inspect `baseline/pulse/build` and `candidate/pulse/build` inside the run. Only the new candidate is repinned. Both copies come from the installed CLI. The comparison checks exact pixels, viewports and declared accessibility data. Any difference requires review and returns a failing exit status.
+4. Test your own app separately before changing its pinned source. The trial never promotes a commit. For repeated runs, Cargo caches live under `build/upstream`. To reuse an existing baseline build, set `RF_BASELINE_TARGET_DIR` to its absolute Cargo target directory and avoid concurrent builds there.
+
+## Work on Rune Factory
+
+The root Cargo workspace builds the CLI and the `rune-extras-core` models and the `workbench-core` domain logic. The [components workspace](components/Cargo.toml) contains the UI library, showcase and five desktop binaries. The template has a separate fast workspace and an excluded Studio workspace. Run the repository checks with Python 3 and PyYAML in addition to the tools above.
+
+```powershell
+python -m pip install --target build/skill-deps PyYAML
+pwsh -NoProfile -File scripts/check.ps1
+```
+
+The script checks the skill, workflow YAML, PowerShell syntax, CLI, template and generated apps. It includes `scripts/check-components.ps1`, which writes the [Rune Extras guide](components/README.md#verify-the-library) to `build/components.html` and the [five-app guide](components/apps/README.md) to `build/apps.html`. Use `-CompareImages` to compare the template against [the reference PNGs](docs/images) on a matching renderer. Use `-NoRender` for the Windows CI path without GPU capture. Rendering and release packaging were tested locally on Windows.
+
+See the [Windows verification record](docs/verification.md), [roadmap](PLAN.md), [engineering rules](AGENTS.md) and [changelog](CHANGELOG.md).

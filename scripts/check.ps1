@@ -1,0 +1,84 @@
+#requires -Version 7.3
+[CmdletBinding()]
+param([switch]$NoRender, [switch]$CompareImages)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+if ($NoRender -and $CompareImages) { throw 'Comparing images requires rendering.' }
+if ($IsWindows) { $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH" }
+$root = Split-Path -Parent $PSScriptRoot
+$originalTarget = $env:CARGO_TARGET_DIR
+Push-Location -LiteralPath $root
+try {
+    foreach ($file in Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.ps1') {
+        $errors = $null
+        $null = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+        if ($errors) { throw "$file parse failed $errors" }
+    }
+    python scripts/validate.py
+    & "$root/scripts/test-layout.ps1"
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo test --workspace --locked
+    cargo build --locked -p factory-cli
+    $target = (cargo metadata --format-version 1 --locked --no-deps | ConvertFrom-Json).target_directory
+    $rf = Join-Path $target $(if ($IsWindows) { 'debug/rf.exe' } else { 'debug/rf' })
+    $app = Join-Path $root 'templates/desktop-app'
+    & "$app/scripts/check.ps1" -NoRender:$NoRender
+    & "$root/scripts/check-components.ps1" -NoRender:$NoRender -FactoryCli $rf
+    $search = & $rf samples on_sort table --json | ConvertFrom-Json
+    if ($search.samples.Count -ne 1 -or $search.samples[0].id -cne 'activity') { throw 'Sample search failed' }
+    $snippet = & $rf sample activity --json | ConvertFrom-Json
+    if ($snippet.code -cnotmatch 'DataTable::grid') { throw 'Missing import history grid' }
+    $grid = & $rf sample datatable --json | ConvertFrom-Json
+    if ($grid.code -cnotmatch '\bTable::new') { throw 'Missing embedded table source' }
+    if (-not $NoRender) {
+        & $rf gallery
+        python scripts/validate-gallery.py $app
+    }
+    if ($CompareImages) {
+        $report = Get-Content "$app/build/evidence.json" -Raw | ConvertFrom-Json
+        $current = Split-Path -Parent (Join-Path $app $report.scenes[0].png)
+        & $rf diff docs/images $current
+    }
+
+    # Reuse compiled Rune dependencies but build the generated packages from scratch.
+    $ui = Join-Path $app 'crates/pulse-studio/Cargo.toml'
+    $env:CARGO_TARGET_DIR = (cargo metadata --format-version 1 --locked --no-deps --manifest-path $ui |
+        ConvertFrom-Json).target_directory
+    $scratch = Join-Path $root "build/scaffold/$([guid]::NewGuid().ToString('N'))"
+    $null = [IO.Directory]::CreateDirectory($scratch)
+    Push-Location -LiteralPath $scratch
+    try {
+        # Renamed crate imports must sort correctly before and after crate, rune and std.
+        foreach ($name in 'atlas', ('z' * 40)) {
+            & $rf new $name
+            cargo fmt --manifest-path "$name/Cargo.toml" --all --check
+            cargo fmt --manifest-path "$name/crates/$name-studio/Cargo.toml" --all --check
+        }
+        & $rf new demo-app
+        Set-Location -LiteralPath demo-app
+        & $rf check
+        $api = & $rf api TextInput --json | ConvertFrom-Json
+        $pin = Get-Content crates/demo-app-studio/.rune-pin.json -Raw | ConvertFrom-Json
+        if ($api.rev -cne $pin.rev -or $api.matches[0].code -cnotmatch 'struct TextInput') {
+            throw 'Failed to resolve a Rune Kit API from the generated project'
+        }
+        if ($NoRender) {
+            & $rf verify --no-render
+        } else {
+            & $rf verify
+            $inspection = & $rf inspect --scene overview --key theme --json | ConvertFrom-Json
+            if ($inspection.app -cne 'demo-app' -or $inspection.scenes.overview.theme.states -cnotcontains 'checked') {
+                throw 'Generated scene inspection failed'
+            }
+            & $rf gallery
+            python "$root/scripts/validate-gallery.py" .
+        }
+    } finally { Pop-Location }
+    Write-Host "Generated application passed in $scratch/demo-app"
+} finally {
+    $env:CARGO_TARGET_DIR = $originalTarget
+    Pop-Location
+}

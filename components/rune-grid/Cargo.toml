@@ -1,0 +1,18 @@
+[package]
+name = "rune-grid"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[features]
+dashboard = ["dep:rune-dashboard"]
+
+[dependencies]
+rune-dashboard = { path = "../rune-dashboard", optional = true }
+rune-extras = { path = "../rune-extras" }
+rune-grid-protocol = { path = "../../crates/rune-grid-protocol" }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

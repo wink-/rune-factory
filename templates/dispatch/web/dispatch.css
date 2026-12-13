@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body {margin:0;background:#eff4fa;font:15px/1.55 system-ui,sans-serif;color:#19324a}
+main{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(155deg,#e6f1fc,#f7f9fc 60%)}
+main form,dialog{width:min(404px,94vw);padding:32px;border:1px solid #d6e1ef;background:white;box-shadow:0 12px 48px #23456a10;border-radius:16px}
+h1,h2{font-size:28px;letter-spacing:-.5px;margin:12px 0 4px;color:#102944}
+p{margin:0 0 22px;color:#50667d}
+input,button{font:inherit;border-radius:7px;padding:10px 12px}
+input{display:block;width:100%;margin:6px 0 14px;border:1px solid #b8c8d8}
+label,button{font-weight:600;font-size:14px}
+button{background:#0c57a5;color:white;border:1px solid #0c57a5;cursor:pointer}
+button[value=cancel]{background:white;color:#0c57a5}
+dialog::backdrop{background:#0e284d61}
+dialog div{text-align:right}
+main button{width:100%}
+button:disabled{opacity:.6}
+output{display:block;font-size:14px;color:#9b2528;margin-top:8px}
+.badge{display:flex;gap:4px;height:30px;align-items:center}
+i{width:6px;height:100%;background:#11599d;border-radius:5px}
+i+i{height:65%;background:#3c90cd}
+#opening{position:fixed;inset:0;overflow:hidden;padding:16px;color:#334664;background:#f0f4f9;font-size:13px}
+#opening header{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#opening strong{font-size:21px;line-height:1.25;color:#17243b}
+#opening .sheet{background:#fff;border:1px solid #d3dfef;border-radius:10px;padding:11px;overflow:hidden;height:calc(100% - 60px)}
+#opening .sheet strong{font-size:16px}
+#opening p{margin:8px 0 15px}
+#opening table{min-width:885px;width:100%;border-collapse:collapse;table-layout:fixed}
+#opening th,#opening td{text-align:left;height:34px;padding:0 11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:500}
+#opening th{border-bottom:1px solid #d3dfef}
+#opening th:first-child,#opening th:nth-child(4),#opening th:nth-child(5),#opening th:last-child{width:128px}
+#opening th:nth-child(6){width:100px}
+#opening tr>:nth-last-child(-n+2){text-align:right}
+#opening tbody tr:nth-child(even){background:#f6f8fb}

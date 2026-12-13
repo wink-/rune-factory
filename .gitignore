@@ -1,6 +1,8 @@
 /target
 **/target
 build/
+/.playwright-cli/
+/output/playwright/
 *.tmp
 *.bak
 .DS_Store
@@ -9,4 +11,5 @@ Thumbs.db
 # Ignore scratch visual diffs and ad-hoc snapshots; keep checked-in docs images.
 *.png
 !docs/images/*.png
+!docs/gallery/*.png
 !assets/*.png

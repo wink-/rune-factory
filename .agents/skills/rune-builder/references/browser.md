@@ -1,0 +1,32 @@
+# Rune in a browser
+
+For an existing Rune project, confirm the locked revision and read that revision's WEB.md. In Rune Factory, the working examples are `components/web-grid` and `templates/dispatch`. Look for those directories in the checkout, since the installed skill has no bundled application or Cargo cache.
+
+Check `components/COMPATIBILITY.md` before promising a widget works on the web. Compiling the library for WASM only proves that the code type-checks. For an exported grid, include both `code` and `sources["grid/window.rs"]` from `rf extras grid --json`.
+
+For plots tied to the grid, see [charts and linked grids](charts.md). Dispatch commands separately from frame observations so an unchanged drawing cannot suppress a request.
+
+## Pick the data boundary
+
+For a bounded local dataset, use `Grid<R>` with `Data<R>`. A typed `set_u32_sort_key` can accelerate whole-number columns, including money stored as cents. Keep the setter, display format and key consistent. Test equal values, descending order and edits with a filter active.
+
+For explicit page controls, use `Grid::windowed`. Have the server apply the query, filters and sort before the limit, with a unique ID as the final tie breaker. Page by the last sort value and ID or look them up together by a stable cursor. Review the cursor policy if another writer changes the ordering. Distinguish the loaded page from the complete result in labels, selection, aggregate counts and exports.
+
+For continuous scroll or direct row jumps, see [data tables](data-tables.md). In Factory, `crates/rune-grid-protocol` holds the shared contracts, `components/rune-grid` owns the view and actions, and `components/grid-apps` connects Rune to the host. See `templates/dispatch/APPS.md` for the Laravel Rust adapter. Large offsets can cost more than keyset pages. Measure a deep jump as well as the first page. Reuse totals on scroll or sort only while the tenant, dataset, filter and revision agree. With an exact count from the same snapshot, a near-end jump can use a reverse index scan. Invert every ordering key including the ID tie breaker, truncate a short tail before reversing it back, and compare duplicate-key rows against the forward order.
+
+Use `App::handle()` before `run()`. Deliver asynchronous responses via `AppHandle::update` and `Grid::replace_window` on the UI thread. Preserve column widths, sort indicators and text focus. Reset scroll on navigation. Abort superseded searches and also reject late replies by generation. Keep drafts intact while refreshing. Scope IME, paste and undo to the active editor. A grid shortcut must leave a typing field or shortcut recorder alone.
+
+For writes, validate the entire range, check editor privileges on the server and compare a version for every affected row in one transaction. Reject the whole paste on one conflict. Record history after success, check versions on undo and redo, and refresh or invalidate local history when a competing writer changes a row. Use one live subscription per client with a reconnect path. Test with two isolated browser contexts. Keep credentials out of compiled assets, logs and benchmarks.
+
+For shared apps, derive tenant and actor from the authenticated request. Test the same row ID under two tenants, a reader write, a stale batch, account revocation during a subscription and access to another user's export. Scope preferences, audit history, updates and downloads separately. Exercise sign-out with preferences unavailable. For all-match exports, validate the downloaded row count against the filtered result across multiple windows.
+
+## Build and verify
+
+- Keep web and GPU dependencies in the excluded UI workspace. Match the local wasm-bindgen CLI to its lockfile. Copy the generated snippets, fonts and licenses with each build. Serve modules with correct MIME types and WASM as `application/wasm` over HTTPS or localhost. Verify the asset actually loaded with compression and only one backend was downloaded.
+- For static grids, use `scripts/check-web.ps1 -Setup`. With the local PostgreSQL fixture and Laravel Rust service running, `scripts/dispatch-local.ps1 Test` exercises the live grid. Read the template README for the local setup. Only run mutating fixture checks on a disposable database. The generated standalone application comes from `scripts/prepare-dispatch.ps1`.
+- In a Windows x64 Factory checkout, `scripts/check-dispatch.ps1 -Setup -Fallbacks` prepares a standalone release, verifies the precompressed assets, then runs the API and browser tests on a temporary loopback server. Use `-SkipBuild` instead of `-Setup` to recheck an existing release. Check the transfer size over HTTP. A smaller raw module can compress to a larger download.
+- Rune can draw on a temporary CPU canvas before replacing it with the WebGPU or WebGL2 surface. Check for the CPU canvas and the actual active renderer. A successful context request or an exposed GPU API alone is insufficient. Wait for takeover or explicit fallback before comparing steady-state timings.
+- Trace the start of the WASM request. Waiting for a separate GPU adapter probe before downloading can add hundreds of milliseconds on a cold browser. Dispatch starts streaming compilation alongside the JS import and data request, then leaves device initialization to Rune. Verify the no-WebGPU path separately. Compare a new process, a fresh context in an existing browser and an authenticated reload.
+- Use the accessibility mirror to locate controls and send pointer or keyboard input to the rendered canvas. On resize, wait for the control bounds as well as the canvas. Check selection, numeric ordering, persistence, a rejected write, the empty state, a tall scroll, narrow layout and a fresh login. Inspect screenshots. Browser touch emulation does not validate physical devices or screen readers.
+- Report cold transfers, authenticated reloads, query time, input-to-draw latency, wheel draw intervals and linear memory separately. A stable number of rendered cells can hide an expensive rekey of the full dataset on sort. Measure a first filter separately from a refinement. Treat loopback measurements and deployed performance as different experiments.
+- If the first query beats the WASM download, consider a read-only preview from that authorized response. Reuse the same rows at handover, remove the preview on the first Rune draw and test rejected credentials while delaying the module. Count preview paint and the first Rune draw separately.

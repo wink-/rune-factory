@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dispatch · Freight operations</title>
+  <link rel="icon" href="data:,">
+  <link rel="modulepreload" href="./live.js">
+  <link rel="modulepreload" href="./cells.js">
+  <link rel="stylesheet" href="./dispatch.css">
+</head>
+<body>
+  <main id="boot">
+    <form id="login" method="post">
+      <div class="badge" aria-hidden="true"><i></i><i></i></div>
+      <h1>Dispatch</h1>
+      <p>Use your personal shipment access key.</p>
+      <label for="key">Access key</label>
+      <input id="key" required type="password" autocomplete="current-password" spellcheck="false">
+      <button type="submit">Open manifest</button>
+      <output role="status"></output>
+      <a href="./apps.html">Open Workbench ↗</a>
+    </form>
+    <section id="opening" hidden aria-busy="true">
+      <header><div class="badge" aria-hidden="true"><i></i><i></i></div>
+        <div><strong>Dispatch</strong><div>Freight operations</div></div>
+      </header>
+      <div class="sheet">
+        <strong>Shipments</strong>
+        <p role="status">Opening the grid…</p>
+        <table hidden>
+          <thead><tr><th>Shipment</th><th>Customer</th><th>Destination</th><th>Service</th><th>Status</th><th>Units</th><th>Freight</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog id="save">
+    <form method="dialog">
+      <h2>Save this view</h2>
+      <label for="view-name">Name</label>
+      <input id="view-name" maxlength="36" autofocus required>
+      <p>Includes the filter, sort order and visible columns. Stored on this browser.</p>
+      <div><button value="cancel" formnovalidate>Cancel</button> <button value="save">Save</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./start.js"></script>
+</body>
+</html>

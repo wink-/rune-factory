@@ -1,0 +1,28 @@
+# Workspaces and revisions
+
+In PowerShell on Windows, prepend Rustup in each shell before direct Cargo calls.
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+cargo --version
+rustc -Vv
+```
+
+## Select a project layout
+
+For a new Factory app, run `rf new desk-watch` from its parent, then work in `desk-watch`. The root workspace builds the core and CLI. The excluded `crates/desk-watch-studio` has its own workspace, lockfile and Rune patches. Its dependency on the core is one-way. Keep GPU, text and UI dependencies in Studio. Preserve `#![forbid(unsafe_code)]` at every crate root. Build a shared change against both lockfiles.
+
+For a small standalone app without Factory, use `rune new my-app --rev <40-character-sha>`. Read [Rune's CLI](https://github.com/anomalyco/rune/blob/dev/crates/rune-cli/README.md) at the chosen revision. If the CLI is missing, a pinned installation uses `cargo install --locked --git https://github.com/anomalyco/rune --rev <sha> rune-cli`. Use the repository's toolchain. The Factory sample was tested on Rust 1.99.1 with Rune `a43162475f413393d37418984faef4b4059c534f`.
+
+## Check or update a pin
+
+`rf api <identifier> --manifest-path <ui-manifest> --json` reads the workspace's frozen metadata and locked git SHA. It searches committed sources in Cargo's matching checkout. Use `cargo fetch --locked` in Studio if missing. A query with `--rev <sha>` overrides discovery. Outside a Cargo project, the fallback is the bundled revision. For forks, vendored sources or path overrides, inspect the project's resolved checkout directly.
+
+For an upstream review, run `rf upstream --json` and inspect its compare URL. A newer `dev` commit is a candidate. With a reviewed, trusted full SHA, `rf trial <sha>` tests **two copies of the bundled template** in `build/upstream`. It repins only the scratch candidate. Read the resulting `trial.json`, both sets of evidence and any changed images. Cargo executes dependency code. Use a trusted workspace and revision. A successful trial covers the template on that host. Verify the user's actual project independently before adopting a new revision.
+
+- Locate the UI workspace root through `cargo metadata --format-version 1 --no-deps --manifest-path <ui-manifest>`. The patch table belongs at this workspace root. Cargo does not inherit it from Rune.
+- Run `rune pins check` there. If the project intentionally uses a mirror or a local checkout, keep its arrangement and verify the dependency graph directly.
+- On a requested upgrade, inspect the target revision's root manifest and changelog. Preview `rune pins sync --rev <sha> --dry-run`, then sync, review the manifest, `.rune-pin.json` and lockfile together. Every upstream Rune dependency and patch shares the same URL and revision. Investigate unused patches and duplicate versions. Avoid copying the patch list from a different app.
+- Align workspace versions, update the app changelog and verify both workspaces with locked builds. In a Factory checkout run the repository gate to retest the embedded template.
+
+Recover missing APIs by reading `crates/rune/README.md`, `examples/README.md`, and the corresponding implementation and tests under the exact checkout in Cargo's git cache. Reference [upstream](https://github.com/anomalyco/rune) using the pinned SHA in place of `dev`.

@@ -1,0 +1,13 @@
+[package]
+name = "rune-dashboard"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+rune-charts = {path="../rune-charts"}
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

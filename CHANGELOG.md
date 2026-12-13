@@ -1,0 +1,49 @@
+# Changelog
+
+## Unreleased
+
+- Added read-only `rf inspect` for verified scene controls and shipped keyboard and accessibility checks with generated apps. Studio's test manifest and lock now include `serde_json`.
+- Added command metadata and dispatch sources to Rune Extras. Workbench uses one availability check for toolbar, keyboard, palette and grid requests. Busy refresh and row editing now agree across those paths. Optional `Update.writing` and `Update.exporting` fields keep availability in sync with host jobs. The optional inspector records up to 32 requests and aggregate changes in memory.
+- Focus follows new and removed query rules on desktop and in browser filters. Added headless checks for both input paths and a browser fixture that runs without a database.
+
+- Added `rune-charts-core` to the fast workspace and `rune-charts` and `rune-dashboard` to the UI workspace. Updated their lockfiles. Workbench enables the optional dashboard feature on `rune-grid`. The grid exposes a command listener for actions that can occur without a repaint.
+- Added 19 chart types, row sparklines, an editor, linked filtering, rebindable commands and saved two-panel layouts across the six web apps. Added a ratio field to the shared protocol, tenant-scoped Laravel Rust chart projections and checksummed migration 2 for inventory measures and price history. The server dependency set is unchanged.
+- Added native and browser chart tests, reduction and cursor benchmarks, and a Rune Builder reference for charts and dashboard integration.
+
+- Added `rune-grid-protocol` in the fast workspace, `rune-grid` and `grid-apps` in the UI workspace and `rune-laravel` in the standalone server workspace. Updated all three lockfiles and the standalone build.
+- Added Workbench browser apps for holdings, inventory, CRM, ledger and service operations plus continuous Dispatch. They share a 192-row window, saved views and shortcuts, multi-column sort, filters, subtotals, batch edits and background CSV exports.
+- Added per-user keys, three roles, tenant-scoped data, audit history, revision streams and a checksummed grid migration. Extended the local release gate and Rune Builder guidance for scroll boundaries, access checks and performance measurements.
+
+- Added the standalone Dispatch template with Laravel Rust 0.3.0, its own Cargo lockfile, indexed PostgreSQL pages, reader and editor access, atomic versioned edits, live refresh and CSV and Excel downloads. Added local setup and release preparation scripts.
+- Added `Grid::windowed`, `Grid::replace_window`, busy state and rectangular cell selection to Rune Extras. The Factory CLI exports the grid submodule. Dispatch adds range paste, versioned undo and redo, grouped totals, saved layouts and frozen shipment summaries.
+- Added a size-optimized browser profile, precompressed assets, authenticated browser regression tests, concurrent local request measurements and a browser compatibility matrix. Updated Rune Builder with browser integration and measurement guidance.
+
+- Added the Dispatch browser example to the UI workspace with a WebGPU build, a WebGL2 fallback build, CPU rendering and optional same-origin shipment snapshots. Added a local server, browser interaction checks and measurements up to one million rows.
+- Improved Rune Extras data indexing, incremental search and sorted edits. Added `Data::set_u32_sort_key` for typed integer columns and regression tests for stable ties, filtering, edits and inserts. The components lockfile includes the web target dependencies.
+
+- Added window-local actions and editable keyboard shortcuts across ten Rune Extras components, the showcase and five Workbench apps. Added active command hints, conflict checks, reset and optional per-app JSON profiles. The UI workspace uses `tempfile` for atomic profile updates.
+- Added `rf extras shortcuts`, a generated Studio integration check, two verified keyboard scenes, an 18-case keyboard benchmark and a Rune Builder reference on dispatch, recording and focus.
+
+- Added the Rune Extras desktop design system and `rf extras design`. Grid accepts density, TreeGrid exposes selection, Form supports checked host submissions and Workflow supports custom actions with compound undo.
+- Added the five Rune Workbench apps, a separate domain crate, offline interactions and a verified scene guide. The component gate includes all five.
+- Ran three independent repair-queue trials and recorded the outcomes. Extended Rune Builder with tested guidance for tables, responsive desktop apps, asynchronous work and keyboard focus. Fixed focus after clearing filters in the generated gallery.
+
+- Added Rune Extras 0.1.0 with a dependency-free model crate and a separate UI workspace pinned to the same Rune as Studio. The library includes a typed grid, query builder, property inspector, tree grid, dockable panels, command palette, form builder, spreadsheet, project timeline and node graph editor.
+- Added `rf extras [id] [--json]` with embedded source, scope and usage metadata. The installer continues to back up the previous skill when updating.
+- Added headless checks for the showcase and a fresh Print Desk consumer, an offline HTML guide and repeatable model timings. Extended Rune Builder with guidance for applying, testing and improving components from reuse evidence.
+
+- Added a typed data table to Field Notes and generated projects. The import history example combines search, status filters, numeric sorting, resizable columns and keyboard multi-selection.
+
+## 0.2.0
+
+- Added revision-aware `rf api` and `rf upstream`, JSON lookup results and the isolated `rf trial` comparison for trusted Rune commits.
+- Added `rf samples`, `rf sample` and `rf gallery` with seven Rust sources, ten headless scenes and a self-contained offline guide.
+- Added focused `rf verify --scene`, `rf verify --no-render`, per-scene control checks, bounds and overlap rules, and failure diagnostics.
+- Expanded Rune Builder and added skill backups for installer updates. Fixed generated crate import ordering for names that sort before or after the other imports.
+- Kept the starter at its own app version 0.1.0 and retained its supported Rune pin. See the [Windows checks](docs/verification.md).
+
+## 0.1.0
+
+- Added the Rune Builder skill, a pinned desktop starter with a shared offline core and two Studio examples, and an installer.
+- Added `rf new`, `rf check`, `rf verify`, `rf diff` and Windows packaging with extracted-binary checks.
+- Added Windows CI for the factory and generated projects, plus optional local GPU snapshot comparison.

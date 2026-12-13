@@ -1,0 +1,75 @@
+# Windows verification for Rune Factory 0.2.0
+
+Local checks on December 12, 2026 used Rust 1.99.1 for `x86_64-pc-windows-msvc` and PowerShell 7.7.0. The application version is independent of the Factory version. The Pulse starter remains at 0.1.0.
+
+## Rune Extras
+
+The repository gate includes [component verification](../scripts/check-components.ps1). See the [trial results](../components/evaluation/README.md) for the test matrix, timings and scope. The component report and images are separate from the Pulse baselines and the Field Notes gallery.
+
+The unreleased checkout passed nine Factory CLI tests, six component model tests, 19 showcase tests and 13 Print Desk tests. Its component guide links 40 verified PNGs. The installed CLI matched all ten component modules and the portable data table. The installed skill matched all nine files in the repository copy. A fresh `parts-log` project passed offline verification and compiled the [documented grid example](../components/README.md#connect-a-grid) with a Runtime test for rejection, correction and automatic reordering.
+
+Repeat the installed-tool checks with [scripts/check-installed.ps1](../scripts/check-installed.ps1) after running the installer. The normal repository gate uses its workspace build of the CLI to keep CI independent of the user's installation.
+
+## Repeat the checks
+
+From a trusted Factory checkout with the [prerequisites](../README.md#install) installed, run these commands.
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+python -m pip install --target build/skill-deps PyYAML
+pwsh -NoProfile -File scripts/check.ps1 -NoRender
+pwsh -NoProfile -File scripts/check.ps1 -CompareImages
+```
+
+Use `-CompareImages` on a matching renderer. The first pass exercises the Windows CI path. The second adds graphics, accessibility contracts, exact dashboard image comparison and validation of the embedded guide. Each creates a fresh `demo-app` under `build/scaffold`. Generated projects can reuse already compiled Rune dependencies. The full gate compares the dashboard against approved images and checks the guide against that run's actual Rust sources and PNGs.
+
+The table below records the original 0.2.0 release. The additional component work above also expands Field Notes to eight sources, twelve scenes and ten runtime tests.
+
+| Check | Local result |
+| --- | --- |
+| Skill | Skill-creator validation passed on the repository and installed copies. Skill references and workflow YAML passed. The installer preserved a backup of the prior skill. |
+| Factory | Formatting, strict Clippy and eight Rust tests passed. The tests cover safe creation, sample references and search, source revision resolution, accessibility comparison and exact PNG differences. |
+| Diagnostics | A valid fixture passed. Eleven negative fixtures triggered the intended diagnostics, including missing or duplicate keys, missing focus, invalid geometry, overlapping nodes and a Rune warning. |
+| Generation | The new name tests cover `atlas` and a 40-character name starting with `z`. This catches the import-order issue found with `trail-desk`. Both workspace format checks passed. |
+| Starter | The two core tests, two Studio runtime tests, six Field Notes tests and minimal switch test passed. The CLI replay exercised recovery. The five dashboard captures matched the reviewed images pixel for pixel. |
+| Examples | All ten example scenes rendered headlessly and passed their declared controls. Inspected the renders for clipping, spacing and interactions represented by each named state. The HTML includes seven source files and all ten images. |
+
+The runtime tests cover the dashboard at 420 and 840 points. Field Notes tests cover navigation and filtering at 400 and 800 points, keyboard movement in a 1,000-row table, comparison toggling, picker search and confirmation or dismissal. See [the interaction tests](../templates/desktop-app/crates/pulse-studio/examples/gallery/tests.rs).
+
+### Installed workflow
+
+The final installed `rf 0.2.0` created a fresh `trail-desk` project. Its fast check, locked API lookup and focused `issues` scene passed. The scene report contained exactly one capture. The renamed title, two affected rows and active filter were visible in the inspected PNG. All seven source modules returned by the installed CLI matched the repository files.
+
+`rf package` ran full verification, captured all five dashboard scenes and built the Windows release. The verified archive contained the two executables, third-party notices and checksums. Extraction, SHA-256 validation, CLI replay and both version checks passed. The local archive SHA-256 was `551F37217C9B62C32AF35BB6AD03FC3734CF75E4A09B7F3710AF6045B55E5372`. The generated app also passed `rf gallery`.
+
+### Optional HTML behavior test
+
+After a full run, test the trusted local guide in a simulated DOM. The local check used Node 26 and jsdom 31.2.0. It passed search, sample navigation, scene selection, embedded source and image display, control details, a mocked clipboard write and the selection fallback.
+
+```powershell
+npm.cmd install --ignore-scripts --no-audit --no-fund --prefix build/gallery-test jsdom@31.2.0
+node --test scripts/test-gallery.cjs
+```
+
+## Rune compatibility
+
+The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `a43162475f413393d37418984faef4b4059c534f`. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
+
+```powershell
+rf trial a3d91292c808d924c3e4035d821904a421b9bb80
+```
+
+The trial creates two clean copies of the CLI's starter under `build/upstream/<run>`. Read `trial.json` there and `build/evidence.json`, `build/gallery.json` and `build/gallery.html` inside each copy. The trial updates the candidate through Rune's pin tooling. It leaves the working project's manifests, lockfiles and reviewed images untouched.
+
+| Candidate | Observed on this host |
+| --- | --- |
+| [21bf9fb05801](https://github.com/anomalyco/rune/commit/21bf9fb05801486451eae0c6cef2dfba36eb44ee) | Both workspace checks, the scene contracts and all 15 pixel comparisons passed in the initial trial. |
+| [a3d91292c808](https://github.com/anomalyco/rune/commit/a3d91292c808d924c3e4035d821904a421b9bb80) | The installed CLI tested a candidate 17 commits ahead of the pin. All 15 renders were identical. The added comparison of viewports, control names, roles, actions and bounds reported no differences. |
+
+The upstream comparison used the same starter on each side. The final change to group generated Rust imports was checked separately in fresh scaffolds. The supported pin remains unchanged. The newer [Windows accessibility changes](https://github.com/anomalyco/rune/blob/a3d91292c808d924c3e4035d821904a421b9bb80/changelog/unreleased/2026-12-13-a11y-motion-pacing-windows-uia-and-stage.md) also affect event timing during motion. Static accessibility trees cannot verify live Windows UI Automation event timing.
+
+`rf api TextInput` found the Rune Kit control at the bundled revision. In the candidate workspace, `rf api try_from_stiffness_damping` found the function in the candidate's Rune Motion sources. A disposable project with mismatched lock and pin data failed lookup. `rf trial dev` rejected the branch name before creating a run.
+
+## Limits of the evidence
+
+These checks run headlessly on one Windows host. They do not exercise a live desktop, screen reader, native clipboard, devices, other operating systems or a remote CI runner. The scene contracts cover explicitly selected accessibility nodes. Text clipping, contrast and overall visual quality still require human or agent inspection. The reports are local and unsigned. A passing template trial does not demonstrate compatibility for every downstream application.

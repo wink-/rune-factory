@@ -1,0 +1,17 @@
+[package]
+name = "rune-extras"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+# The pinned Windows jump-list code needs Win32_System_Variant via AccessKit.
+# Keep accessibility enabled even when the showcase is outside the build.
+rune = { workspace = true, features = ["accessibility"] }
+rune-kit-core = { workspace = true, features = ["node-graph", "timeline", "serde"] }
+rune-extras-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+
+[lints]
+workspace = true

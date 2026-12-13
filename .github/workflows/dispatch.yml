@@ -1,0 +1,38 @@
+name: Dispatch browser regression
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the standalone application and test the local fixture
+        shell: pwsh
+        run: ./scripts/check-dispatch.ps1 -Setup -Fallbacks
+      - name: Stop the local database
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path build/dispatch-state/data/postmaster.pid) {
+            ./scripts/dispatch-local.ps1 Stop
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dispatch-measurements
+          path: |
+            build/live-results.json
+            build/suite-results.json
+            build/chart-results.json
+            build/chart-reduction.json
+            build/web-results-chromium.json
+          if-no-files-found: ignore

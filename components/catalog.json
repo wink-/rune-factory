@@ -1,0 +1,231 @@
+{
+  "design": {
+    "id": "design",
+    "title": "Desktop design system",
+    "api": "Design",
+    "source": "design.rs",
+    "features": "Shared typography, semantic colors, focus, appearance, density and responsive frame",
+    "consumers": ["explorer", "portfolio", "folders", "projects", "automate"]
+  },
+  "shortcuts": {
+    "id": "shortcuts",
+    "title": "Keyboard shortcuts",
+    "api": "Shortcuts + Actions",
+    "source": "shortcuts.rs",
+    "modules": ["shortcuts/catalog.rs", "shortcuts/panel.rs"],
+    "native": "Keymap, KeyBinding, KeySequence, Shortcut, ShortcutRecorder",
+    "features": "Window commands, availability, read-only command inspection, dispatch sources, scoped bindings, recording, conflicts, reset and JSON profiles",
+    "limits": "One chord per action. The host owns enabled handlers, the window keymap and optional file location."
+  },
+  "components": [
+    {
+      "id": "grid",
+      "title": "Data grid",
+      "api": "Grid<R>",
+      "native": "Table, TableState, Cell",
+      "features": "Typed sorting, density, cached search, editable cells, layout JSON and TSV. Windowed mode adds rectangular selection and server-owned sorting and search.",
+      "limits": "The host supplies remote pages, validates writes and owns storage, clipboard paste and conflict handling.",
+      "maturity": "Reusable",
+      "source": "grid.rs",
+      "modules": ["grid/window.rs"],
+      "reuse": "orders",
+      "scenes": [
+        "services",
+        "transactions",
+        "inventory"
+      ]
+    },
+    {
+      "id": "query",
+      "title": "Query builder",
+      "api": "QueryBuilder",
+      "native": "TextInput, Button",
+      "features": "Nested All and Any groups, case-insensitive text and numeric predicates, focus after adding or removing a condition",
+      "limits": "Supply a nonempty field list. This builds local predicates and emits no database queries.",
+      "maturity": "Reusable",
+      "source": "query.rs",
+      "reuse": "filters",
+      "scenes": [
+        "query"
+      ]
+    },
+    {
+      "id": "inspector",
+      "title": "Property inspector",
+      "api": "Form::inspector",
+      "native": "TextInput, Switch",
+      "features": "Search, reset individual defaults, revert and apply typed settings",
+      "limits": "Uses the form schema. Persist applied values in the host.",
+      "maturity": "Reusable",
+      "source": "form.rs",
+      "reuse": "press",
+      "scenes": [
+        "inspector"
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Tree grid",
+      "api": "TreeGrid",
+      "native": "Table, TableRowNesting",
+      "features": "Expand nested data and read the selected ID after pointer or keyboard navigation",
+      "limits": "Builds a local index of the supplied branches.",
+      "maturity": "Reusable",
+      "source": "tree.rs",
+      "reuse": "floor",
+      "scenes": [
+        "tree"
+      ]
+    },
+    {
+      "id": "dock",
+      "title": "Dockable panels",
+      "api": "Panels",
+      "native": "Dock, DockLayout",
+      "features": "Panel headers, drag and resize, maximize and restore geometry",
+      "limits": "Keep panel contents in host state. Restore requires the same panel IDs.",
+      "maturity": "Reusable",
+      "source": "dock.rs",
+      "reuse": "desk",
+      "scenes": [
+        "dock"
+      ]
+    },
+    {
+      "id": "palette",
+      "title": "Command palette",
+      "api": "CommandPalette",
+      "native": "TextInput, Button",
+      "features": "Ranked fuzzy matching, wrapping keyboard navigation and dispatch",
+      "limits": "The host opens the palette, executes commands and handles dismissal.",
+      "maturity": "Reusable",
+      "source": "palette.rs",
+      "reuse": "commands",
+      "scenes": [
+        "palette"
+      ]
+    },
+    {
+      "id": "form",
+      "title": "Form builder",
+      "api": "FormBuilder",
+      "native": "TextInput, Switch",
+      "features": "Typed fields, inline errors, checked host submission and revert",
+      "limits": "Text, integer and Boolean inputs. External submissions belong to the application.",
+      "maturity": "Reusable",
+      "source": "form.rs",
+      "reuse": "ticket",
+      "scenes": [
+        "form"
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "Spreadsheet grid",
+      "api": "Spreadsheet",
+      "native": "TextInput, scroll_xy",
+      "features": "Rectangular selection, keyboard navigation, TSV paste and undo",
+      "limits": "Plain text, fixed dimensions and eagerly rendered cells. Designed for small sheets.",
+      "maturity": "Reusable",
+      "source": "sheet.rs",
+      "reuse": "stock",
+      "scenes": [
+        "sheet"
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": "Timeline and Gantt",
+      "api": "Plan",
+      "native": "Timeline, TimelineState",
+      "features": "Day-based scheduling, drag and trim validation, zoom and undo",
+      "limits": "One lane and at most one predecessor per task. The native ruler uses frames.",
+      "maturity": "Reusable",
+      "source": "plan.rs",
+      "reuse": "schedule",
+      "scenes": [
+        "timeline"
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Node graph editor",
+      "api": "Workflow",
+      "native": "NodeGraph, NodeGraphState",
+      "features": "Acyclic connections, custom insert actions, fit, grouped undo and redo",
+      "limits": "Supply a valid initial graph. Evaluation and storage belong to the host.",
+      "maturity": "Reusable",
+      "source": "workflow.rs",
+      "reuse": "steps",
+      "scenes": [
+        "graph"
+      ]
+    }
+  ],
+  "controls": {
+    "services": {
+      "refresh": "button",
+      "services": "grid",
+      "services-columns": "button",
+      "services-pin": "button"
+    },
+    "transactions": {
+      "ledger": "grid",
+      "ledger-columns": "button"
+    },
+    "inventory": {
+      "stock": "grid",
+      "stock-edit-ST-001-qty": "button"
+    },
+    "query": {
+      "filter-0-add": "button",
+      "filter-2-mode": "button"
+    },
+    "inspector": {
+      "props-active": "switch",
+      "props-submit": "button"
+    },
+    "tree": {
+      "people": "tree-grid",
+      "people-expand": "button"
+    },
+    "dock": {
+      "dock-maximize-Outline": "button",
+      "dock-maximize-Notes": "button"
+    },
+    "palette": {
+      "commands-services": "button",
+      "commands-transactions": "button"
+    },
+    "form": {
+      "request-submit": "button",
+      "request-notify": "switch"
+    },
+    "sheet": {
+      "budget-apply": "button",
+      "budget-0-0": "button"
+    },
+    "timeline": {
+      "schedule": "group",
+      "schedule-in": "button"
+    },
+    "graph": {
+      "workflow": "group",
+      "workflow-add": "button",
+      "workflow:node:check": "group"
+    }
+  },
+  "cases": {
+    "inventory-error": {
+      "stock-save": "button",
+      "stock-cancel": "button"
+    },
+    "empty": {
+      "services-clear": "button"
+    },
+    "columns": {
+      "services-sort-id": "button",
+      "services-toggle-region": "button"
+    }
+  }
+}

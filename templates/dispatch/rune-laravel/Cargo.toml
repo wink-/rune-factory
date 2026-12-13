@@ -1,0 +1,23 @@
+[package]
+name = "rune-laravel"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rune-grid-protocol.workspace = true
+laravel-rust = { version = "=0.3.0", default-features = false }
+axum = "0.8"
+tokio = { version = "1", features = ["fs","io-util","time","sync","rt"] }
+tokio-util = { version = "0.7", features = ["io"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio","tls-rustls-ring-webpki","postgres","json"] }
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+sha2 = "0.10"
+csv = "1"
+async-stream = "0.3"
+futures-util = "0.3"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "deny"

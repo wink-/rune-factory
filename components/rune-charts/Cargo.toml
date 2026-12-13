@@ -1,0 +1,12 @@
+[package]
+name = "rune-charts"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+rune-charts-core = {path="../../crates/rune-charts-core"}
+rune-extras = {path="../rune-extras"}
+
+[lints]
+workspace = true

@@ -1,0 +1,66 @@
+{
+  "rows": 1000000,
+  "concurrency": {
+    "requests": 64,
+    "clients": 8,
+    "medianMs": 2.8,
+    "p95Ms": 40.7,
+    "elapsedMs": 74
+  },
+  "search": {
+    "id": {
+      "firstMs": 1,
+      "medianMs": 1
+    },
+    "text": {
+      "firstMs": 2.2,
+      "medianMs": 2.2
+    },
+    "empty": {
+      "firstMs": 1.9,
+      "medianMs": 1.5
+    }
+  },
+  "fresh": {
+    "renderer": "webgpu",
+    "module": "/app_bg.wasm",
+    "bytes": 3603676,
+    "previewMs": null,
+    "drawMs": 506.1,
+    "readyMs": 1240.1
+  },
+  "newContext": {
+    "renderer": "webgpu",
+    "module": "/app_bg.wasm",
+    "bytes": 3603676,
+    "previewMs": null,
+    "drawMs": 420.2,
+    "readyMs": 1128.5
+  },
+  "cpu": {
+    "renderer": "cpu",
+    "module": "/app_bg.wasm",
+    "bytes": 3603676,
+    "previewMs": 64,
+    "drawMs": 387.9,
+    "readyMs": 545.8
+  },
+  "fallback": {
+    "renderer": "webgl2",
+    "module": "/app-webgl_bg.wasm",
+    "bytes": 4116524,
+    "previewMs": 60,
+    "drawMs": 392.5,
+    "readyMs": 25663.6
+  },
+  "renderer": "webgpu",
+  "version": "159.0.8154.59",
+  "linearMiB": 20.4,
+  "elements": 1463,
+  "sortMedianMs": 57.1,
+  "sortP95Ms": 70.6,
+  "afterScrollMiB": 20.4,
+  "scrollMedianMs": 16.4,
+  "scrollP95Ms": 20.4,
+  "authenticatedReloadMedianMs": 167.8
+}
