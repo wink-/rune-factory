@@ -61,6 +61,8 @@ function rules(ctx,sort){
   const {schema,query}=ctx;
   const existing=sort?query.sort:query.filters;
   const search=control("Search records",null,query.search);
+  const matchMode=control("Match", [["all","All terms"],["phrase","Phrase"]],query.phrase?"phrase":"all");
+  const marks=control("Highlight matches",[["on","On"],["off","Off"]],ctx.ui.layout.hide_highlights?"off":"on");
   const parts=[];
   const columns=schema.fields.map(f=>[f.key,f.title]);
   const list=el("div");
@@ -89,11 +91,18 @@ function rules(ctx,sort){
   const addRule=button(sort?"Add sort":"Add condition",()=>add().focus());
   show(sort?"Sort records":"Filter records","Apply",async()=>{
     const values=parts.flatMap(get=>get());
-    await ctx.change(sort?{sort:values}:{filters:values,search:search.value.trim(),expanded:null});
+    await ctx.change(sort?{sort:values}:{filters:values,search:search.value.trim(),phrase:matchMode.value==="phrase",expanded:null});
+    if(!sort)ctx.send({layout:{...ctx.ui.layout,hide_highlights:marks.value==="off"}});
   });
   if(!sort)body.append(search.wrap);
   body.append(el("p",sort?"First rule takes priority. Remove all rules to restore ID order.":"All conditions must match. Use commas for One of. Amounts use dollars and cents."),list,
     addRule);
+  if(!sort){
+    // Preserve Shift+Tab from an empty condition list back to Search records.
+    const options=el("div",undefined,"line");
+    options.append(matchMode.wrap,marks.wrap);
+    body.append(options);
+  }
   if(existing.length)existing.forEach(add);else add();
 }
 function edit(ctx){
@@ -157,7 +166,7 @@ function views(ctx){
   body.append(name.wrap);
   for(const [key,v] of ctx.views){
     const line=el("div",undefined,"line");
-    line.append(button(key,async()=>{await ctx.change(v.query);ctx.send({layout:v.layout});dialog.close()}),
+    line.append(button(key,async()=>{await ctx.change({phrase:false,...v.query});ctx.send({layout:v.layout});dialog.close()}),
       button("Delete",async()=>{ctx.views.delete(key);await ctx.persist();line.remove()}));body.append(line);
   }
 }

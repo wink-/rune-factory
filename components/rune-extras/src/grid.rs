@@ -1,4 +1,4 @@
-use crate::{Bind, Data, muted};
+use crate::{Bind, Data, SearchQuery, muted};
 use rune::{Align, El, Key, TextEdit, Tx, col, row, spacer};
 use rune_kit_core::{
     Button, ButtonVariant, Cell, Kit, SortDir, Table, TableColumn, TableState, TableStyle,
@@ -13,7 +13,11 @@ pub struct GridLayout {
     pub widths: Vec<(String, f32)>,
     pub sort: Option<(String, bool)>,
     pub pin_first: bool,
+    #[serde(default)]
+    pub search_options: GridSearchOptions,
 }
+mod search;
+pub use search::{GridSearchOptions, GridText, highlight_matches};
 mod window;
 pub use window::GridRange;
 
@@ -23,11 +27,16 @@ struct Draft {
     value: TextEdit,
 }
 pub type CellRenderer<R> = fn(&R, &str, &Kit) -> Option<Cell>;
+pub type TextStyler<R> = fn(&R, &str, &Kit) -> Option<GridText>;
 pub struct Grid<R> {
     key: String,
     data: Data<R>,
     table: TableState,
     search: TextEdit,
+    search_options: GridSearchOptions,
+    search_menu: bool,
+    highlights: SearchQuery,
+    style: Option<TextStyler<R>>,
     draft: Option<Draft>,
     configuring: bool,
     pin: bool,
@@ -42,6 +51,10 @@ impl<R: Clone + 'static> Grid<R> {
             data,
             table: TableState::new().key(key).multi_select(true),
             search: TextEdit::default(),
+            search_options: GridSearchOptions::default(),
+            search_menu: false,
+            highlights: SearchQuery::default(),
+            style: None,
             draft: None,
             configuring: false,
             pin: false,
@@ -65,6 +78,7 @@ impl<R: Clone + 'static> Grid<R> {
         }
     }
     fn toggle_columns(&mut self) {
+        self.search_menu = false;
         self.configuring = !self.configuring;
     }
     fn edit_row(&mut self, id: &str, tx: &mut Tx) {
@@ -139,6 +153,10 @@ impl<R: Clone + 'static> Grid<R> {
             }
         }
     }
+    pub fn with_text_style(mut self, style: TextStyler<R>) -> Self {
+        self.style = Some(style);
+        self
+    }
     pub fn with_renderer(mut self, render: CellRenderer<R>) -> Self {
         self.render = Some(render);
         self
@@ -162,6 +180,7 @@ impl<R: Clone + 'static> Grid<R> {
         self.data.clear_filter();
     }
     pub fn show_options(&mut self, show: bool) {
+        self.search_menu = false;
         self.configuring = show;
     }
     pub fn selection(&self) -> impl Iterator<Item = &str> {
@@ -169,9 +188,7 @@ impl<R: Clone + 'static> Grid<R> {
     }
     pub fn search(&mut self, q: &str) {
         self.search = TextEdit::new(q);
-        if self.window.is_none() {
-            self.data.search(q);
-        }
+        self.update_search();
     }
     pub fn sort(&mut self, id: &str, desc: bool) -> Result<(), String> {
         if self.table.is_column_hidden(id) {
@@ -232,6 +249,7 @@ impl<R: Clone + 'static> Grid<R> {
                 .sort()
                 .map(|(id, d)| (id.into(), d == SortDir::Descending)),
             pin_first: self.pin,
+            search_options: self.search_options,
         }
     }
     /// Reject stale IDs and layouts with no visible columns before changing the grid.
@@ -261,6 +279,7 @@ impl<R: Clone + 'static> Grid<R> {
         self.draft = None;
         self.message.clear();
         self.pin = l.pin_first;
+        self.set_search_options(l.search_options);
         self.table.set_column_order(l.order.clone());
         for c in self.data.columns() {
             self.table.show_column(c.id);
@@ -393,39 +412,41 @@ impl<R: Clone + 'static> Grid<R> {
         if c.write.is_some() {
             let row_id = key.to_owned();
             let col = c.id;
-            return Cell::el(
-                Button::new(if v.is_empty() {
-                    "Edit".to_owned()
-                } else {
-                    v.clone()
-                })
-                .variant(ButtonVariant::Outline)
-                .help(format!("Edit {} for {}", c.title, key))
-                .on_press(move |s: &mut S, tx: &mut Tx| {
-                    let grid = (b.edit)(s);
-                    if grid.begin_edit(&row_id, col) {
-                        tx.focus(format!("{}-editor", grid.key), true);
-                    }
-                })
-                .build(k)
-                .label(format!("Edit {} for {key}, {v}", c.title))
-                .key(format!("{}-edit-{key}-{col}", self.key)),
-            );
+            let button = Button::new(if v.is_empty() {
+                "Edit".to_owned()
+            } else {
+                v.clone()
+            })
+            .variant(ButtonVariant::Outline)
+            .help(format!("Edit {} for {}", c.title, key))
+            .on_press(move |s: &mut S, tx: &mut Tx| {
+                let grid = (b.edit)(s);
+                if grid.begin_edit(&row_id, col) {
+                    tx.focus(format!("{}-editor", grid.key), true);
+                }
+            })
+            .build(k)
+            .label(format!("Edit {} for {key}, {v}", c.title))
+            .key(format!("{}-edit-{key}-{col}", self.key));
+            return Cell::el(if v.is_empty() {
+                button
+            } else {
+                highlight_matches(button, &self.highlights, k)
+            });
         }
-        if c.numeric {
-            Cell::text(v).mono()
-        } else {
-            Cell::text(v)
-        }
+        self.style
+            .and_then(|style| style(record, id, k))
+            .unwrap_or_else(|| GridText::new(k.c.text_base))
+            .cell(v, c.numeric, &self.highlights, k)
     }
     fn options<S: 'static>(&self, b: Bind<S, Self>, k: &Kit) -> El {
         let shown = self.table.visible_columns(&self.columns()).len();
         let mut options = col()
             .gap(5.)
-            .padding(10.)
-            .fill(k.c.bg_deep)
-            .radius(8.)
-            .max_h(212.)
+            .shrink()
+            .min_h(0.)
+            .max_h(316.)
+            .padding(2.)
             .scroll(Default::default());
         for c in self.data.columns() {
             let id = c.id;
@@ -436,7 +457,14 @@ impl<R: Clone + 'static> Grid<R> {
                 row()
                     .center_y()
                     .gap(8.)
-                    .child(crate::label(c.title, k).grow(1.).shrink())
+                    .child(
+                        crate::label(c.title, k)
+                            .grow(1.)
+                            .shrink()
+                            .min_w(0.)
+                            .help_when_truncated(c.title)
+                            .key(format!("{}-column-{id}", self.key)),
+                    )
                     .child(
                         Button::new(if desc {
                             "Sort descending"
@@ -450,6 +478,12 @@ impl<R: Clone + 'static> Grid<R> {
                             g.top(tx);
                         })
                         .build(k)
+                        .w(132.)
+                        .label(format!(
+                            "Sort {} {}",
+                            c.title,
+                            if desc { "descending" } else { "ascending" }
+                        ))
                         .key(format!("{}-sort-{id}", self.key)),
                     )
                     .child(
@@ -464,6 +498,12 @@ impl<R: Clone + 'static> Grid<R> {
                                 }
                             })
                             .build(k)
+                            .w(58.)
+                            .label(format!(
+                                "{} {}",
+                                if hidden { "Show" } else { "Hide" },
+                                c.title
+                            ))
                             .key(format!("{}-toggle-{id}", self.key)),
                     ),
             );
@@ -507,13 +547,16 @@ impl<R: Clone + 'static> Grid<R> {
                 .large()
                 .width(None)
                 .label(format!("Search {name}"))
-                .placeholder("Search all columns")
+                .placeholder(if g.search_options.multi_term {
+                    "Search all columns"
+                } else {
+                    "Search for a phrase"
+                })
+                .trailing(g.search_button(b, k))
                 .on_edit(move |s: &mut S| &mut (b.edit)(s).search)
                 .on_change(move |s: &mut S, tx| {
                     let g = (b.edit)(s);
-                    if g.window.is_none() {
-                        g.data.search(&g.search.text);
-                    }
+                    g.update_search();
                     g.message.clear();
                     g.top(tx);
                 })
@@ -560,9 +603,6 @@ impl<R: Clone + 'static> Grid<R> {
             } else {
                 body.child(row().center_y().gap(12.).child(search).child(buttons))
             };
-            if g.configuring {
-                body = body.child(g.options(b, k));
-            }
         }
         let kit = k.clone();
         // Resolve column order once per view, instead of allocating it in every painted cell.
@@ -664,6 +704,10 @@ impl<R: Clone + 'static> Grid<R> {
                     .key(format!("{key}-message")),
             );
         }
-        body.child(footer)
+        let mut layer = Vec::new();
+        if g.draft.is_none() {
+            g.panels(b, k, &mut layer);
+        }
+        body.child(footer).children(layer)
     }
 }

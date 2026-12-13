@@ -40,6 +40,7 @@ pub struct Layout {
     pub pins: usize,
     pub dark: bool,
     pub roomy: bool,
+    pub hide_highlights: bool,
     pub keys: String,
     #[cfg(feature = "dashboard")]
     pub dashboard: rune_dashboard::Layout,
@@ -80,6 +81,7 @@ pub struct VirtualGrid {
     keys: Shortcuts,
     look: Appearance,
     pins: usize,
+    hide_highlights: bool,
     can_edit: bool,
     identity: String,
     status: String,
@@ -130,6 +132,7 @@ impl VirtualGrid {
             keys: Shortcuts::new(&[COMMANDS, rune_dashboard::COMMANDS], &[])?,
             look: Appearance::default(),
             pins: 0,
+            hide_highlights: false,
             can_edit: init.can_edit,
             identity: init.identity,
             status: String::new(),
@@ -192,6 +195,7 @@ impl VirtualGrid {
                 .map(|f| f.key.clone())
                 .collect(),
             pins: self.pins,
+            hide_highlights: self.hide_highlights,
             dark: self.look.dark,
             roomy: self.look.density == Density::Comfortable,
             keys: self.keys.export(),
@@ -218,6 +222,7 @@ impl VirtualGrid {
         }
         #[cfg(feature = "dashboard")]
         self.board.restore(p.dashboard);
+        self.hide_highlights = p.hide_highlights;
         self.pins = p.pins.min(fields.len().saturating_sub(1));
         self.look = Appearance {
             dark: p.dark,

@@ -1,9 +1,9 @@
 //! Shipment manifest. The browser and the offline Runtime use the same view.
 use rune::{Cx, El, row, spacer};
 use rune_extras::{
-    Bind, Column, Data, Grid,
+    Bind, Column, Data, Grid, GridText,
     design::{Accent, Appearance, Density, Design},
-    kit::{Button, ButtonVariant, Cell},
+    kit::{Button, ButtonVariant},
     shortcuts::{Actions, GRID, Shortcuts},
 };
 
@@ -151,17 +151,15 @@ impl State {
                 density: Density::Compact,
             },
             keys: Shortcuts::new(&[GRID], &[]).expect("valid manifest actions"),
-            grid: Grid::new("manifest", data).with_renderer(|s, id, k| match id {
-                "id" => Some(Cell::text(&s.id).color(k.c.text_accent).mono()),
-                "status" => Some(
-                    Cell::text(s.status.as_ref()).color(match s.status.as_ref() {
-                        "Delivered" => k.c.success.fg,
-                        "Delayed" => k.c.danger.fg,
-                        "Pending" => k.c.warning.fg,
-                        "In transit" => k.c.text_accent,
-                        _ => k.c.text_base,
-                    }),
-                ),
+            grid: Grid::new("manifest", data).with_text_style(|s, id, k| match id {
+                "id" => Some(GridText::new(k.c.text_accent).mono()),
+                "status" => Some(GridText::new(match s.status.as_ref() {
+                    "Delivered" => k.c.success.fg,
+                    "Delayed" => k.c.danger.fg,
+                    "Pending" => k.c.warning.fg,
+                    "In transit" => k.c.text_accent,
+                    _ => k.c.text_base,
+                })),
                 _ => None,
             }),
         })
@@ -225,6 +223,78 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn tap(ui: &mut rune::Runtime<State>, key: &str) {
+        let (x, y) = ui.find(key).unwrap_or_else(|| panic!("Missing {key}"));
+        ui.pointer_down(x, y);
+        ui.pointer_up(x, y);
+        ui.frame(0.);
+        ui.settle_all();
+        ui.frame(1. / 60.);
+    }
+    #[test]
+    fn search_options_reapply_the_query_and_layout_without_saving_text() {
+        let mut state = State::new(1000);
+        state.grid.search("off port");
+        let mut ui = rune::Runtime::new(state, view, (1280., 800.), rune::Env::new(false, 1.));
+        ui.frame(0.);
+        ui.settle_all();
+        assert_eq!(ui.state.grid.data().len(), 12);
+        assert!(ui.state.grid.search_options().highlight_matches);
+        tap(&mut ui, "manifest-search-options");
+        tap(&mut ui, "manifest-highlight");
+        assert!(!ui.state.grid.search_options().highlight_matches);
+        assert_eq!(ui.state.grid.data().len(), 12);
+        tap(&mut ui, "manifest-mode-false");
+        assert!(ui.state.grid.data().is_empty());
+        let layout = ui.state.grid.layout();
+        let mut saved = serde_json::to_value(&layout).unwrap();
+        assert!(!saved.to_string().contains("off port"));
+        tap(&mut ui, "manifest-mode-true");
+        assert_eq!(ui.state.grid.data().id(0), "SH-000010");
+        ui.state.grid.restore(&layout).unwrap();
+        assert!(ui.state.grid.data().is_empty());
+        saved.as_object_mut().unwrap().remove("search_options");
+        ui.state
+            .grid
+            .restore(&serde_json::from_value(saved).unwrap())
+            .unwrap();
+        assert_eq!(ui.state.grid.search_options(), Default::default());
+        assert_eq!(ui.state.grid.data().len(), 12);
+    }
+
+    #[test]
+    fn column_controls_stay_together_at_phone_and_wide_widths() {
+        for width in [390., 1912.] {
+            let mut ui = rune::Runtime::new(
+                State::new(40),
+                view,
+                (width, 800.),
+                rune::Env::new(false, 1.),
+            );
+            ui.frame(0.);
+            ui.settle_all();
+            tap(&mut ui, "manifest-columns");
+            for col in ["id", "client", "city", "mode", "status", "units", "charge"] {
+                let rect = |name: &str| ui.presented(&format!("manifest-{name}-{col}")).unwrap().0;
+                let [x, y, w, h] = rect("column");
+                let [sx, sy, sw, sh] = rect("sort");
+                let [hx, _, hw, _] = rect("toggle");
+                assert!(
+                    x >= 0.
+                        && w > 0.
+                        && sx > x
+                        && sx - x < 160.
+                        && hx >= sx + sw - 1.
+                        && hx + hw <= width
+                        && hx + hw - x <= 340.,
+                    "{width} {col} {x} {sx} {hx} {hw}"
+                );
+                assert!((y + h / 2. - sy - sh / 2.).abs() < 1.);
+            }
+            tap(&mut ui, "manifest-toggle-city");
+            assert_eq!(ui.state.grid.layout().hidden, ["city"]);
+        }
+    }
     #[test]
     fn snapshot_checks_quantities_and_identity() {
         let row = r#"{"id":"A","client":"North","destination":"Québec","mode":"Air","status":"Packed","units":12,"cents":1234}"#;

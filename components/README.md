@@ -14,6 +14,12 @@ Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+
 
 The [desktop design system](DESIGN.md) adds a shared Kit palette, typography, density and frame. See [Rune Workbench](apps/README.md) for five complete consumers, including local SQLite, a streaming portfolio simulation and an executable graph. Use `rf extras design --json` to inspect the source and pin.
 
+## Grid search
+
+The search field defaults to **All terms** and **Highlight matches**. Use its menu to switch to **Phrase**, which looks for the text together in order. Each grid can start with different settings. For example, to start with phrase matching and keep highlighting enabled, use `Grid::new("orders", data).with_search_options(GridSearchOptions { multi_term: false, ..Default::default() })`. Use `set_search_options` to change an existing grid. Layouts store these options separately from the query. Old layouts load both defaults.
+
+For styled text cells use `with_text_style` and `GridText::new(color)`. Custom `with_renderer` elements own their content. Use `highlight_matches` with a `SearchQuery` to mark text inside a custom element. Windowed hosts must apply the selected mode on the server.
+
 ## Choose a dependency
 
 - [Rune Charts and Dashboard](rune-charts/README.md) provide single plots, sparklines, linked selections and two resizable panels. Enable the optional `dashboard` feature of `rune-grid` to use them with the remote grid.

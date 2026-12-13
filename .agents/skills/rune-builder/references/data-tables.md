@@ -10,7 +10,7 @@ Use native Kit Table for a simple virtual grid. The portable `rf sample datatabl
 
 ## Choose the search contract first
 
-- Use `Grid::with_density` with a shared `Design` for configurable columns, multi-selection, export and search across all indexed fields. In Factory 0.3.1 and later, each whitespace-separated term must match somewhere in the same row. Terms are case-insensitive and can appear in any order. A hidden column can still contribute a match.
+- Use `Grid::with_density` with a shared `Design` for configurable columns, multi-selection, export and search across all indexed fields. In Factory 0.3.1 and later, each whitespace-separated term must match somewhere in the same row. Terms are case-insensitive and can appear in any order. A hidden column can still contribute a match. Factory 0.3.2 adds inline highlighting and the All terms / Phrase menu. Use `GridSearchOptions` to set the initial preferences, and restore saved layouts to keep user choices. Use `with_text_style` to keep highlighting in styled text columns. Custom elements own their highlighting.
 - When search applies to a specific field or a reset must update several controls, combine `Data<R>` with Kit `Table` and a host toolbar. Put all active criteria in one `Data::set_filter` closure. Capture normalized filter inputs by value. Keep the grid's generic search empty. Test a term present only in a different field and the transition from zero matches back to all records.
 - Dynamic query columns favor native `Table` with a stable source row ID, a vector of visible indices and typed cell comparisons. Clear stale selection on a new result set. Preserve it for a sort within one result set. See [application patterns](application-patterns.md).
 

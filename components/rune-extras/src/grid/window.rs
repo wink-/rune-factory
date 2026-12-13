@@ -222,7 +222,16 @@ impl<R: Clone + 'static> Grid<R> {
         } else {
             k.c.text_base
         };
-        Cell::el(el.child(crate::label(val, k).color(ink).shrink()))
+        Cell::el(
+            el.child(super::highlight_matches(
+                crate::label(val, k)
+                    .color(ink)
+                    .shrink()
+                    .font(rune::TextStyle::new(13., 520.).features("'liga' 0, 'clig' 0")),
+                &self.highlights,
+                k,
+            )),
+        )
     }
     pub(super) fn start_cell_edit(&mut self, i: usize, id: &str, tx: &mut Tx) {
         if i >= self.data.len() {

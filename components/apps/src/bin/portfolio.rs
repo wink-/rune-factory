@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+use rune_extras::GridText;
 use rune_kit_core::LineChart;
 use rune_workbench::*;
 use workbench_core::market::{Holding, Portfolio, money};
@@ -79,20 +80,16 @@ fn grid(rows: Vec<Holding>) -> Grid<Holding> {
         ],
     )
     .unwrap();
-    Grid::new("holdings", data).with_renderer(|r, id, k| {
+    Grid::new("holdings", data).with_text_style(|r, id, k| {
         if id == "symbol" {
-            return Some(Cell::text(r.symbol).mono().color(k.c.text_accent));
+            return Some(GridText::new(k.c.text_accent).mono());
         }
         let n = match id {
             "today" => r.change(),
             "gain" => r.gain(),
             _ => return None,
         };
-        Some(
-            Cell::text(money(n))
-                .mono()
-                .color(if n < 0 { k.c.danger.fg } else { k.c.success.fg }),
-        )
+        Some(GridText::new(if n < 0 { k.c.danger.fg } else { k.c.success.fg }).mono())
     })
 }
 impl Default for State {

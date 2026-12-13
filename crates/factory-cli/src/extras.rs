@@ -18,6 +18,7 @@ fn source(name: &str) -> Result<&'static str> {
         "shortcuts/panel.rs",
         "grid.rs",
         "grid/window.rs",
+        "grid/search.rs",
         "query.rs",
         "form.rs",
         "tree.rs",

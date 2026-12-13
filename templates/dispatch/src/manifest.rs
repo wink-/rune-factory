@@ -10,6 +10,7 @@ const PAGE: usize = 100;
 #[serde(default, deny_unknown_fields)]
 pub struct Filter {
     q: String,
+    phrase: bool,
     sort: String,
     desc: bool,
     after: String,
@@ -52,7 +53,7 @@ impl Filter {
         {
             sql.push(" AND id=").push_bind(q.to_ascii_uppercase());
         } else {
-            rune_laravel::push_search(sql, q);
+            rune_laravel::push_shipment_search(sql, q, self.phrase);
         }
         if include_group && !self.value.is_empty() {
             sql.push(" AND ")

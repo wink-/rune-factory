@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.2
+
+- Grid search highlights matching text by default. Choose All terms or Phrase and switch highlighting on or off independently. Dispatch remembers these preferences in the browser. The shared grid exposes `GridSearchOptions`, `GridText` and a new `grid/search.rs` module. Older layouts use the defaults.
+- Moved sorting and column visibility into a compact panel anchored to Columns. Each action stays next to the corresponding column name on wide screens.
+- Workbench and Dispatch support the optional `phrase` query flag in PostgreSQL. Updated the Factory and components lockfiles for the patch release.
+
 ## 0.3.1
 
 - Grid search now finds rows containing every space-separated term, in any order and across columns. For example, `off port` matches Aster Office shipments to Portland. The same rule applies to the browser demo, local grids and database-backed Dispatch.

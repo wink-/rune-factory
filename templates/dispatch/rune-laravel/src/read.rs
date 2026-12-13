@@ -8,18 +8,36 @@ fn bind(sql: &mut Sql, col: &Field, value: &str) {
     }
 }
 
-/// Append one literal substring condition per term to a query with a lowercase
-/// `searchable` column. Both shipment pages and Workbench use this predicate.
+fn push_term(sql: &mut QueryBuilder<'_, Postgres>, term: &str) {
+    let escaped = term
+        .to_lowercase()
+        .replace('!', "!!")
+        .replace('%', "!%")
+        .replace('_', "!_");
+    sql.push(" AND searchable LIKE ")
+        .push_bind(format!("%{escaped}%"))
+        .push(" ESCAPE '!'");
+}
+
+/// Require every literal term in the lowercase search index.
 pub fn push_search(sql: &mut QueryBuilder<'_, Postgres>, search: &str) {
     for term in search.split_whitespace() {
-        let escaped = term
-            .to_lowercase()
-            .replace('!', "!!")
-            .replace('%', "!%")
-            .replace('_', "!_");
-        sql.push(" AND searchable LIKE ")
-            .push_bind(format!("%{escaped}%"))
-            .push(" ESCAPE '!'");
+        push_term(sql, term);
+    }
+}
+
+/// The shipment index uses spaces between fields. Check phrase boundaries
+/// after the indexed predicate so a match always belongs to one visible value.
+pub fn push_shipment_search(sql: &mut QueryBuilder<'_, Postgres>, search: &str, phrase: bool) {
+    let search = search.trim();
+    if !phrase {
+        push_search(sql, search);
+    } else if !search.is_empty() {
+        push_term(sql, search);
+        if search.contains(' ') {
+            sql.push(" AND strpos(lower(concat_ws(chr(9),id,client,destination,service,status,units,cents)),")
+                .push_bind(search.to_lowercase()).push(")>0");
+        }
     }
 }
 
@@ -36,11 +54,19 @@ pub(crate) fn conditions(sql: &mut Sql, user: &Access, src: &Source, q: &Query, 
     if src.shipments {
         sql.push(",searchable FROM dispatch_shipments");
     } else {
-        sql.push(",lower(concat_ws(' ',id,label,category,owner,stage,qty,cents,base)) AS searchable FROM grid_records WHERE tenant=")
+        sql.push(",lower(concat_ws(chr(9),id,label,category,owner,stage,qty,cents,base)) AS searchable FROM grid_records WHERE tenant=")
         .push_bind(user.tenant.clone()).push(" AND dataset=").push_bind(q.dataset.clone());
     }
     sql.push(") AS records WHERE true");
-    push_search(sql, &q.search);
+    if src.shipments {
+        push_shipment_search(sql, &q.search, q.phrase);
+    } else if q.phrase {
+        if !q.search.trim().is_empty() {
+            push_term(sql, q.search.trim());
+        }
+    } else {
+        push_search(sql, &q.search);
+    }
     for rule in &q.filters {
         let col = src.schema.field(&rule.key).expect("validated column");
         let key = &col.key;

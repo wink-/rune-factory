@@ -12,6 +12,7 @@ fn param(window: &Window, name: &str) -> Option<String> {
         .ok()?
         .get(name)
 }
+const SEARCH: &str = "dispatch.search.v1";
 const PROFILE: &str = "dispatch.keys.v1";
 
 // Instrument only explicit test URLs. The regular grid never walks the element tree.
@@ -45,6 +46,12 @@ fn prepare(start: f64, mut s: State) -> State {
     {
         s.grid.message = "Saved shortcuts could not be loaded".into();
     }
+    if let Ok(Some(store)) = w.local_storage()
+        && let Ok(Some(prefs)) = store.get_item(SEARCH)
+        && let Ok(options) = serde_json::from_str(&prefs)
+    {
+        s.grid.set_search_options(options);
+    }
     s
 }
 
@@ -68,7 +75,7 @@ fn measure(rt: &Runtime<State>) {
             "selected":s.grid.selection().next(),"message":s.grid.message,
             "focus":rt.presented_focus_key(),"dark":s.look.dark,
             "settings":s.keys.settings_open(),"commands":s.keys.commands_open(),
-            "searchKey":s.keys.label("grid.search")
+            "searchKey":s.keys.label("grid.search"), "searchOptions":s.grid.search_options()
         });
     });
 }
@@ -108,6 +115,7 @@ pub fn start(snapshot: Option<String>, session: Option<String>) -> Result<(), Js
         super::live::connect(app.handle());
     }
     let mut previous = String::new();
+    let mut last_options = None;
     app.on_frame_drawn(move |rt| {
         if live {
             super::live::publish(rt, &mut previous);
@@ -122,6 +130,15 @@ pub fn start(snapshot: Option<String>, session: Option<String>) -> Result<(), Js
             {
                 el.remove();
             }
+        }
+        let options = rt.state.grid.search_options();
+        if last_options
+            .replace(options)
+            .is_some_and(|old| old != options)
+            && let Ok(Some(store)) = w.local_storage()
+            && let Ok(raw) = serde_json::to_string(&options)
+        {
+            let _ = store.set_item(SEARCH, &raw);
         }
         let keys = &rt.state.keys;
         if keys.settings_open() {

@@ -8,6 +8,8 @@ Try `off port` in the [live grid](https://wink-.github.io/rune-factory/dispatch/
 
 ![Dispatch with a pinned shipment column in the roomy dark theme](../../docs/gallery/dispatch-web.png)
 
+Open **All terms** at the right of the search field to choose **Phrase** or turn off **Highlight matches**. The defaults are All terms and highlighting on. The demo saves these preferences in this browser and clears the search text on reload. Open **Columns** to sort or hide a column. Escape closes either panel.
+
 ## Run it locally
 
 Use the repository Rust toolchain, PowerShell 7.3+ and Node.js with npm. From the repository root, run

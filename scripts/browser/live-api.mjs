@@ -45,6 +45,15 @@ export async function multiTermSearch() {
   assert.equal(result.summary.count,12121);
   assert.equal(groups.reduce((n,g)=>n+g.shipments,0),result.summary.count);
   assert.deepEqual(result.rows.slice(0,100).map(r=>r.id),rows.map(r=>r.id));
+  for (const text of ["off port","Office Portland"]) {
+    const query=new URLSearchParams({q:text,phrase:"true"});
+    assert.equal((await page(query)).rows.length,0);
+    const exact=await (await api("grid/query",{dataset:"dispatch",search:text,phrase:true,summary:true},reader)).json();
+    assert.equal(exact.summary.count,0);
+  }
+  const phrase=await page("q=Aster+Off&phrase=true");
+  assert.equal(phrase.rows.length,100);
+  assert(phrase.rows.every(row=>row.client==="Aster Office"));
   // LIKE wildcards in a term are literal characters.
   assert.equal((await (await api("shipments?q=off+%25",null,reader)).json()).rows.length,0);
 }

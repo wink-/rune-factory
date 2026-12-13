@@ -12,7 +12,7 @@ use axum::{
 };
 pub use export::{download, export_status, start_export};
 use laravel::http::{IntoResponse, Response};
-pub use read::{page, push_search};
+pub use read::{page, push_search, push_shipment_search};
 use rune_grid_protocol::*;
 use serde::Deserialize;
 use serde_json::{Value, json};

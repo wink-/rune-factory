@@ -127,7 +127,7 @@ async function open(){
   if(!schema)return home(user);
   document.title=schema.name+" · Workbench";
   $("notice").textContent="Opening "+schema.name+"…";
-  const defaults={dataset:app,search:"",sort:[],filters:[],group:null,expanded:null};
+  const defaults={dataset:app,search:"",phrase:false,sort:[],filters:[],group:null,expanded:null};
   const prefs=user.preferences[app]??{};
   const first=await call("query",{...defaults,summary:true});
   if(!ready)preview(schema,prefs.layout,first);

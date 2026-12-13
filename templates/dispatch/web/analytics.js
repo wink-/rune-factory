@@ -70,8 +70,8 @@ export function analytics(schema,call,send,change,fail){
       return;
     }
     if(ui.busy||ui.revision!==revision)return;
-    const {search,filters,group,expanded}=query;
-    const scope=JSON.stringify([search,filters,group,expanded]);
+    const {search,phrase,filters,group,expanded}=query;
+    const scope=JSON.stringify([search,phrase,filters,group,expanded]);
     const specs=layout.panels;
     const ticker=specs.some(p=>p.operation==="ohlc")?ui.selection[0]?.id||"":"";
     const hash=JSON.stringify([scope,revision,specs,ticker]);

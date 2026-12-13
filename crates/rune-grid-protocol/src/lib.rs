@@ -127,6 +127,8 @@ pub struct Filter {
 pub struct Query {
     pub dataset: String,
     pub search: String,
+    /// Match a single contiguous phrase instead of requiring each term separately.
+    pub phrase: bool,
     pub sort: Vec<Sort>,
     pub filters: Vec<Filter>,
     pub group: Option<String>,

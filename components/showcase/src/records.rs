@@ -1,5 +1,5 @@
-use rune_extras::{Column, Data, Grid};
-use rune_kit_core::{Cell, Kit};
+use rune_extras::{Column, Data, Grid, GridText};
+use rune_kit_core::Kit;
 
 #[derive(Clone)]
 pub struct Service {
@@ -87,9 +87,9 @@ pub fn services(n: usize) -> Grid<Service> {
         ],
     )
     .unwrap();
-    Grid::new("services", data).with_renderer(|r, id, k| match id {
-        "status" => Some(Cell::text(r.status).color(health(r.status, k))),
-        "id" => Some(Cell::text(&r.id).mono().muted()),
+    Grid::new("services", data).with_text_style(|r, id, k| match id {
+        "status" => Some(GridText::new(health(r.status, k))),
+        "id" => Some(GridText::new(k.c.text_muted).mono()),
         _ => None,
     })
 }
@@ -175,9 +175,9 @@ pub fn transactions() -> Grid<Entry> {
         ],
     )
     .unwrap();
-    Grid::new("ledger", data).with_renderer(|r, id, k| {
+    Grid::new("ledger", data).with_text_style(|r, id, k| {
         if id == "amount" && r.cents > 0 {
-            Some(Cell::text(money(r.cents)).mono().color(k.c.success.fg))
+            Some(GridText::new(k.c.success.fg).mono())
         } else {
             None
         }
@@ -265,9 +265,9 @@ pub fn inventory() -> Grid<Stock> {
         ],
     )
     .unwrap();
-    Grid::new("stock", data).with_renderer(|r, id, k| {
+    Grid::new("stock", data).with_text_style(|r, id, k| {
         if id == "state" && r.quantity < r.reorder {
-            Some(Cell::text("Reorder").color(k.c.warning.fg))
+            Some(GridText::new(k.c.warning.fg))
         } else {
             None
         }

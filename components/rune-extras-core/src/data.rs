@@ -1,3 +1,4 @@
+use crate::SearchQuery;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
@@ -58,7 +59,7 @@ pub struct Data<R> {
     visible: Vec<usize>,
     sort: Option<(usize, bool)>,
     integer_keys: Vec<Option<IntegerKey<R>>>,
-    terms: Vec<String>,
+    query: SearchQuery,
     predicate: Option<Predicate<R>>,
 }
 impl<R> Data<R> {
@@ -94,7 +95,7 @@ impl<R> Data<R> {
             visible: Vec::new(),
             order,
             sort: None,
-            terms: Vec::new(),
+            query: SearchQuery::default(),
             predicate: None,
         })
     }
@@ -164,7 +165,7 @@ impl<R> Data<R> {
         self.filter();
     }
     fn filtered(&self) -> bool {
-        self.predicate.is_some() || !self.terms.is_empty()
+        self.predicate.is_some() || !self.query.is_empty()
     }
     fn view(&self) -> &[usize] {
         if self.filtered() {
@@ -253,7 +254,7 @@ impl<R> Data<R> {
         if self.predicate.is_some() {
             // A host predicate may capture state outside the row.
             self.filter();
-        } else if !self.terms.is_empty() && matches_search(&self.keys[i], &self.terms) {
+        } else if !self.query.is_empty() && self.query.matches(&self.keys[i]) {
             let at = self
                 .visible
                 .partition_point(|&j| self.compare(j, i).is_lt());
@@ -285,22 +286,17 @@ impl<R> Data<R> {
     }
     /// Match every whitespace-separated term anywhere in the row, in any order.
     pub fn search(&mut self, text: &str) {
-        let terms: Vec<_> = text.split_whitespace().map(str::to_lowercase).collect();
-        if self.terms == terms {
+        self.apply_search(SearchQuery::all_terms(text));
+    }
+
+    pub fn apply_search(&mut self, query: SearchQuery) {
+        if self.query == query {
             return;
         }
-        // Extending terms or appending new ones can only remove matches.
-        let narrowing = self.predicate.is_none()
-            && !self.terms.is_empty()
-            && terms.len() >= self.terms.len()
-            && terms
-                .iter()
-                .zip(&self.terms)
-                .all(|(new, old)| new.contains(old));
-        self.terms = terms;
+        let narrowing = self.predicate.is_none() && query.narrows(&self.query);
+        self.query = query;
         if narrowing {
-            self.visible
-                .retain(|&i| matches_search(&self.keys[i], &self.terms));
+            self.visible.retain(|&i| self.query.matches(&self.keys[i]));
         } else {
             self.filter();
         }
@@ -314,7 +310,7 @@ impl<R> Data<R> {
             self.order
                 .iter()
                 .copied()
-                .filter(|&i| matches_search(&self.keys[i], &self.terms))
+                .filter(|&i| self.query.matches(&self.keys[i]))
                 .filter(|&i| self.predicate.as_ref().is_none_or(|f| f(&self.records[i]))),
         );
     }
@@ -342,7 +338,7 @@ impl<R> Data<R> {
             self.order.remove(at);
         }
         if self.predicate.is_none()
-            && !self.terms.is_empty()
+            && !self.query.is_empty()
             && let Ok(at) = self.visible.binary_search_by(|&j| self.compare(j, i))
         {
             self.visible.remove(at);
@@ -367,10 +363,6 @@ impl<R> Data<R> {
         }
         lines.join("\n")
     }
-}
-
-fn matches_search(key: &str, terms: &[String]) -> bool {
-    terms.iter().all(|term| key.contains(term))
 }
 
 // Four stable byte passes on compact keys. Start in insertion order, so equal

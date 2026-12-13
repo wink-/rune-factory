@@ -2,6 +2,7 @@ use super::*;
 use design::{Accent, Design, Tone, Type};
 use kit::{Button, ButtonVariant, Cell, Table, TableColumn, TableStyle};
 use rune::{Align, Cx, El, el, row, spacer};
+use rune_extras::{GridText, SearchQuery, highlight_matches};
 
 fn grouped(n: u64) -> String {
     let digits = n.to_string();
@@ -49,7 +50,7 @@ fn action(s: &VirtualGrid, d: &Design, id: &'static str, label: &str) -> El {
         .build(&d.kit)
         .key(format!("action-{id}"))
 }
-fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str) -> Cell {
+fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str, marks: &SearchQuery) -> Cell {
     let Some(r) = s.page.rows.get(index) else {
         return Cell::text(if key == "id" { "Loading…" } else { "" });
     };
@@ -76,13 +77,17 @@ fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str) -> Cell {
                 .gap(9.)
                 .center_y()
                 .child(line)
-                .child(rune::text(display(f, &r.values[j])).color(k.c.text_accent)),
+                .child(highlight_matches(
+                    rune::text(display(f, &r.values[j])).color(k.c.text_accent),
+                    marks,
+                    k,
+                )),
         );
     }
     if key == "id" {
         let selected = s.selected.contains_key(&r.id);
         let item = r.clone();
-        return Cell::el(
+        return Cell::el(highlight_matches(
             Button::new(r.id.clone())
                 .variant(ButtonVariant::Ghost)
                 .pressed(selected)
@@ -94,7 +99,9 @@ fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str) -> Cell {
                     if selected { "Deselect" } else { "Select" },
                     r.id
                 )),
-        );
+            marks,
+            k,
+        ));
     }
     let raw = &r.values[j];
     let ink = match raw.as_str() {
@@ -111,14 +118,17 @@ fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str) -> Cell {
         _ if f.editable && s.can_edit => k.c.text_accent,
         _ => k.c.text_base,
     };
-    let mut value = Cell::text(display(f, raw)).color(ink);
-    if f.numeric() {
-        value = value.mono();
-    }
-    value
+    GridText::new(ink).cell(display(f, raw), f.numeric(), marks, k)
 }
 fn records(s: &VirtualGrid, d: &Design) -> El {
     let kit = d.kit.clone();
+    let marks = if s.hide_highlights {
+        SearchQuery::default()
+    } else if s.query.phrase {
+        SearchQuery::phrase(&s.query.search)
+    } else {
+        SearchQuery::all_terms(&s.query.search)
+    };
     let mut table = Table::new(
         |s: &VirtualGrid| &s.table,
         |s: &mut VirtualGrid| &mut s.table,
@@ -137,7 +147,7 @@ fn records(s: &VirtualGrid, d: &Design) -> El {
     })
     .frozen_columns(s.pins)
     .zebra(true)
-    .cell(move |s, i, id| cell(s, &kit, i, id))
+    .cell(move |s, i, id| cell(s, &kit, i, id, &marks))
     .on_reorder(|_, _, _, _| {})
     .on_sort(|s, key, dir, _| {
         s.issue(

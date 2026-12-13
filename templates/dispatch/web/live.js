@@ -30,6 +30,7 @@ export async function connect(token, module, preview) {
   preview(first);
   const {api,wasm}=await module;
   let page=first, revision=first.revision, query="", sort=null, group="status", value="";
+  let phrase=false;
   let cursors=[""], incoming=0, writing=false, loading=false, stopped=false;
   let seq=0, groupSeq=0, abort, timer, ui={}, prevChange="";
   const stack=history(), views=readViews();
@@ -49,7 +50,7 @@ export async function connect(token, module, preview) {
   }
   function fail(error) {note(error.message||"Unable to complete the operation.", true);}
   function params() {
-    return new URLSearchParams({q:query,sort:sort?.[0]||"id",desc:String(!!sort?.[1]),group,value,after:cursors.at(-1)});
+    return new URLSearchParams({q:query,phrase:String(phrase),sort:sort?.[0]||"id",desc:String(!!sort?.[1]),group,value,after:cursors.at(-1)});
   }
   async function groups() {
     if(meta.panel!=="group") return;
@@ -166,6 +167,7 @@ export async function connect(token, module, preview) {
     group=view.group;
     value=view.value;
     query=view.query;
+    phrase=view.layout.search_options?.multi_term===false;
     sort=view.layout.sort;
     send({layout:view.layout,query});
     cursors=[""];
@@ -200,8 +202,10 @@ export async function connect(token, module, preview) {
         return write("edit",[ui.changed]);
       }
       prevChange=changed;
-      if(query!==ui.query || JSON.stringify(sort)!==JSON.stringify(ui.layout.sort)) {
-        const filterChanged=query!==ui.query;
+      const nextPhrase=ui.layout.search_options?.multi_term===false;
+      const filterChanged=query!==ui.query || (nextPhrase!==phrase && !!ui.query.trim());
+      phrase=nextPhrase;
+      if(filterChanged || JSON.stringify(sort)!==JSON.stringify(ui.layout.sort)) {
         query=ui.query; sort=ui.layout.sort;
         if(filterChanged) reloadLater();
         else {cursors=[""];return load();}

@@ -3,9 +3,11 @@
 mod data;
 mod fields;
 mod query;
+mod search;
 mod sheet;
 
 pub use data::*;
 pub use fields::*;
 pub use query::*;
+pub use search::*;
 pub use sheet::*;
