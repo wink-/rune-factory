@@ -10,6 +10,8 @@ With the [prerequisites and CLI installed](#install), run `rf doctor` to check t
 
 ## Explore
 
+[Room Book trial](benchmarks/rooms/README.md) shows the code, three renders and eight independent tests from a timed build of a community center booking app.
+
 - [Rune Builder](.agents/skills/rune-builder/SKILL.md) is the Codex skill for new and existing Rune apps.
 - [Pulse](templates/desktop-app) is a runnable template. Its core, replay CLI and Studio share deterministic service data.
 - [Field Notes](docs/components.md) is a searchable collection of compiled Rust examples with screenshots and interaction tests.

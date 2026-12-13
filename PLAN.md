@@ -26,6 +26,8 @@ The [Rune Extras library](components/README.md) adds a fast model crate, an inde
 
 ## Next work
 
+The [Room Book trial](benchmarks/rooms/README.md) exercised one new brief with eight withheld cases. Use a fresh task for the next trial.
+
 - Grow the reference catalog from real product needs. Require a compiled example, a behavioral test and an inspected scene before listing a component.
 - Repeat the skill benchmark on unseen tasks in randomized order with isolated build targets. Review behavior and accessibility with people who use those workflows.
 - Add independent verification when there are operator-owned acceptance packs. Keep those outside the builder's write scope. Start with deterministic checks and separately controlled evidence. The current report is local, unsigned and produced by the app's scripts.
