@@ -1,6 +1,6 @@
 {
   "rune": "dbe04be337a7072e7ed16dee5e01a266c13c2b87",
-  "factory_rune": "a43162475f413393d37418984faef4b4059c534f",
+  "factory_rune": "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007",
   "package": "op-studio",
   "literal_scenes": 20,
   "cx_methods": 54,
@@ -10,12 +10,14 @@
     "tree_pairs": 12,
     "measurements": {
       "before": {
+        "ambiguous_state_name": 14,
         "contrast_checked": 1502,
         "horizontal_overflow": 41,
         "interactive": 850,
         "low_contrast": 218,
         "missing_focus": 836,
         "missing_name": 52,
+        "possible_occlusion": 37,
         "unreachable": 9
       },
       "after": {
@@ -25,7 +27,7 @@
       }
     },
     "new_findings": 4,
-    "resolved_findings": 938,
+    "resolved_findings": 989,
     "png_pairs_changed": 18,
     "added_pngs": [
       "light-g13.png",

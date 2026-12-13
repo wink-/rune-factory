@@ -80,6 +80,10 @@ impl Panels {
                 .child(pane(id).grow(1.).min_h(0.))
         })
         .key(key)
+        // Reserve the full hit target instead of covering the adjacent panes.
+        .divider_width(6.)
+        .handle_size(6.)
+        .tab_stop(true)
         .pane_key(|id| format!("{key}-pane-{id}"))
         .on_pane_drop(move |s: &mut S, id, target, _| {
             let m = (b.edit)(s);

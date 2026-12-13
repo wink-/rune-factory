@@ -1,6 +1,6 @@
 # Rune Extras compatibility
 
-The [catalog](catalog.json) and Factory CLI use Rune revision `a431624`. All ten components have desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
+The [catalog](catalog.json) and Factory CLI use Rune revision `8aff10c`. All ten components have desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
 
 | Component | Desktop | Browser evidence | Next useful browser check |
 | --- | --- | --- | --- |

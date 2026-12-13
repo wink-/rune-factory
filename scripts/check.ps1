@@ -17,6 +17,7 @@ try {
         if ($errors) { throw "$file parse failed $errors" }
     }
     python scripts/validate.py
+    python -B scripts/test-capture.py
     & "$root/scripts/test-layout.ps1"
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -29,6 +30,11 @@ try {
     $app = Join-Path $root 'templates/desktop-app'
     & "$app/scripts/check.ps1" -NoRender:$NoRender
     & "$root/scripts/check-components.ps1" -NoRender:$NoRender -FactoryCli $rf
+    $layout = & $rf api Cx::layout_with --rev $tools.rune --json | ConvertFrom-Json
+    if ($layout.matches[0].docs -notmatch 'first frame already has the right value\.' -or
+        $layout.matches[0].docs -match 'keep it cheap and pure' -or !$layout.matches[0].url -or !$layout.next) {
+        throw 'Expected the complete first paragraph, source link and next lookup for Cx::layout_with'
+    }
     $search = & $rf samples on_sort table --json | ConvertFrom-Json
     if ($search.samples.Count -ne 1 -or $search.samples[0].id -cne 'activity') { throw 'Sample search failed' }
     $snippet = & $rf sample activity --json | ConvertFrom-Json

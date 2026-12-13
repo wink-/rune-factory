@@ -77,7 +77,7 @@ node --test scripts/test-gallery.cjs
 
 ## Rune compatibility
 
-The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `a43162475f413393d37418984faef4b4059c534f`. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
+The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
 
 ```powershell
 rf trial a3d91292c808d924c3e4035d821904a421b9bb80
@@ -90,9 +90,23 @@ The trial creates two clean copies of the CLI's starter under `build/upstream/<r
 | [21bf9fb05801](https://github.com/anomalyco/rune/commit/21bf9fb05801486451eae0c6cef2dfba36eb44ee) | Both workspace checks, the scene contracts and all 15 pixel comparisons passed in the initial trial. |
 | [a3d91292c808](https://github.com/anomalyco/rune/commit/a3d91292c808d924c3e4035d821904a421b9bb80) | The installed CLI tested a candidate 17 commits ahead of the pin. All 15 renders were identical. The added comparison of viewports, control names, roles, actions and bounds reported no differences. |
 
-The upstream comparison used the same starter on each side. The final change to group generated Rust imports was checked separately in fresh scaffolds. The supported pin remains unchanged. The newer [Windows accessibility changes](https://github.com/anomalyco/rune/blob/a3d91292c808d924c3e4035d821904a421b9bb80/changelog/unreleased/2026-12-13-a11y-motion-pacing-windows-uia-and-stage.md) also affect event timing during motion. Static accessibility trees cannot verify live Windows UI Automation event timing.
+The upstream comparison used the same starter on each side. The final change to group generated Rust imports was checked separately in fresh scaffolds. Those two trials compared against the former `a431624` pin. The subsequent [`8aff10c` trial](https://github.com/anomalyco/rune/compare/a43162475f413393d37418984faef4b4059c534f...8aff10c78deeaf4ed558d179a70cfb9a8c8eb007) passed on Windows with five dashboard and twelve gallery scenes, zero changed pixels and no changed control contracts. The starter and components now use the tested commit. The newer [Windows accessibility changes](https://github.com/anomalyco/rune/blob/a3d91292c808d924c3e4035d821904a421b9bb80/changelog/unreleased/2026-12-13-a11y-motion-pacing-windows-uia-and-stage.md) also affect event timing during motion. Static accessibility trees cannot verify live Windows UI Automation event timing.
 
 `rf api TextInput` found the Rune Kit control at the bundled revision. In the candidate workspace, `rf api try_from_stiffness_damping` found the function in the candidate's Rune Motion sources. A disposable project with mismatched lock and pin data failed lookup. `rf trial dev` rejected the branch name before creating a run.
+
+## Round 2 compatibility review at `8aff10c`
+
+The external app remains locked to `dbe04be`. [Existing app instructions](existing-apps.md) cover the workflow for both revisions.
+
+| Field-test issue | What Rune already supplies | Factory coverage |
+| --- | --- | --- |
+| Controls hidden beneath panels | [Overflow warnings](https://github.com/anomalyco/rune/blob/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune/src/runtime/elements/overflow.rs) detect parent and text overflow. Kit provides [MasterDetail](https://github.com/anomalyco/rune/blob/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune-kit-core/src/shell/master_detail.rs) and `SplitView::main_min_width` for responsive panes. | Consume recognized warnings, then check later opaque panels separately, including on older captures. The fixture models the covered Venus button, its owning card and the inspector. |
+| Native tests writing real data | Headless mode selects a rendering path. Application tests still control their own I/O. | Opt-in child data directories, a sentinel test and preflight guidance. |
+| Visible focus and meaningful labels | [Rune transactions](https://github.com/anomalyco/rune/blob/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune/src/el/tx/scroll.rs) support explicit scroll reveal. AccessKit reports actions and names. | The [standalone test](../templates/desktop-app/crates/pulse-studio/tests/focus_recovery.rs) checks actual keyboard actions, containment and typing after rejection. Offline analysis flags repeated state-only labels within a scope. |
+| API and flag errors | The locked Rust source contains docs and configuration attributes. | Preserve the first paragraph, show local gates and a follow-up query, identify unknown flags before dispatch. |
+| Repeated measurements | Rune provides scene, size, scale, theme and settling settings for headless output. | Preview a reviewed executable, record outcomes, remove raw trees, retain group members and refuse resolution credit for mismatched cases. |
+
+The independent Round 2 report had 3,412 occurrences in 363 groups across 36 captures. The counts come from regrouping saved findings after cleanup of the raw trees. The separate [read-only replay](../benchmarks/openperipheral/README.md) exercises twelve matched pairs. For a portable capture smoke test use the [six-scene gallery matrix](existing-apps.md#preview-a-matched-capture-matrix) and inspect all 36 case statuses independently of any reported UI issues.
 
 ## Limits of the evidence
 

@@ -141,6 +141,31 @@ impl State {
 fn signed(n: i64) -> Tone {
     if n < 0 { Tone::Error } else { Tone::Good }
 }
+// Kit gives each tick label one data band. At 120 points the band can be
+// narrower than one digit. Share space between visible ticks instead.
+fn tick_strip(d: &Design, width: f32, first: usize, last: usize) -> El {
+    let intervals = ((width / 96.).floor() as usize).clamp(1, 8);
+    let unit = width / intervals as f32;
+    let mut ticks = row().key("equity-ticks").w(width).a11y_hidden();
+    for i in 0..=intervals {
+        let tick = first + ((last - first) * i + intervals / 2) / intervals;
+        let slot = if i == 0 {
+            row().w(unit * 0.5).justify_start()
+        } else if i == intervals {
+            row().w(unit * 0.5).justify_end()
+        } else {
+            row().w(unit).justify_center()
+        };
+        ticks = ticks.child(
+            slot.child(
+                d.caption(format!("T{tick}"))
+                    .key(format!("equity-tick-{i}")),
+            ),
+        );
+    }
+    row().w_full().justify_end().child(ticks)
+}
+
 fn view(s: &State, cx: &mut Cx<State>) -> El {
     let d = Design::new(s.look, Accent::Pine, cx.window_size());
     let p = &s.model;
@@ -164,7 +189,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .label("Simulated change in portfolio value, dollars")
         .labels((first..=p.tick).map(|n| format!("T{n}")))
         .series_colored("Change", values, d.kit.c.text_accent)
-        .max_x_labels(if d.narrow { 4 } else { 9 })
+        .max_x_labels(0) // Keep the original band labels for hover and assistive technology.
         .height(if d.narrow || d.height < 520. {
             90.
         } else {
@@ -227,7 +252,11 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 s.play();
             },
         ));
-    let chart = d.card().gap(6.).child(toolbar).child(plot).child(
+    let mut chart = d.card().gap(6.).child(toolbar).child(plot);
+    if let Some(width) = cx.layout_with("equity-plot", |rect| rect[2]) {
+        chart = chart.child(tick_strip(&d, width, first, p.tick));
+    }
+    let chart = chart.child(
         d.caption(format!(
             "T{}    {}    /    {} since T{first}",
             first + index,
@@ -315,6 +344,37 @@ mod tests {
         assert!(u.state.short);
         tap(&mut u, "tick");
         assert_eq!(u.state.model.tick, 63);
+    }
+    #[test]
+    fn measured_axis_fits_with_short_and_full_history() {
+        for width in [480., 1120.] {
+            let mut s = State::default();
+            for _ in 0..65 {
+                s.step();
+            }
+            let mut u = ui(s, view, width);
+            for short in [false, true] {
+                u.update(|s, _| s.short = short);
+                settle(&mut u);
+                let plot = u.presented("equity-plot").unwrap().0;
+                let ticks = u.presented("equity-ticks").unwrap().0;
+                assert!((ticks[0] - plot[0]).abs() < 1. && (ticks[2] - plot[2]).abs() < 1.);
+                assert!(u.presented("equity-tick-1").is_some());
+                assert!(
+                    u.presented(if short {
+                        "equity-band-19"
+                    } else {
+                        "equity-band-119"
+                    })
+                    .is_some()
+                );
+                assert!(
+                    u.overflow_warnings().is_empty(),
+                    "{:?}",
+                    u.overflow_warnings()
+                );
+            }
+        }
     }
     #[test]
     fn scaled_layout() {

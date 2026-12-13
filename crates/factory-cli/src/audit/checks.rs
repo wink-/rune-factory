@@ -3,8 +3,8 @@ use crate::Result;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-type Rect = [f64; 4];
-fn rect(v: &Value) -> Result<Rect> {
+pub(super) type Rect = [f64; 4];
+pub(super) fn rect(v: &Value) -> Result<Rect> {
     let r: Rect =
         serde_json::from_value(v.clone()).map_err(|_| "expected numeric [x,y,width,height]")?;
     if r[2] < 0. || r[3] < 0. {
@@ -66,13 +66,22 @@ fn id(n: &Value, fallback: &str) -> String {
 
 #[derive(Default)]
 struct Access {
+    state_names: BTreeMap<String, Vec<String>>,
     enabled: BTreeSet<String>,
+    passive: BTreeMap<String, Vec<Rect>>,
     disabled: BTreeSet<String>,
     scroll: BTreeMap<String, (bool, bool)>,
     controls: BTreeMap<String, Rect>,
 }
 impl Access {
-    fn visit(&mut self, n: &Value, path: &str, r: &mut Report, check: bool) -> Result<()> {
+    fn visit(
+        &mut self,
+        n: &Value,
+        path: &str,
+        scope: &str,
+        r: &mut Report,
+        check: bool,
+    ) -> Result<()> {
         if !n.is_object() {
             return Err("malformed accessibility node".into());
         }
@@ -84,6 +93,15 @@ impl Access {
         let actions = tokens(n, "actions");
         let states = tokens(n, "states");
         let role = n["role"].as_str().unwrap_or("");
+        let scope = if usable_name(n)
+            && matches!(
+                role,
+                "group" | "radio-group" | "form" | "region" | "list-item" | "row"
+            ) {
+            path
+        } else {
+            scope
+        };
         let has = |a: &str| actions.contains(&a);
         let horizontal = has("scroll-left") || has("scroll-right");
         let vertical = has("scroll-up") || has("scroll-down");
@@ -91,7 +109,8 @@ impl Access {
             self.scroll
                 .insert(key.clone(), (horizontal, vertical || !horizontal));
         }
-        if interactive(role) || has("click") || has("set-value") {
+        let actionable = interactive(role) || has("click") || has("set-value");
+        if actionable {
             self.enabled.insert(key.clone());
             if let Some(bounds) = n.get("bounds") {
                 self.controls.insert(key.clone(), rect(bounds)?);
@@ -99,6 +118,32 @@ impl Access {
             r.count("interactive");
             if check {
                 let named = usable_name(n);
+                if matches!(
+                    role,
+                    "button"
+                        | "switch"
+                        | "toggle-button"
+                        | "check-box"
+                        | "checkbox"
+                        | "radio-button"
+                        | "radio"
+                ) && n["name"].as_str().is_some_and(|s| {
+                    matches!(
+                        s.trim().to_ascii_lowercase().as_str(),
+                        "on" | "off"
+                            | "true"
+                            | "false"
+                            | "enabled"
+                            | "disabled"
+                            | "checked"
+                            | "unchecked"
+                    )
+                }) {
+                    self.state_names
+                        .entry(scope.to_owned())
+                        .or_default()
+                        .push(key.clone());
+                }
                 if !named {
                     r.issue("missing_name", &key, json!({"role":role}))
                 }
@@ -156,6 +201,12 @@ impl Access {
                 r.controls.push(json!({"key":key,"role":role,"named":named,"actions":safe_actions,"states":safe_states,"bounds":self.controls.get(&key)}));
             }
         }
+        if !actionable
+            && n["key"].is_string()
+            && let Some(bounds) = n.get("bounds")
+        {
+            self.passive.entry(key).or_default().push(rect(bounds)?);
+        }
         if let Some(children) = n.get("children") {
             for (i, c) in children
                 .as_array()
@@ -163,14 +214,14 @@ impl Access {
                 .iter()
                 .enumerate()
             {
-                self.visit(c, &format!("{path}/{i}"), r, check)?
+                self.visit(c, &format!("{path}/{i}"), scope, r, check)?
             }
         }
         Ok(())
     }
 }
 
-fn inside(path: &str, prefix: &str) -> bool {
+pub(super) fn inside(path: &str, prefix: &str) -> bool {
     path == prefix
         || path
             .strip_prefix(prefix)
@@ -212,7 +263,16 @@ pub fn run(tree: &Value, r: &mut Report, check: bool, layout: bool) -> Result<()
         if a["role"].as_str().is_none() && !a["children"].is_array() && a["actions"].is_null() {
             return Err("empty accessibility tree".into());
         }
-        access.visit(a, "root", r, check)?;
+        access.visit(a, "root", "root", r, check)?;
+        for group in access.state_names.values().filter(|v| v.len() > 1) {
+            for key in group {
+                r.issue(
+                    "ambiguous_state_name",
+                    key,
+                    json!({"severity":"low","controls_in_scope":group.len()}),
+                );
+            }
+        }
     } else if check {
         return Err("missing accessibility tree".into());
     }
@@ -220,6 +280,7 @@ pub fn run(tree: &Value, r: &mut Report, check: bool, layout: bool) -> Result<()
         return Ok(());
     }
     let view = if layout { viewport(tree)? } else { [0., 0.] };
+    let mut layers = super::occlusion::Layers::default();
     let mut siblings: BTreeMap<&str, Vec<(String, Rect)>> = BTreeMap::new();
     let mut scroll_paths = vec![];
     let mut seen = BTreeSet::new();
@@ -234,7 +295,14 @@ pub fn run(tree: &Value, r: &mut Report, check: bool, layout: bool) -> Result<()
         {
             continue;
         }
-        let active = access.enabled.contains(&key);
+        // Kit tables reuse the column key for the clickable header and each
+        // passive cell. Only disambiguate on an actual bounds match.
+        let passive = access.passive.get(&key).is_some_and(|rects| {
+            rect(&e["rect"]).is_ok_and(|bounds| {
+                rects.contains(&bounds) && access.controls.get(&key) != Some(&bounds)
+            })
+        });
+        let active = access.enabled.contains(&key) && !passive;
         if check
             && !active
             && e["focusable"] == true
@@ -275,6 +343,7 @@ pub fn run(tree: &Value, r: &mut Report, check: bool, layout: bool) -> Result<()
         {
             r.issue("unreachable", &key, json!({"rect":bounds}))
         }
+        layers.push(e, i, bounds, control, access.scroll.contains_key(&key));
         if control {
             if !seen.insert(key.clone()) {
                 r.issue("duplicate_control", &key, json!({}))
@@ -294,6 +363,10 @@ pub fn run(tree: &Value, r: &mut Report, check: bool, layout: bool) -> Result<()
                 group.push((key, bounds));
             }
         }
+    }
+    if layout {
+        layers.check(view, r);
+        super::occlusion::upstream(tree, r)?;
     }
     Ok(())
 }

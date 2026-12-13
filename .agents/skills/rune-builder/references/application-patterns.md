@@ -4,7 +4,7 @@ In Rune Factory the five binaries live in `components/apps/src/bin`, their share
 
 ## Choose the frame
 
-The Design example below uses Rune Extras and Kit at Factory's `a43162475f41` pin. For a plain Rune app check `rf api Cx --methods`. On `dbe04be337a7`, use `cx.system_dark()` and a stable root measurement such as `cx.layout_with("root", |rect| rect[2] < 920.0)`. Handle the first frame before this measurement exists. That revision lacks `Cx::window_size`.
+The Design example below uses Rune Extras and Kit at Factory's `8aff10c78dee` pin. For a plain Rune app check `rf api Cx --methods`. On `dbe04be337a7`, use `cx.system_dark()` and a stable root measurement such as `cx.layout_with("root", |rect| rect[2] < 920.0)`. Handle the first frame before this measurement exists. That revision lacks `Cx::window_size`.
 
 Reuse a host theme first. When Rune Extras is available, keep `Appearance` in state. Derive `Design::new(s.look, Accent::Ocean, cx.window_size())` per view. Use its Kit for controls, `Type` and `Tone` for text, and `frame` with a `Bind` to the appearance. Run `rf extras design --json` on a recent Factory CLI to see the implementation. Use the app's accent for focus and identification. Pair every status color with text. Use `d.density` for table rows. The frame supplies theme and density switches. Avoid adding duplicates.
 

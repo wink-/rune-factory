@@ -27,6 +27,7 @@ struct Entry {
     line: usize,
     signature: String,
     docs: String,
+    cfg: Vec<String>,
     normalized: String,
 }
 struct Index {
@@ -37,14 +38,14 @@ struct Index {
 }
 impl Index {
     fn location(&self, name: &str, e: &Entry) -> Value {
-        json!({"symbol":name,"kind":"source","path":e.path,"line":e.line,"code":e.signature,"docs":e.docs,
+        json!({"symbol":name,"kind":"source","path":e.path,"line":e.line,"code":e.signature,"docs":e.docs,"cfg":e.cfg,
             "url":format!("{}/blob/{}/{}#L{}",source::REPO,self.rev,e.path,e.line)})
     }
     fn add(&mut self, name: String, entry: Entry) {
         self.entries.entry(name).or_default().push(entry);
     }
-    fn methods(&mut self, file: &File<'_>, owner: &str, items: &[ImplItem]) {
-        for item in items {
+    fn methods(&mut self, file: &File<'_>, owner: &str, block: &syn::ItemImpl) {
+        for item in &block.items {
             match item {
                 ImplItem::Fn(f) if public(&f.vis) => {
                     let sig = &f.sig;
@@ -62,11 +63,14 @@ impl Index {
                             line: sig.ident.span().start().line,
                             signature: format!("pub {signature}"),
                             normalized,
+                            cfg: gates(&block.attrs, &f.attrs),
                             docs: docs(&f.attrs),
                         },
                     );
                 }
-                ImplItem::Macro(m) => self.generated(file, owner, &m.mac),
+                ImplItem::Macro(m) => {
+                    self.generated(file, owner, &m.mac, &gates(&block.attrs, &m.attrs))
+                }
                 _ => {}
             }
         }
@@ -74,7 +78,7 @@ impl Index {
 
     // Rune's declarative setters and context forwarders have regular signatures.
     // Handle only these known forms. Never evaluate arbitrary macro bodies.
-    fn generated(&mut self, file: &File<'_>, owner: &str, mac: &syn::Macro) {
+    fn generated(&mut self, file: &File<'_>, owner: &str, mac: &syn::Macro, inherited: &[String]) {
         let Some(kind) = mac.path.segments.last().map(|p| p.ident.to_string()) else {
             return;
         };
@@ -104,6 +108,11 @@ impl Index {
                                 line: sig.ident.span().start().line,
                                 signature: format!("pub {normalized}"),
                                 normalized,
+                                cfg: inherited
+                                    .iter()
+                                    .cloned()
+                                    .chain(gates(&[], &f.attrs))
+                                    .collect(),
                                 docs: docs(&f.attrs),
                             },
                         );
@@ -157,6 +166,7 @@ impl Index {
                             signature,
                             normalized,
                             docs: String::new(),
+                            cfg: inherited.to_vec(),
                         },
                     );
                 }
@@ -187,6 +197,7 @@ impl Index {
                             normalized: signature.clone(),
                             signature,
                             docs: docs(attrs),
+                            cfg: gates(&[], attrs),
                         },
                     );
                 }
@@ -198,7 +209,7 @@ impl Index {
                     {
                         let owner = seg.ident.to_string();
                         if wanted.is_none_or(|ty| ty == owner) {
-                            self.methods(file, &owner, &block.items)
+                            self.methods(file, &owner, &block)
                         }
                     }
                 }
@@ -211,6 +222,7 @@ impl Index {
                             line: f.sig.ident.span().start().line,
                             signature: format!("pub {signature}"),
                             normalized: signature,
+                            cfg: gates(&[], &f.attrs),
                             docs: docs(&f.attrs),
                         },
                     );
@@ -224,22 +236,39 @@ impl Index {
 fn public(vis: &Visibility) -> bool {
     matches!(vis, Visibility::Public(_))
 }
-fn docs(attrs: &[syn::Attribute]) -> String {
-    attrs
+fn gates(parent: &[syn::Attribute], own: &[syn::Attribute]) -> Vec<String> {
+    parent
         .iter()
-        .find_map(|a| {
-            if a.path().is_ident("doc")
-                && let syn::Meta::NameValue(pair) = &a.meta
-                && let syn::Expr::Lit(l) = &pair.value
-                && let syn::Lit::Str(s) = &l.lit
-                && !s.value().trim().is_empty()
-            {
-                Some(s.value().trim().to_string())
-            } else {
-                None
+        .chain(own)
+        .filter(|a| a.path().is_ident("cfg") || a.path().is_ident("cfg_attr"))
+        .map(|a| a.meta.to_token_stream().to_string())
+        .collect()
+}
+
+fn docs(attrs: &[syn::Attribute]) -> String {
+    let mut summary = String::new();
+    for attr in attrs {
+        if attr.path().is_ident("doc")
+            && let syn::Meta::NameValue(pair) = &attr.meta
+            && let syn::Expr::Lit(l) = &pair.value
+            && let syn::Lit::Str(s) = &l.lit
+        {
+            let value = s.value();
+            for line in value.split('\n').map(str::trim) {
+                if line.is_empty() {
+                    if !summary.is_empty() {
+                        return summary;
+                    }
+                } else {
+                    if !summary.is_empty() {
+                        summary.push(' ');
+                    }
+                    summary.push_str(line);
+                }
             }
-        })
-        .unwrap_or_default()
+        }
+    }
+    summary
 }
 struct File<'a> {
     path: &'a str,
@@ -421,15 +450,27 @@ pub fn run(
             hits.extend(entries.iter().map(|e| idx.location(key, e)))
         }
     }
+    let next = if methods {
+        hits.first()
+            .map(|h| {
+                format!(
+                    "rf api {} --crate {krate} --rev {pin}",
+                    h["symbol"].as_str().unwrap()
+                )
+            })
+            .unwrap_or_default()
+    } else {
+        format!("rf api {owner} --methods --crate {krate} --rev {pin}")
+    };
     let total = hits.len();
     if total == 0 {
-        return Err(format!("no indexed public method for {name} at {pin}. {} unparsed files. Try a plain identifier search.",idx.skipped.len()).into());
+        return Err(format!("no indexed public method for {name} at {pin}. {} unparsed files. Try rf api {owner} --methods --crate {krate} --rev {pin} or a plain identifier search.",idx.skipped.len()).into());
     }
     hits.truncate(limit);
     if machine {
         println!(
             "{}",
-            json!({"rev":pin,"root":idx.root,"total":total,"matches":hits,"skipped":idx.skipped})
+            json!({"rev":pin,"root":idx.root,"total":total,"matches":hits,"skipped":idx.skipped,"next":next})
         )
     } else {
         println!("Rune {pin} · {total} matches");
@@ -440,8 +481,13 @@ pub fn run(
                 hit["line"],
                 hit["code"].as_str().unwrap(),
                 hit["docs"].as_str().unwrap()
-            )
+            );
+            for gate in hit["cfg"].as_array().unwrap() {
+                println!("  #[{}]", gate.as_str().unwrap());
+            }
+            println!("  {}", hit["url"].as_str().unwrap());
         }
+        println!("Next lookup: {next}");
         if !idx.skipped.is_empty() {
             eprintln!("Skipped {:?}", idx.skipped)
         }
@@ -472,7 +518,15 @@ mod tests {
                 el_cold_setters!{ [focus(press_on_return)] press_on_return() => true; }
                 unknown!{ pub fn never(); }
             }
+            #[cfg(windows)]
             impl<T> Cx<T>{
+                /// Observe the rect only
+                /// when its projection changes.
+                ///
+                /// Excluded details.
+                #[cfg(feature="layout")]
+                pub fn layout_with(&self) {}
+
                 cx_core_forwarders!{@ref pub fn system_dark() -> bool;}
                 cx_core_forwarders!{@mut pub fn focus_ring(size: f32);}
             }
@@ -490,6 +544,11 @@ mod tests {
         assert_eq!(get("El::focusable").line, 6);
         assert!(get("El::set_role").signature.contains("-> &mut Self"));
         assert!(get("El::press_on_return").signature.contains("-> Self"));
+        assert_eq!(
+            get("Cx::layout_with").docs,
+            "Observe the rect only when its projection changes."
+        );
+        assert_eq!(get("Cx::layout_with").cfg.len(), 2);
         assert!(get("Cx::system_dark").signature.contains("bool"));
         assert!(get("Cx::focus_ring").signature.contains("mut self"));
         assert!(!index.entries.contains_key("El::internal"));

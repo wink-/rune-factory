@@ -18,7 +18,7 @@ Use `rf api Type::member` or `rf api Cx --methods` with the UI manifest. `rf api
 
 For a new Factory app, run `rf new desk-watch` from its parent, then work in `desk-watch`. The root workspace builds the core and CLI. The excluded `crates/desk-watch-studio` has its own workspace, lockfile and Rune patches. Its dependency on the core is one-way. Keep GPU, text and UI dependencies in Studio. Preserve `#![forbid(unsafe_code)]` at every crate root. Build a shared change against both lockfiles.
 
-For a small standalone app without Factory, use `rune new my-app --rev <40-character-sha>`. Read [Rune's CLI](https://github.com/anomalyco/rune/blob/dev/crates/rune-cli/README.md) at the chosen revision. If the CLI is missing, a pinned installation uses `cargo install --locked --git https://github.com/anomalyco/rune --rev <sha> rune-cli`. Use the repository's toolchain. The Factory sample was tested on Rust 1.99.1 with Rune `a43162475f413393d37418984faef4b4059c534f`.
+For a small standalone app without Factory, use `rune new my-app --rev <40-character-sha>`. Read [Rune's CLI](https://github.com/anomalyco/rune/blob/dev/crates/rune-cli/README.md) at the chosen revision. If the CLI is missing, a pinned installation uses `cargo install --locked --git https://github.com/anomalyco/rune --rev <sha> rune-cli`. Use the repository's toolchain. The Factory sample was tested on Rust 1.99.1 with Rune `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`.
 
 ## Check or update a pin
 

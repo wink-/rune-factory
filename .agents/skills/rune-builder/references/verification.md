@@ -14,6 +14,10 @@ With a recent Factory CLI, use `rf inspect --scene overview --key theme --json` 
 
 ## Other Rune apps
 
+Before **any** baseline, check actual constructors, test setup, demo overrides, config and schema writes, devices, global shortcuts, services and child processes. For a reviewed project, set `$factory` to the Factory checkout and run `python "$factory/scripts/isolated_test.py" -- pwsh -NoProfile -File scripts/check.ps1` from the app. This gives the child private LOCALAPPDATA, APPDATA, XDG and temporary directories. Add `--data-env MY_APP_DIR` for other data roots or `--unset MY_APP_LOG` before `--`. HOME, absolute paths, devices and network remain accessible. Use mocks and inspect the actual writers.
+
+For reviewed headless binaries, `python -B "$factory/scripts/rune_capture.py" --help` explains the opt-in matrix and preview. Audit scene sets with `rf audit all --tree DIR --group --json`. Check each frequent group through its scene and index references. Inspect panels hiding controls even if window bounds pass. For keyboard testing see `rf sample focus-recovery`. Use Tab in both directions, check full viewport containment and type immediately after invalid input returns focus.
+
 Inspect the app entry point and Cargo features first. Debug builds of the standard Rune runner include headless tools. Release binaries need explicit `tooling` or the app may ignore the flags and open a window. Use only confirmed offline entry points. If unknown, stick to runtime tests. On Windows prepend Rustup as in [workspaces](workspaces.md).
 
 For a graph or other view that adjusts its geometry after measurement, inspect the first frame and the settled result. On the tested Rune pin, `--snap out.png --scene workflow --size 480x600 --settle` includes the camera fit scheduled by `on_layout_tx`. Check every node's screen rectangle after settling in Runtime. Merely asserting the canvas width missed two cropped endpoints.

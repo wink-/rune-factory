@@ -27,10 +27,14 @@ The application was at `3be6cbf` during the source checks. The historical captur
 | Enabled interactive instances | 850 | 856 |
 | Missing focus actions | 836 | 0 |
 | Missing names | 52 | 0 |
+| Ambiguous state-only control names | 14 | 0 |
+| Possible controls behind panels | 37 | 0 |
 | Elements beyond horizontal bounds | 41 | 0 |
 | Unreachable controls flagged | 9 | 0 |
 | Low contrast candidates | 218 | 222 |
 
 The counts include repeated controls across viewports. Filtering disabled controls explains the difference from the original inventory of 864 after-state instances. The comparator detected four new contrast findings across Settings and DPI controls. The selected navigation label still measured 3.744 against a 4.5 threshold. Contrast uses declared text and fill colors and needs visual review. All 18 paired PNGs changed. The two additional light scenes were reported separately.
+
+The current replay uses Factory's `8aff10c` pin and the same historical trees. A reported occlusion is a center point inside a later opaque panel. Inspect the image to confirm. These twelve pairs are separate from the independent 36-case trial. Regrouping that trial’s saved JSON with `rf audit group` preserved 3,412 instances across 363 groups, including 36 for one sidebar label.
 
 A passing benchmark means the CLI found the expected evidence and left the app unchanged. It says nothing about hardware behavior, full keyboard reachability or accessibility conformance. See [audit limitations](../../docs/existing-apps.md).

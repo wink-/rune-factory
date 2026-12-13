@@ -20,6 +20,16 @@ fn catalog() -> Value {
         "rev":source::bundled(),
         "tested_revisions":[source::bundled(),"dbe04be337a7072e7ed16dee5e01a266c13c2b87"]
     }));
+    items.push(json!({
+        "id":"focus-recovery",
+        "title":"Keyboard traversal, scroll reveal and validation without Kit",
+        "tags":"focus keyboard tab shift scroll reveal invalid edit recovery",
+        "source":"tests/focus_recovery.rs",
+        "scenes":[],
+        "requires":["rune"],
+        "rev":source::bundled(),
+        "tested_revisions":[source::bundled()]
+    }));
     index
 }
 
@@ -35,6 +45,12 @@ fn code(sample: &Value) -> Result<&'static str> {
 fn matches_query(sample: &Value, terms: &[&str]) -> Result<bool> {
     let index = format!("{} {}", sample, code(sample)?).to_lowercase();
     Ok(terms.iter().flat_map(|t| t.split_whitespace()).all(|term| {
+        if sample["id"]
+            .as_str()
+            .is_some_and(|id| id.eq_ignore_ascii_case(term))
+        {
+            return true;
+        }
         let prefix = term.to_lowercase();
         index
             .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -115,6 +131,7 @@ mod tests {
                 .find(|s| s["id"] == id)
                 .unwrap()
         };
+        assert!(matches_query(find("focus-recovery"), &["focus-recovery"]).unwrap());
         assert!(matches_query(find("activity"), &["TABLE", "on_sort"]).unwrap());
         assert!(!matches_query(find("library"), &["table"]).unwrap());
         assert!(matches_query(find("library"), &["empty textinp"]).unwrap());
@@ -129,7 +146,13 @@ mod tests {
             assert!(ids.insert(item["id"].as_str().unwrap()));
             assert!(code(item).unwrap().contains("fn "));
             let pages = item["scenes"].as_array().unwrap();
-            assert!(!pages.is_empty() || item["id"] == "accessibility");
+            assert_eq!(
+                pages.is_empty(),
+                matches!(
+                    item["id"].as_str(),
+                    Some("accessibility" | "focus-recovery")
+                )
+            );
             scenes.extend(pages.iter().map(|s| s.as_str().unwrap()));
         }
         let expected = [&data, &data["minimal"]]

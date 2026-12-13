@@ -48,6 +48,13 @@ def snapshots(rf, base):
                          for key in sorted({k for v in values for k in v})}
     require(totals["before"]["missing_focus"] == 836, "baseline keyboard count changed")
     require(totals["before"]["horizontal_overflow"] == 41, "baseline layout count changed")
+    require(totals["before"]["ambiguous_state_name"] == 14, "state-only name count changed")
+    grouped = rf("audit", "layout", "--tree", old, "--group", status=1)
+    require(sum(g["count"] for g in grouped["groups"]) == grouped["findings"], "lost occurrences")
+    require(any(f["key"] == "venus-btn-9" and f["kind"] == "possible_occlusion"
+                and f["details"]["owner"] == "venus-thumb-card"
+                and f["details"]["other"] == "venus-inspector"
+                for f in grouped["scenes"]["narrow-venus-buttons"]["findings"]), "covered thumb key")
     for mode in ("accessibility", "layout"):
         require(rf("audit", mode, "--tree", new)["findings"] == 0, f"{mode} regression")
     switch = rf("inspect", "--tree", new, "--scene", "settings", "--key", "settings-hud-toasts")
@@ -93,6 +100,9 @@ def run(app, binary, captures):
     methods = rf("api", "Cx", "--methods", "--manifest-path", manifest)
     require({"Cx::system_dark", "Cx::layout_with", "Cx::focus_ring"} <=
             {m["symbol"] for m in methods["matches"]}, "missing Cx methods")
+    summary = rf("api", "Cx::layout_with")
+    require(summary["matches"][0]["docs"].endswith("first frame already has the right value.")
+            and summary["next"] and summary["matches"][0]["url"], "incomplete method summary")
     require("TreeUpdate" in rf("api", "Runtime::accessibility_tree")["matches"][0]["code"],
             "typed accessibility API missing")
     diff = rf("api", "--diff", PIN + ".." + scan["bundled"])

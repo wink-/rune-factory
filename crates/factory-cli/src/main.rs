@@ -50,6 +50,7 @@ fn run() -> Result<()> {
     if words.len() > 1 && words[1..].iter().any(|s| matches!(*s, "--help" | "-h")) {
         return help::show(Some(words[0]));
     }
+    help::validate_options(&words)?;
     let machine = options::flag(&mut words, "--json");
     if machine
         && !matches!(

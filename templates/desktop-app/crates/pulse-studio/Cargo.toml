@@ -16,19 +16,19 @@ test = true
 
 [dependencies]
 pulse-core = { path = "../pulse-core" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f", default-features = false, features = ["tooling", "embedded-fonts", "png", "accessibility", "x11", "wayland-csd-frame", "metal-backend"] }
-rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f", default-features = false }
+rune = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007", default-features = false, features = ["tooling", "embedded-fonts", "png", "accessibility", "x11", "wayland-csd-frame", "metal-backend"] }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007", default-features = false }
 
 [dev-dependencies]
 serde_json = "1"
-rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f", default-features = false, features = ["chart"] }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007", default-features = false, features = ["chart"] }
 
 [patch.crates-io]
-winit = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "a43162475f413393d37418984faef4b4059c534f" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
 
 [profile.dev]
 debug = 0

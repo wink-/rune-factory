@@ -10,6 +10,8 @@ From the application root run `rf discover`, then `rf doctor --project`. These r
 
 Use `rf api El::focusable` to look up a method and `rf sample accessibility` for a keyboard test without Kit. With an existing Rune tree capture, run `rf audit all --tree capture.json` or `rf inspect --tree capture.json --key save --json`. Neither starts the app. See the [existing app guide](docs/existing-apps.md) and [read-only OpenPeripheral benchmark](benchmarks/openperipheral/README.md).
 
+For existing projects, [isolate test data and preview a capture matrix](docs/existing-apps.md#isolate-test-data). Use `rf audit all --tree captures --group --json` to group findings by control and `rf sample focus-recovery` for a keyboard traversal and scroll test.
+
 ## Create your first app
 
 With the [prerequisites and CLI installed](#install), run `rf doctor` to check the pinned tools, then `rf demo desk-watch`. The demo creates a fresh project, runs tests, captures the overview and prints its verified controls. The first build downloads dependencies. Open `desk-watch/build/evidence.json` for the image path or use `rf demo desk-watch --no-render` in CI.
@@ -34,7 +36,7 @@ With the [prerequisites and CLI installed](#install), run `rf doctor` to check t
 
 ## Install
 
-Use Git, Rustup, PowerShell 7.3+ and, on Windows, Visual Studio C++ build tools with the MSVC Rust toolchain. The project pins Rust 1.99.1. First builds need network access to fetch the pinned sources.
+Use Git, Rustup, PowerShell 7.3+ and, on Windows, Visual Studio C++ build tools with the MSVC Rust toolchain. The project pins Rust 1.99.1 and [Rune `8aff10c`](https://github.com/anomalyco/rune/commit/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007). After a pin change, use the [matching Rune CLI](docs/quickstart.md) and rebuild `rf`. First builds need network access to fetch the pinned sources.
 
 From this checkout, run the installer once.
 

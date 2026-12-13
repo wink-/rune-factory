@@ -223,3 +223,20 @@ fn adopted_path_app_runs_its_tests_and_keeps_its_native_gate_opt_in() {
     }
     assert_eq!(fs::read_to_string(root.join("Cargo.lock")).unwrap(), lock);
 }
+
+#[test]
+fn unknown_flags_identify_the_command_and_token_before_any_work() {
+    let tmp = tempdir().unwrap();
+    for command in [
+        "discover", "verify", "api", "audit", "diff", "samples", "adopt",
+    ] {
+        let out = rf(tmp.path(), &[command, "--not-a-real-flag", "--json"]);
+        assert!(!out.status.success() && out.stdout.is_empty());
+        let err = String::from_utf8(out.stderr).unwrap();
+        assert!(
+            err.contains("--not-a-real-flag") && err.contains(&format!("Usage: rf {command} ")),
+            "{err}"
+        );
+    }
+    assert!(tmp.path().read_dir().unwrap().next().is_none());
+}

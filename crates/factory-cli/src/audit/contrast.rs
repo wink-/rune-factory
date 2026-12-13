@@ -5,7 +5,7 @@ use crate::Result;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 type Rgba = [f64; 4];
-fn rgba(v: &Value) -> Option<Rgba> {
+pub(super) fn rgba(v: &Value) -> Option<Rgba> {
     let s = v.as_str()?.strip_prefix('#')?;
     if !matches!(s.len(), 6 | 8) || !s.is_ascii() {
         return None;

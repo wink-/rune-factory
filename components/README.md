@@ -93,7 +93,7 @@ See [the complete grid definitions](showcase/src/records.rs) and [Print Desk ord
 
 ## Pinned Rune audit
 
-Checked local sources at [`a43162475f413393d37418984faef4b4059c534f`](https://github.com/anomalyco/rune/tree/a43162475f413393d37418984faef4b4059c534f/crates/rune-kit-core/src). The table below describes that revision. Inspect `rf api Table --json`, `rf api Dock --json`, `rf api Timeline --json` and `rf api NodeGraph --json` before adapting the code to another pin. Look under `crates/rune-kit-core/src` and `crates/rune-headless/src` in its checkout.
+Checked local sources at [`8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`](https://github.com/anomalyco/rune/tree/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune-kit-core/src). The table below describes that revision. Inspect `rf api Table --json`, `rf api Dock --json`, `rf api Timeline --json` and `rf api NodeGraph --json` before adapting the code to another pin. Look under `crates/rune-kit-core/src` and `crates/rune-headless/src` in its checkout.
 
 | Component | Built into Rune at this pin | Behavior added here |
 | --- | --- | --- |

@@ -1,6 +1,8 @@
 //! Read-only analysis of Rune --tree captures. Never run the host or print field contents.
 mod checks;
+mod compare;
 mod contrast;
+mod occlusion;
 use crate::{
     Result,
     options::{finish, pair, value},
@@ -8,7 +10,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
 };
@@ -79,12 +81,18 @@ fn analyze(tree: &Value, mode: &str) -> Result<Report> {
     Ok(r)
 }
 
+fn scene_result(tree: &Value, report: Report) -> Value {
+    json!({"viewport":tree["viewport"],"scale":tree["scale"],"dark_system":tree["dark_system"],
+        "counts":report.counts,"findings":report.findings})
+}
+
 fn saved(
     path: &Path,
     mode: &str,
     scene: Option<&str>,
     key: Option<&str>,
     machine: bool,
+    grouped: bool,
 ) -> Result<()> {
     let mut scenes = BTreeMap::new();
     let mut failures = 0;
@@ -101,17 +109,31 @@ fn saved(
             scenes.insert(id, json!({"controls":report.controls}));
         } else {
             failures += report.findings.len();
-            scenes.insert(id,json!({"viewport":tree["viewport"],"counts":report.counts,"findings":report.findings}));
+            scenes.insert(id, scene_result(&tree, report));
         }
     }
     if scenes.is_empty() {
         return Err("no matching control in saved scenes".into());
     }
+    let groups = if grouped {
+        Some(compare::groups(&scenes)?)
+    } else {
+        None
+    };
     if machine {
+        let mut out = json!({"mode":mode,"ok":failures==0,"source":"saved-trees","scenes":scenes,"findings":failures});
+        if let Some(groups) = groups {
+            out["groups"] = Value::Array(groups);
+        }
+        println!("{out}");
+    } else if let Some(groups) = groups {
         println!(
-            "{}",
-            json!({"mode":mode,"ok":failures==0,"source":"saved-trees","scenes":scenes,"findings":failures})
+            "{failures} instances in {} groups (scene, finding index)",
+            groups.len()
         );
+        for group in groups {
+            println!("{group}");
+        }
     } else {
         for (name, scene) in scenes {
             println!("{name}");
@@ -138,85 +160,31 @@ fn saved(
     Ok(())
 }
 
-fn identities(report: &Report) -> BTreeSet<(String, String, String)> {
-    report
-        .findings
-        .iter()
-        .map(|f| {
-            (
-                f["kind"].as_str().unwrap().to_string(),
-                f["key"].as_str().unwrap().to_string(),
-                f["details"]["other"].as_str().unwrap_or("").to_string(),
-            )
-        })
-        .collect()
-}
-
-fn compare(a: &Path, b: &Path, machine: bool) -> Result<()> {
-    let before = paths(a, None)?;
-    let after = paths(b, None)?;
-    let missing: Vec<_> = before.keys().filter(|k| !after.contains_key(*k)).collect();
-    let extra: Vec<_> = after.keys().filter(|k| !before.contains_key(*k)).collect();
-    let mut pairs = BTreeMap::new();
-    let mut regressions = 0;
-    let mut resolved = 0;
-    for (name, file) in &before {
-        let Some(other) = after.get(name) else {
-            continue;
-        };
-        let (left, right) = (source::read(file)?, source::read(other)?);
-        let (old, new) = (analyze(&left, "all")?, analyze(&right, "all")?);
-        let (x, y) = (identities(&old), identities(&new));
-        let added: Vec<_> = y.difference(&x).collect();
-        let removed: Vec<_> = x.difference(&y).collect();
-        let mismatched = ["viewport", "scale", "dark_system"]
-            .iter()
-            .any(|k| left[*k] != right[*k]);
-        regressions += added.len() + usize::from(mismatched);
-        resolved += removed.len();
-        if !machine {
-            println!(
-                "{name}: {} new, {} resolved, capture mismatch {mismatched}",
-                added.len(),
-                removed.len()
-            )
-        }
-        pairs.insert(name,json!({"before":old.counts,"after":new.counts,"new":added,"resolved":removed,"capture_mismatch":mismatched}));
-    }
-    let ok = !pairs.is_empty() && missing.is_empty() && extra.is_empty() && regressions == 0;
-    if machine {
-        println!(
-            "{}",
-            json!({"ok":ok,"scenes":pairs,"only_in_before":missing,"only_in_after":extra,
-        "regressions":regressions,"resolved":resolved})
-        )
-    } else {
-        println!(
-            "{regressions} regressions, {resolved} resolved, missing {missing:?}, extra {extra:?}"
-        )
-    }
-    if !ok {
-        return Err("audit comparison needs review".into());
-    }
-    Ok(())
-}
-
 pub fn run(args: &[&str], machine: bool) -> Result<()> {
     let Some((mode, tail)) = args.split_first() else {
         return Err("see rf audit --help".into());
     };
     match *mode {
+        "group" => {
+            let [path] = tail else {
+                return Err("Usage: rf audit group REPORT [--json]".into());
+            };
+            compare::regroup(Path::new(path), machine)
+        }
         "compare" => {
-            let (a, b) = pair(tail)?;
-            compare(a, b, machine)
+            let mut tail = tail.to_vec();
+            let reports = crate::options::flag(&mut tail, "--reports");
+            let (a, b) = pair(&tail)?;
+            compare::run(a, b, machine, reports)
         }
         "all" | "accessibility" | "layout" | "contrast" => capture(mode, tail, machine),
-        _ => Err("expected accessibility, layout, contrast, all or compare".into()),
+        _ => Err("expected accessibility, layout, contrast, all, group or compare".into()),
     }
 }
 
 pub fn capture(cmd: &str, args: &[&str], machine: bool) -> Result<()> {
     let mut args = args.to_vec();
+    let grouped = cmd != "inspect" && crate::options::flag(&mut args, "--group");
     let path = value(&mut args, "--tree")?.ok_or("expected --tree FILE_OR_DIR")?;
     let key = if cmd == "inspect" {
         value(&mut args, "--key")?
@@ -231,5 +199,6 @@ pub fn capture(cmd: &str, args: &[&str], machine: bool) -> Result<()> {
         scene,
         key,
         machine,
+        grouped,
     )
 }

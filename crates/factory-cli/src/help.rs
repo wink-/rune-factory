@@ -4,7 +4,7 @@ use crate::Result;
 const COMMANDS: &[(&str, &str, &str)] = &[
     (
         "doctor",
-        "[--project [DIR] | --manifest-path FILE] [--json]",
+        "[--project [DIR] | --manifest-path FILE] [--bin NAME] [--json]",
         "Check Factory prerequisites. Project mode reports the app lock, available binaries and compatibility separately.",
     ),
     (
@@ -44,7 +44,7 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ),
     (
         "api",
-        "<identifier|Type::member|Type --methods> [--manifest-path FILE | --rev SHA] [--crate NAME] [--limit N] [--json]",
+        "<identifier|Type::member|Type --methods|--diff SHA..SHA> [--include-docs] [--manifest-path FILE | --rev SHA] [--crate NAME] [--limit N] [--json]",
         "Search the locked checkout. Identifier lookup accepts --include-docs. Compare public declarations with rf api --diff SHA..SHA [--crate rune] [--limit N] [--json]. Use full SHAs.",
     ),
     (
@@ -64,8 +64,8 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ),
     (
         "verify",
-        "[--no-render | --scene ID] [--manifest-path FILE] [--bin NAME] [--check-script FILE] [--tree FILE_OR_DIR] [--json]",
-        "Run the Factory gate or existing-app locked tests. --tree instead audits saved captures without a build. --json is available for captures. No automatic GUI probes.",
+        "[--no-render | --scene ID] [--manifest-path FILE] [--bin NAME] [--check-script FILE] [--tree FILE_OR_DIR] [--group] [--json]",
+        "Run the Factory gate or existing-app locked tests. --tree instead audits saved captures without a build. --json is available for captures. No automatic GUI probes. Before tests or native scripts review constructors, profile and schema writes, devices, services and child processes. Run with disposable app data, e.g. python scripts/isolated_test.py -- rf verify --manifest-path UI/Cargo.toml. See docs/existing-apps.md.",
     ),
     (
         "inspect",
@@ -74,8 +74,8 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ),
     (
         "audit",
-        "<accessibility|layout|contrast|all> --tree FILE_OR_DIR [--scene ID] [--json]",
-        "Audit offline trees. rf audit compare BEFORE AFTER [--json] reports new and resolved findings. Exit 1 on findings or comparison regressions. No app execution.",
+        "<accessibility|layout|contrast|all> --tree FILE_OR_DIR [--scene ID] [--group] [--json]\nrf audit compare BEFORE AFTER [--reports] [--json]\nrf audit group REPORT [--json]",
+        "Audit offline trees. Compare tree directories or use --reports for two audit all JSON files. Use --group for per-key counts and scene references. Preview trusted capture batches with python scripts/rune_capture.py --help. Exit 1 on findings or comparison regressions. No app execution.",
     ),
     (
         "gallery",
@@ -93,6 +93,27 @@ const COMMANDS: &[(&str, &str, &str)] = &[
         "Verify and package a trusted Factory app for Windows.",
     ),
 ];
+
+/// Reject typos before dispatch, including in commands that accept positional paths.
+pub fn validate_options(words: &[&str]) -> Result<()> {
+    let Some((cmd, args)) = words.split_first() else {
+        return Ok(());
+    };
+    let Some((_, usage, _)) = COMMANDS.iter().find(|c| c.0 == *cmd) else {
+        return Ok(());
+    };
+    for option in args.iter().filter(|word| word.starts_with('-')) {
+        if !usage
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+            .any(|v| v == *option)
+        {
+            return Err(
+                format!("unknown option {option} for {cmd}. Usage: rf {cmd} {usage}").into(),
+            );
+        }
+    }
+    Ok(())
+}
 
 pub fn show(command: Option<&str>) -> Result<()> {
     if let Some(cmd) = command {

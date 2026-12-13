@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated Rune and Kit to `8aff10c`. The standalone `tests/focus_recovery.rs` exercises keyboard traversal, scrolling and validation recovery.
+
 - Added an offline Tab and Enter test using Rune's typed accessibility tree in Studio. Run `rf sample accessibility` to read the standalone test.
 
 - Include the starter's MIT license in generated projects and verified release archives.

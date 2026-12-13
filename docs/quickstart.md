@@ -6,12 +6,12 @@ Try [the gallery](https://wink-.github.io/rune-factory/) in your browser, or bui
 
 1. Install Git, PowerShell 7.3+, Rustup and the Visual Studio C++ build tools with the Windows SDK.
 2. Unzip the [latest Windows archive](https://github.com/wink-/rune-factory/releases/latest) into a new directory. Open PowerShell in that directory.
-3. Set up the pinned tools and create your first app.
+3. Set up the pinned tools and create your first app. The commands below target this checkout. For an older release archive, run `.\rf.exe doctor` first and use the Rune revision it reports.
 
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy
-cargo +1.99.1 install --locked --git https://github.com/anomalyco/rune --rev a43162475f413393d37418984faef4b4059c534f rune-cli
+cargo +1.99.1 install --locked --git https://github.com/anomalyco/rune --rev 8aff10c78deeaf4ed558d179a70cfb9a8c8eb007 rune-cli
 .\rf.exe doctor
 .\rf.exe demo desk-watch
 ```
