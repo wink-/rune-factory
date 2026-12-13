@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.0
+
+- Released the Factory CLI and the Rune Builder skill under MIT. Generated projects include the license. The starter version remains independent at 0.1.0.
+- Added `rf doctor` to check prerequisites and `rf demo` to create and verify an example in one command. The public gallery pairs searchable Rust examples with a live browser grid.
+- Added Windows installation checks, a Chromium test job, dependency caches and a verified Windows CLI archive with notices and SHA-256 checksums.
+
 - Added read-only `rf inspect` for verified scene controls and shipped keyboard and accessibility checks with generated apps. Studio's test manifest and lock now include `serde_json`.
 - Added command metadata and dispatch sources to Rune Extras. Workbench uses one availability check for toolbar, keyboard, palette and grid requests. Busy refresh and row editing now agree across those paths. Optional `Update.writing` and `Update.exporting` fields keep availability in sync with host jobs. The optional inspector records up to 32 requests and aggregate changes in memory.
 - Focus follows new and removed query rules on desktop and in browser filters. Added headless checks for both input paths and a browser fixture that runs without a database.

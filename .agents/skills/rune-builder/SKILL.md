@@ -19,7 +19,7 @@ Start with the requested behavior. Identify one user action, its visible result 
 - **Commands and shortcuts** — read [keyboard shortcuts](references/keyboard-shortcuts.md) for native dispatch, configurable keys, command palettes and focus protection. Test both a new binding and the retired one with the actual control focused.
 - **API or pin questions** — use `rf api TextInput --json` or substitute one Rust identifier. Read the definition and matching examples from the reported checkout. Check the reported SHA against the UI lock. Use `rf upstream` for a requested freshness check. Follow [workspaces and revisions](references/workspaces.md) for trial upgrades.
 
-These commands require `rf` 0.2 or later. With an older project inspect its own scripts first. Without Factory, use the app's locked Rune source, native tests and trusted tooling entry points.
+Use `rf doctor` with Factory 0.3 or later to check the pinned tools before a new build. Try `rf demo` for a new, verified example, or `rf demo --no-render` on a headless CI host. Older projects keep their own scripts. Without Factory, use the app's locked Rune source, native tests and trusted tooling entry points.
 
 ## Make the change
 

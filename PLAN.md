@@ -2,7 +2,9 @@
 
 The goal is for an agent to turn a request into a maintainable Rune app, exercise its controls, inspect real renders and explain the result. The [original proposal](docs/original-plan.md) preserves the OpenPeripheral benchmarks and longer-term supervision design.
 
-## Unreleased
+## Implemented in 0.3.0
+
+The CLI checks local tools with `rf doctor`, creates a verified first app with `rf demo` and reports declared controls with `rf inspect`. The public gallery pairs the offline examples with a live Dispatch grid.
 
 [Rune Workbench](components/apps/README.md) applies the [design system](components/DESIGN.md) to a SQLite explorer, a paper portfolio, a file browser, a task board and a text workflow. The [repair queue benchmark](benchmarks/queue/results.md) reports independent checks on three skill revisions. [Application patterns](.agents/skills/rune-builder/references/application-patterns.md) capture the reusable decisions.
 

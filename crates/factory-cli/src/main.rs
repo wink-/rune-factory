@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod diff;
+mod doctor;
 mod extras;
 mod inspect;
 mod new;
@@ -15,6 +16,8 @@ use std::process::{Command, ExitCode};
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 const HELP: &str = "Rune Factory
+  rf doctor [--json]                    Check local build tools and the Rune revision
+  rf demo [name] [--no-render]           Create and verify a starter (default rune-demo)
   rf new <app-name>                     Create a new directory in the current folder
   rf samples [words...]                 Search bundled examples by component or task
   rf sample <id>                        Print the bundled Rust source to stdout
@@ -31,7 +34,7 @@ const HELP: &str = "Rune Factory
 
 Revision defaults to the app's lock or the bundled pin outside a project.
 Use --manifest-path <Studio Cargo.toml> or --rev <40-digit-commit> to override.
-Append --json to inspect, samples, sample, extras, api or upstream for structured output.
+Append --json to doctor, inspect, samples, sample, extras, api or upstream for structured output.
 Run app scripts from a trusted Factory project root. Trial builds upstream code.";
 
 fn script(root: &Path, file: &str, args: &[&str], target: Option<&Path>) -> Result<()> {
@@ -62,10 +65,10 @@ fn run() -> Result<()> {
     if machine {
         if !matches!(
             words.first(),
-            Some(&("api" | "extras" | "inspect" | "samples" | "sample" | "upstream"))
+            Some(&("api" | "doctor" | "extras" | "inspect" | "samples" | "sample" | "upstream"))
         ) {
             return Err(
-                "--json is available for api, extras, inspect, samples, sample and upstream".into(),
+                "--json is available for api, doctor, extras, inspect, samples, sample and upstream".into(),
             );
         }
         words.pop();
@@ -75,6 +78,8 @@ fn run() -> Result<()> {
     match words.as_slice() {
         [] | ["help" | "--help" | "-h"] => println!("{HELP}"),
         ["--version" | "-V"] => println!("rf {}", env!("CARGO_PKG_VERSION")),
+        ["doctor"] => doctor::check(machine)?,
+        ["demo", options @ ..] => demo(options)?,
         ["new", name] => new::create(Path::new("."), name)?,
         ["extras"] => extras::show(None, machine)?,
         ["extras", id] => extras::show(Some(id), machine)?,
@@ -100,6 +105,33 @@ fn run() -> Result<()> {
         ["diff", baseline, candidate] => diff::compare(Path::new(baseline), Path::new(candidate))?,
         _ => return Err(format!("invalid arguments\n{HELP}").into()),
     }
+    Ok(())
+}
+
+fn demo(options: &[&str]) -> Result<()> {
+    let offline = options.last() == Some(&"--no-render");
+    let name = match options.strip_suffix(&["--no-render"]).unwrap_or(options) {
+        [] => "rune-demo",
+        [name] => *name,
+        _ => return Err("Usage: rf demo [name] [--no-render]".into()),
+    };
+    let path = Path::new(name);
+    new::create(Path::new("."), name)?;
+    let args = if offline {
+        &["-NoRender"][..]
+    } else {
+        &["-Scene", "overview"][..]
+    };
+    if let Err(e) = script(path, "check.ps1", args, None) {
+        return Err(format!(
+            "{e}. Your project is in {name}. Run rf doctor and retry rf verify inside it."
+        )
+        .into());
+    }
+    if !offline {
+        inspect::show(path, &["--scene", "overview"], false)?;
+    }
+    println!("Next, cd {name} and run rf gallery to browse the examples.");
     Ok(())
 }
 

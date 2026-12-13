@@ -1,4 +1,19 @@
-# Windows verification for Rune Factory 0.2.0
+# Windows verification for Rune Factory
+
+## 0.3.0 release checks
+
+The [workflow](../.github/workflows/ci.yml) runs Windows desktop and browser jobs in parallel. The desktop job exercises the offline gate, installs the CLI and skill, checks their versions and compiles the grid, keyboard and design examples in a fresh project. The browser job builds both WebAssembly variants and runs Chromium on synthetic datasets through 100,000 rows. Workbench uses local stub responses to check command availability, focus, inspection opt-in, failure recovery and redaction.
+
+On Windows x64 with the pinned Rust and Rune tools, Python with PyYAML and Node installed, run these from the repository root. Run one packaging script at a time because both render the gallery.
+
+```powershell
+pwsh -NoProfile -File scripts/package-factory.ps1
+pwsh -NoProfile -File scripts/package-gallery.ps1 -Setup
+```
+
+The first script runs the full repository gate and checks the extracted release CLI by creating, verifying and inspecting a fresh starter. The second runs the browser tests, renders the examples and checks mobile layout, scene selection and live filtering against the extracted gallery. Both write archives and SHA-256 sidecars in `build/packages/rune-factory-0.3.0/`. Each archive has its own file checksums, license and dependency notices. Release publication deploys the gallery through [GitHub Pages](../.github/workflows/pages.yml) after checking both sets of hashes.
+
+## Historical 0.2.0 checks
 
 Local checks on December 12, 2026 used Rust 1.99.1 for `x86_64-pc-windows-msvc` and PowerShell 7.7.0. The application version is independent of the Factory version. The Pulse starter remains at 0.1.0.
 

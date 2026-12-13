@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Include the starter's MIT license in generated projects and verified release archives.
+
 - Added keyboard and accessible-state test helpers for the dashboard and preferences dialog. Studio now uses `serde_json` in tests. Scene evidence records accessibility states for `rf inspect`.
 
 - Restored keyboard focus to the import search field after clearing filters. The gallery now types again immediately after both clear actions.

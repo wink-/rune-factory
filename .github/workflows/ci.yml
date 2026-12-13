@@ -1,17 +1,37 @@
 name: Factory checks
 on:
   push:
+    branches: ['**']
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - name: Cache pinned tools and Rust dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/bin/rune.exe
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            templates/desktop-app/crates/pulse-studio/target/debug/deps
+            templates/desktop-app/crates/pulse-studio/target/debug/.fingerprint
+            templates/desktop-app/crates/pulse-studio/target/debug/build
+          key: native-v1-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'components/.rune-pin.json', '**/Cargo.lock') }}
       - name: Install validation and Rune tools
         shell: pwsh
         run: |
@@ -20,7 +40,38 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python -m pip install PyYAML
           $pin = Get-Content templates/desktop-app/crates/pulse-studio/.rune-pin.json -Raw | ConvertFrom-Json
-          cargo install --locked --git $pin.repo --rev $pin.rev rune-cli
+          if (!(Test-Path "$env:USERPROFILE/.cargo/bin/rune.exe")) {
+            cargo install --locked --git $pin.repo --rev $pin.rev rune-cli
+          }
       - name: Check the factory, template and a generated app without a GPU
         shell: pwsh
         run: ./scripts/check.ps1 -NoRender
+      - name: Verify installed CLI, skill and documented examples
+        shell: pwsh
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'codex-test'
+          ./scripts/install.ps1
+          ./scripts/check-installed.ps1
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Cache WebAssembly tools and dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/web-tools/bin
+            components/target/wasm32-unknown-unknown/browser
+          key: web-v1-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'components/Cargo.lock', 'scripts/build-web.ps1') }}
+      - name: Exercise the grid and inspector in Chromium
+        shell: pwsh
+        run: ./scripts/check-web.ps1 -Setup

@@ -13,6 +13,7 @@ pub(crate) const FILES: &[(&str, &str)] = template![
     ".gitignore",
     "AGENTS.md",
     "CHANGELOG.md",
+    "LICENSE",
     "README.md",
     "Cargo.toml",
     "Cargo.lock",
@@ -24,6 +25,7 @@ pub(crate) const FILES: &[(&str, &str)] = template![
     "scripts/gallery.ps1",
     "scripts/layout.ps1",
     "scripts/package.ps1",
+    "scripts/archive.ps1",
     "scripts/common.ps1",
     "scripts/scenes.ps1",
     "crates/pulse-cli/Cargo.toml",
@@ -116,6 +118,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         create(dir.path(), "desk-watch").unwrap();
         let dest = dir.path().join("desk-watch");
+        assert_eq!(
+            fs::read_to_string(dest.join("LICENSE")).unwrap(),
+            include_str!("../../../LICENSE")
+        );
         let main = dest.join("crates/desk-watch-studio/src/main.rs");
         let body = fs::read_to_string(&main).unwrap();
         assert!(body.contains("desk_watch_studio"));

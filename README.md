@@ -2,6 +2,14 @@
 
 Build Rust desktop and browser apps with [Anomaly's Rune](https://github.com/anomalyco/rune), then check their behavior and appearance headlessly.
 
+[Browse the gallery](https://wink-.github.io/rune-factory/) · [Try the live grid](https://wink-.github.io/rune-factory/dispatch/?renderer=cpu) · [Windows quickstart](docs/quickstart.md) · [Download](https://github.com/wink-/rune-factory/releases/latest)
+
+## Create your first app
+
+With the [prerequisites and CLI installed](#install), run `rf doctor` to check the pinned tools, then `rf demo desk-watch`. The demo creates a fresh project, runs tests, captures the overview and prints its verified controls. The first build downloads dependencies. Open `desk-watch/build/evidence.json` for the image path or use `rf demo desk-watch --no-render` in CI.
+
+## Explore
+
 - [Rune Builder](.agents/skills/rune-builder/SKILL.md) is the Codex skill for new and existing Rune apps.
 - [Pulse](templates/desktop-app) is a runnable template. Its core, replay CLI and Studio share deterministic service data.
 - [Field Notes](docs/components.md) is a searchable collection of compiled Rust examples with screenshots and interaction tests.
@@ -64,6 +72,8 @@ The first three commands read the CLI's embedded examples, even outside an app. 
 
 | Command | Result |
 | --- | --- |
+| `rf doctor --json` | Checks Git, PowerShell, Rustup, the pinned Rust tools and the Rune CLI revision. A failing check exits nonzero with a suggested fix. It does not compile a test project. |
+| `rf demo [name] [--no-render]` | Generates and verifies an editable app in a new directory. Defaults to `rune-demo`. |
 | `rf new <name>` | An editable copy of the dashboard with renamed crates, its own scripts, pinned Rune dependencies and two Cargo lockfiles |
 | `rf check` | Formatting, strict Clippy, tests and a replay for the fast workspace |
 | `rf verify` | Adds Studio version and pin checks, runtime tests, names, roles, actions, bounds, separation rules and headless PNGs |
@@ -107,3 +117,7 @@ pwsh -NoProfile -File scripts/check.ps1
 The script checks the skill, workflow YAML, PowerShell syntax, CLI, template and generated apps. It includes `scripts/check-components.ps1`, which writes the [Rune Extras guide](components/README.md#verify-the-library) to `build/components.html` and the [five-app guide](components/apps/README.md) to `build/apps.html`. Use `-CompareImages` to compare the template against [the reference PNGs](docs/images) on a matching renderer. Use `-NoRender` for the Windows CI path without GPU capture. Rendering and release packaging were tested locally on Windows.
 
 See the [Windows verification record](docs/verification.md), [roadmap](PLAN.md), [engineering rules](AGENTS.md) and [changelog](CHANGELOG.md).
+
+## License
+
+Rune Factory and its starter code use the [MIT license](LICENSE). Keep the notice with copies of the template. Dependencies and bundled fonts retain their own licenses.

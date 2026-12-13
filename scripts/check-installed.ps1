@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if ($IsWindows) { $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH" }
 $repo = Split-Path -Parent $PSScriptRoot
-$installed = (Get-Command rf -CommandType Application).Source
+$installed = (Get-Command rf -CommandType Application | Select-Object -First 1).Source
 $codex = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
 $skills = Join-Path ([IO.Path]::GetFullPath($codex, $PWD.Path)) 'skills/rune-builder'
 $local = Join-Path $repo '.agents/skills/rune-builder'
@@ -44,7 +44,11 @@ try {
         if ($source.ReplaceLineEndings() -cne $e.code.ReplaceLineEndings()) { throw "Stale module $($c.id)" }
     }
 
-    & $installed new parts-log
+    $doctor = & $installed doctor --json | ConvertFrom-Json
+    $meta = cargo metadata --locked --no-deps --format-version 1 --manifest-path "$repo/Cargo.toml" | ConvertFrom-Json
+    $version = ($meta.packages | Where-Object name -eq 'factory-cli').version
+    if (!$doctor.ok -or $doctor.rf -cne $version) { throw "Expected an installed rf $version and its prerequisites" }
+    & $installed demo parts-log --no-render
     Set-Location -LiteralPath parts-log
     $api = & $installed api Table --json | ConvertFrom-Json
     if ($api.rev -cne $catalog.rev) { throw 'Catalog and generated UI pins differ' }
@@ -53,7 +57,7 @@ try {
     $expectedSample = Get-Content "$repo/templates/desktop-app/crates/pulse-studio/examples/gallery/datatable.rs" -Raw
     if ($sample.code.ReplaceLineEndings() -cne $portable.ReplaceLineEndings() -or
         $portable.ReplaceLineEndings() -cne $expectedSample.ReplaceLineEndings()) { throw 'Stale data table sample' }
-    & $installed verify --no-render
+    if ((Get-Content build/evidence.json -Raw | ConvertFrom-Json).status -cne 'passed') { throw 'Demo failed' }
 
     Set-Location -LiteralPath 'crates/parts-log-studio'
     $dependency = [IO.Path]::GetRelativePath($PWD.Path, "$repo/components/rune-extras").Replace('\','/')

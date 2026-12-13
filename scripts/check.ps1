@@ -24,6 +24,8 @@ try {
     cargo build --locked -p factory-cli
     $target = (cargo metadata --format-version 1 --locked --no-deps | ConvertFrom-Json).target_directory
     $rf = Join-Path $target $(if ($IsWindows) { 'debug/rf.exe' } else { 'debug/rf' })
+    $tools = & $rf doctor --json | ConvertFrom-Json
+    if (!$tools.ok -or (& $rf --version) -cne "rf $($tools.rf)") { throw 'Factory tool check failed' }
     $app = Join-Path $root 'templates/desktop-app'
     & "$app/scripts/check.ps1" -NoRender:$NoRender
     & "$root/scripts/check-components.ps1" -NoRender:$NoRender -FactoryCli $rf

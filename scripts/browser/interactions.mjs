@@ -111,7 +111,14 @@ export async function apiCheck(env) {
   page.on("pageerror", e => errors.push(String(e)));
   const url = env.url + "?source=api";
   await page.goto(url);
-  await page.getByRole("gridcell", { name: "WH-012", exact: true }).waitFor({ timeout: 12000 });
+  // Match the other cold WASM starts. Capture the loader and renderer failure
+  // if the browser never presents the first authorized row.
+  try {
+    await page.getByRole("gridcell", { name: "WH-012", exact: true }).waitFor({ timeout: 30000 });
+  } catch (error) {
+    const status = await page.locator("#boot").allTextContents();
+    throw new Error([error.message, ...status, ...errors].join("\n"), { cause: error });
+  }
   const tree = await page.locator("body").ariaSnapshot();
   assert.match(tree, /North Loop/);
   assert.match(tree, /\$142\.35/);
