@@ -19,9 +19,6 @@ fn scenes(dir: &Path) -> Result<BTreeSet<OsString>> {
             names.insert(entry.file_name());
         }
     }
-    if names.is_empty() {
-        return Err(format!("no PNG scenes in {}", dir.display()).into());
-    }
     Ok(names)
 }
 
@@ -55,37 +52,85 @@ fn read(path: &Path) -> Result<Frame> {
     })
 }
 
+pub fn run(args: &[&str], machine: bool) -> Result<()> {
+    let mut args = args.to_vec();
+    let intersection = crate::options::flag(&mut args, "--intersection");
+    let (a, b) = crate::options::pair(&args)?;
+    report(a, b, intersection, machine)
+}
+
 pub fn compare(baseline: &Path, current: &Path) -> Result<()> {
+    report(baseline, current, false, false)
+}
+
+fn report(baseline: &Path, current: &Path, intersection: bool, machine: bool) -> Result<()> {
+    use serde_json::json;
     let expected = scenes(baseline)?;
     let actual = scenes(current)?;
-    if expected != actual {
+    let missing: Vec<_> = expected
+        .difference(&actual)
+        .map(|s| s.to_string_lossy())
+        .collect();
+    let extra: Vec<_> = actual
+        .difference(&expected)
+        .map(|s| s.to_string_lossy())
+        .collect();
+    let mut files = vec![];
+    let mut changed = 0;
+    if !machine {
+        for name in &missing {
+            println!("missing: {name}")
+        }
+        for name in &extra {
+            println!("extra: {name}")
+        }
+    }
+    for file in expected.intersection(&actual) {
+        let a = read(&baseline.join(file))?;
+        let b = read(&current.join(file))?;
+        let name = file.to_string_lossy();
+        let pixels = (a.size == b.size).then(|| {
+            a.pixels
+                .iter()
+                .zip(&b.pixels)
+                .filter(|(x, y)| x != y)
+                .count()
+        });
+        let status = match pixels {
+            None => "resized",
+            Some(0) => "unchanged",
+            _ => "changed",
+        };
+        changed += usize::from(status != "unchanged");
+        if !machine {
+            if let Some(n) = pixels {
+                println!("{name} {n} of {} pixels changed", a.pixels.len())
+            } else {
+                println!("{name} size {:?} -> {:?}", a.size, b.size)
+            }
+        }
+        files.push(json!({"name":name,"status":status,"before":a.size,"after":b.size,"changed_pixels":pixels,"total_pixels":a.pixels.len()}));
+    }
+    let passed = !files.is_empty()
+        && changed == 0
+        && (intersection || (missing.is_empty() && extra.is_empty()));
+    if machine {
+        println!(
+            "{}",
+            json!({"ok":passed,"intersection":intersection,"changed":changed,"unchanged":files.len()-changed,
+        "only_in_before":missing,"only_in_after":extra,"files":files})
+        )
+    }
+    if files.is_empty() {
+        return Err("no common PNG scenes".into());
+    }
+    if !passed {
         return Err(format!(
-            "scene sets differ, missing {:?}, extra {:?}",
-            expected.difference(&actual),
-            actual.difference(&expected)
+            "{changed} scene(s) changed, {} missing, {} extra",
+            missing.len(),
+            extra.len()
         )
         .into());
-    }
-    let mut differences = 0;
-    for name in expected {
-        let a = read(&baseline.join(&name))?;
-        let b = read(&current.join(&name))?;
-        if a.size != b.size {
-            println!("{name:?} size {:?} -> {:?}", a.size, b.size);
-            differences += 1;
-            continue;
-        }
-        let changed = a
-            .pixels
-            .iter()
-            .zip(&b.pixels)
-            .filter(|(a, b)| a != b)
-            .count();
-        println!("{name:?} {changed} of {} pixels changed", a.pixels.len());
-        differences += usize::from(changed > 0);
-    }
-    if differences != 0 {
-        return Err(format!("{differences} scene(s) changed").into());
     }
     Ok(())
 }

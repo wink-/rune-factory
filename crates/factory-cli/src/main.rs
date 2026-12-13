@@ -1,12 +1,17 @@
 #![forbid(unsafe_code)]
 
+mod audit;
 mod diff;
 mod doctor;
 mod extras;
+mod help;
 mod inspect;
 mod new;
+mod options;
+mod project;
 mod samples;
 mod source;
+mod symbols;
 mod trial;
 
 use std::error::Error;
@@ -14,28 +19,6 @@ use std::path::Path;
 use std::process::{Command, ExitCode};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
-
-const HELP: &str = "Rune Factory
-  rf doctor [--json]                    Check local build tools and the Rune revision
-  rf demo [name] [--no-render]           Create and verify a starter (default rune-demo)
-  rf new <app-name>                     Create a new directory in the current folder
-  rf samples [words...]                 Search bundled examples by component or task
-  rf sample <id>                        Print the bundled Rust source to stdout
-  rf extras [id]                        List Rune Extras or print a UI module
-  rf api <identifier> [revision]        Find exact source lines in Cargo's Rune checkout
-  rf upstream [revision]                Compare a pin with upstream dev (network)
-  rf trial <40-digit-commit>            Test two fresh starters under build/upstream
-  rf check                              Test core and CLI, including offline replay
-  rf verify [--no-render | --scene ID]  Check Studio and render all or selected scenes
-  rf inspect [--scene ID] [--key KEY]   Read declared controls from verified scenes
-  rf gallery                            Test examples and build an offline HTML guide
-  rf diff <baseline-dir> <current-dir>  Compare PNG pixels for matching scene sets
-  rf package                            Verify and package a Windows release
-
-Revision defaults to the app's lock or the bundled pin outside a project.
-Use --manifest-path <Studio Cargo.toml> or --rev <40-digit-commit> to override.
-Append --json to doctor, inspect, samples, sample, extras, api or upstream for structured output.
-Run app scripts from a trusted Factory project root. Trial builds upstream code.";
 
 fn script(root: &Path, file: &str, args: &[&str], target: Option<&Path>) -> Result<()> {
     let script = Path::new("scripts").join(file);
@@ -61,24 +44,53 @@ fn script(root: &Path, file: &str, args: &[&str], target: Option<&Path>) -> Resu
 fn run() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let mut words = args.iter().map(String::as_str).collect::<Vec<_>>();
-    let machine = words.last() == Some(&"--json");
-    if machine {
-        if !matches!(
-            words.first(),
-            Some(&("api" | "doctor" | "extras" | "inspect" | "samples" | "sample" | "upstream"))
-        ) {
-            return Err(
-                "--json is available for api, doctor, extras, inspect, samples, sample and upstream".into(),
-            );
-        }
-        words.pop();
+    if let ["help", cmd] = words.as_slice() {
+        return help::show(Some(cmd));
+    }
+    if words.len() > 1 && words[1..].iter().any(|s| matches!(*s, "--help" | "-h")) {
+        return help::show(Some(words[0]));
+    }
+    let machine = options::flag(&mut words, "--json");
+    if machine
+        && !matches!(
+            words.first().copied(),
+            Some(
+                "doctor"
+                    | "discover"
+                    | "adopt"
+                    | "api"
+                    | "upstream"
+                    | "samples"
+                    | "sample"
+                    | "extras"
+                    | "diff"
+                    | "audit"
+                    | "inspect"
+                    | "verify"
+            )
+        )
+    {
+        return Err("this command does not support --json".into());
     }
     let root = source::app(Path::new("."));
     let app_script = |file: &str, args: &[&str]| script(&root, file, args, None);
     match words.as_slice() {
-        [] | ["help" | "--help" | "-h"] => println!("{HELP}"),
+        [] | ["help" | "--help" | "-h"] => return help::show(None),
         ["--version" | "-V"] => println!("rf {}", env!("CARGO_PKG_VERSION")),
         ["doctor"] => doctor::check(machine)?,
+        ["doctor" | "discover" | "adopt", args @ ..] => project::info(words[0], args, machine)?,
+        ["audit", args @ ..] => audit::run(args, machine)?,
+        ["inspect" | "verify", args @ ..] if args.contains(&"--tree") => {
+            audit::capture(words[0], args, machine)?
+        }
+        [cmd @ ("check" | "verify"), args @ ..]
+            if !root.join("factory.json").is_file()
+                || args.contains(&"--manifest-path")
+                || args.contains(&"--check-script") =>
+        {
+            project::gate(cmd, args, machine)?
+        }
+        ["verify", ..] if machine => return Err("verify --json requires --tree".into()),
         ["demo", options @ ..] => demo(options)?,
         ["new", name] => new::create(Path::new("."), name)?,
         ["extras"] => extras::show(None, machine)?,
@@ -102,8 +114,8 @@ fn run() -> Result<()> {
         }
         ["gallery"] => app_script("gallery.ps1", &[])?,
         ["package"] => app_script("package.ps1", &[])?,
-        ["diff", baseline, candidate] => diff::compare(Path::new(baseline), Path::new(candidate))?,
-        _ => return Err(format!("invalid arguments\n{HELP}").into()),
+        ["diff", args @ ..] => diff::run(args, machine)?,
+        _ => return Err("invalid arguments. Run rf help or rf <command> --help".into()),
     }
     Ok(())
 }

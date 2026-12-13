@@ -10,7 +10,7 @@ Start with the requested behavior. Identify one user action, its visible result 
 ## Find the right starting point
 
 - **Browser apps** — see [Rune in a browser](references/browser.md) for the web target, Laravel Rust, paged and continuously scrolling grids, per-user access, exports and renderer benchmarks.
-- **Existing app** — locate the Cargo workspace that actually builds the UI, read its pinned Rune revision, inspect its entry point and tests, and preserve its project structure. Check the matching upstream source before using APIs from another revision.
+- **Existing app** — start with `rf discover --json`, `rf doctor --project` and, when useful, `rf adopt --dry-run`. Inspect the reported UI manifest, Rune lock, dependency list, tests and entry point. Keep its project structure. Check `rf api El::focusable --manifest-path <ui-Cargo.toml>` or `rf api Cx --methods` before using another revision's APIs. See [existing workspaces](references/workspaces.md). On older Factory versions use the application's locked source and native tests.
 - **New desktop project** — if Rune Factory is available, use `rf new <lowercase-name>` in the intended parent directory. The result is a working offline dashboard. Replace its demo model, views, replay, scenes and assertions with the requested product. Keep the sample only when requested. For a plain Rune project, use the upstream CLI and a pinned revision. See [workspaces](references/workspaces.md).
 - **Component work** — use `rf samples <words>` and `rf sample <id>` to find and read tested examples. Check the module's dependencies and shared state before adapting it. Read [components and design](references/components.md) for sample locations and layout decisions.
 - **Reusable components** — check `rf extras --json` for the available APIs, constraints and Rune revision. Follow [component development](references/component-development.md) to choose a native primitive or a Rune Extras composition and evaluate reuse. For grids, read [data tables](references/data-tables.md). For scaling or timing claims, see [performance](references/performance.md).
@@ -27,8 +27,8 @@ Keep deterministic domain behavior testable without Rune. Compose views from sta
 
 ## Verify what the user will see
 
-1. Run focused logic tests during implementation. In a generated app, `rf check` checks the fast workspace and replay.
-2. Exercise the real controls in offline Rune runtime tests. After returning focus, type immediately without clicking again. Check layout and accessibility as well as state changes. Reproduce a specific scene with `rf verify --scene <name>`. Finish with `rf verify` on the full app. Run `rf gallery` after changing the examples.
+1. Run focused logic tests during implementation. In a generated app, `rf check` checks the fast workspace and replay. For existing apps, keep the native gate. Use `rf sample accessibility` for a standalone keyboard test using Rune without Kit.
+2. Exercise the real controls in offline Rune runtime tests. After returning focus, type immediately without clicking again. Keep keyboard-only cases free of pointer helpers. For saved captures, run `rf audit all --tree <file-or-directory>` and compare directories with `rf audit compare before after --json`. In generated projects reproduce a scene with `rf verify --scene <name>` and finish with `rf verify`. Run `rf gallery` after changing gallery examples.
 3. For UI changes, render affected scenes headlessly and **open the resulting PNGs**. Inspect hierarchy, text, spacing, clipping and light/dark contrast. Fix defects and repeat. Follow [headless verification](references/verification.md) for safe commands, troubleshooting, and release checks.
 4. Report what passed, where the evidence lives and any unverified behavior. Preserve external holdouts and approved baselines. Record new candidate images separately.
 

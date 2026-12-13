@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline Tab and Enter test using Rune's typed accessibility tree in Studio. Run `rf sample accessibility` to read the standalone test.
+
 - Include the starter's MIT license in generated projects and verified release archives.
 
 - Added keyboard and accessible-state test helpers for the dashboard and preferences dialog. Studio now uses `serde_json` in tests. Scene evidence records accessibility states for `rf inspect`.

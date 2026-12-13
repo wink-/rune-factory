@@ -2,7 +2,25 @@ use crate::{Result, new, source};
 use serde_json::{Value, json};
 
 fn catalog() -> Value {
-    serde_json::from_str(include_str!("../../../templates/desktop-app/gallery.json")).unwrap()
+    let mut index: Value =
+        serde_json::from_str(include_str!("../../../templates/desktop-app/gallery.json")).unwrap();
+    let items = index["samples"].as_array_mut().unwrap();
+    for item in items.iter_mut() {
+        item["requires"] = json!(["rune", "rune-kit-core"]);
+        item["rev"] = source::bundled().into();
+    }
+    items.push(json!({
+        "id":"accessibility",
+        "title":"Keyboard and AccessKit test without Kit",
+        "tags":"accessibility focus tab switch live region raw rune keyboard",
+        "source":"tests/accessibility.rs",
+        "scenes":[],
+        "requires":["rune"],
+        "features":["accessibility"],
+        "rev":source::bundled(),
+        "tested_revisions":[source::bundled(),"dbe04be337a7072e7ed16dee5e01a266c13c2b87"]
+    }));
+    index
 }
 
 fn code(sample: &Value) -> Result<&'static str> {
@@ -41,9 +59,10 @@ pub fn list(terms: &[&str], machine: bool) -> Result<()> {
         );
         for sample in &matches {
             println!(
-                "{:13} {}\n              {}",
+                "{:13} {}  {}\n              {}",
                 sample["id"].as_str().unwrap(),
                 sample["title"].as_str().unwrap(),
+                sample["requires"],
                 sample["tags"].as_str().unwrap()
             );
         }
@@ -70,9 +89,10 @@ pub fn show(id: &str, machine: bool) -> Result<()> {
         );
     } else {
         eprintln!(
-            "Rune {} · {} (bundled) · see rf sample navigation for shared state",
+            "Rune {} · {} · requires {}",
             source::bundled(),
-            sample["source"].as_str().unwrap()
+            sample["source"].as_str().unwrap(),
+            sample["requires"]
         );
         print!("{text}");
     }
@@ -109,7 +129,7 @@ mod tests {
             assert!(ids.insert(item["id"].as_str().unwrap()));
             assert!(code(item).unwrap().contains("fn "));
             let pages = item["scenes"].as_array().unwrap();
-            assert!(!pages.is_empty());
+            assert!(!pages.is_empty() || item["id"] == "accessibility");
             scenes.extend(pages.iter().map(|s| s.as_str().unwrap()));
         }
         let expected = [&data, &data["minimal"]]

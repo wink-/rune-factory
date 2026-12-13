@@ -4,6 +4,12 @@ Build Rust desktop and browser apps with [Anomaly's Rune](https://github.com/ano
 
 [Browse the gallery](https://wink-.github.io/rune-factory/) · [Try the live grid](https://wink-.github.io/rune-factory/dispatch/?renderer=cpu) · [Windows quickstart](docs/quickstart.md) · [Download](https://github.com/wink-/rune-factory/releases/latest)
 
+## Work on an existing Rune app
+
+From the application root run `rf discover`, then `rf doctor --project`. These read frozen Cargo metadata, lockfiles and source. Preview an optional local profile with `rf adopt --dry-run`. The app keeps its own Rune revision, layout, scripts and dependencies.
+
+Use `rf api El::focusable` to look up a method and `rf sample accessibility` for a keyboard test without Kit. With an existing Rune tree capture, run `rf audit all --tree capture.json` or `rf inspect --tree capture.json --key save --json`. Neither starts the app. See the [existing app guide](docs/existing-apps.md) and [read-only OpenPeripheral benchmark](benchmarks/openperipheral/README.md).
+
 ## Create your first app
 
 With the [prerequisites and CLI installed](#install), run `rf doctor` to check the pinned tools, then `rf demo desk-watch`. The demo creates a fresh project, runs tests, captures the overview and prints its verified controls. The first build downloads dependencies. Open `desk-watch/build/evidence.json` for the image path or use `rf demo desk-watch --no-render` in CI.
@@ -87,10 +93,12 @@ The first three commands read the CLI's embedded examples, even outside an app. 
 | `rf extras shortcuts --json` | Shows command registration, default bindings, recorder, conflict checks and profile storage |
 | `rf extras design --json` | Shows the shared Kit theme, typography, density, window frame and consumers |
 | `rf extras grid --json` | Returns the embedded UI module, API, limitations, Rune revision and example names |
-| `rf diff <baseline-dir> <current-dir>` | Reports exact pixel differences and fails on changed, resized, unpaired or missing images |
+| `rf diff <baseline-dir> <current-dir> --json` | Reports per-image pixel differences and both filename lists. Add `--intersection` to tolerate unpaired files while still checking every shared pair. |
+| `rf audit compare before after --json` | Compares saved Rune tree directories for new and resolved findings, unmatched scenes and changes in capture conditions. |
+| `rf api Cx --methods` | Reads signatures at the application's locked revision. Use `rf api --diff SHA..SHA` to compare cached revisions. |
 | `rf package` | Runs verification and creates a Windows ZIP with dependency notices, hashes and extracted binary smoke checks |
 
-Run app commands only in trusted generated projects or this repository. They execute the project's scripts. The [template README](templates/desktop-app/README.md) lists standalone equivalents and how to declare expected controls. Older projects retain their own scripts when you update `rf`. Compare a fresh scaffold before adopting new commands there.
+Run builds, tests and scripts only in projects you trust. The default check, verify, gallery and package workflows above use Factory project scripts. For an existing app, use [native Cargo or an explicit check script](docs/existing-apps.md). The [template README](templates/desktop-app/README.md) lists standalone equivalents and how to declare expected controls. Older projects retain their own scripts when you update `rf`. Run `rf <command> --help` for individual options.
 
 Read `build/evidence.json` for the last run's mode and status. A full run writes fresh PNGs under `build/runs/<id>`. Open them and compare them with the requested behavior. Check the light and dark themes, text clipping and focus states. Generate and review a separate candidate when changing a baseline.
 

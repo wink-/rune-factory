@@ -10,6 +10,12 @@ rustc -Vv
 
 ## Select a project layout
 
+For an existing repository, `rf discover` reads frozen Cargo metadata and scans immediate directories plus `crates/*` and `apps/*` for excluded UI manifests. Use `--manifest-path` for other layouts. `rf doctor --project` checks project resolution while plain `rf doctor` checks Factory's tools. A different resolved pin is supported. Literal scene names and tooling feature declarations are hints. Check how the application dispatches its flags before any launch, including a help probe.
+
+Preview an optional profile with `rf adopt --dry-run`. Only `rf adopt` creates `.rune-factory.json`. For a trusted app, `rf check --manifest-path <file>` and `rf verify --manifest-path <file>` run locked Cargo checks and tests respectively. Add `--bin <name>` to narrow the target. An explicit `--check-script <file.ps1>` runs that script with no Factory arguments. Keep the app's own gate for special flags. For read-only work use existing captures and skip builds, scripts and profile writes.
+
+Use `rf api Type::member` or `rf api Cx --methods` with the UI manifest. `rf api --diff <full-sha>..<full-sha>` compares cached declarations without upgrading. Check source for conditional APIs, generated methods and re-exports. Read the sample or component's `requires` and `rev` fields before reusing it.
+
 For a new Factory app, run `rf new desk-watch` from its parent, then work in `desk-watch`. The root workspace builds the core and CLI. The excluded `crates/desk-watch-studio` has its own workspace, lockfile and Rune patches. Its dependency on the core is one-way. Keep GPU, text and UI dependencies in Studio. Preserve `#![forbid(unsafe_code)]` at every crate root. Build a shared change against both lockfiles.
 
 For a small standalone app without Factory, use `rune new my-app --rev <40-character-sha>`. Read [Rune's CLI](https://github.com/anomalyco/rune/blob/dev/crates/rune-cli/README.md) at the chosen revision. If the CLI is missing, a pinned installation uses `cargo install --locked --git https://github.com/anomalyco/rune --rev <sha> rune-cli`. Use the repository's toolchain. The Factory sample was tested on Rust 1.99.1 with Rune `a43162475f413393d37418984faef4b4059c534f`.

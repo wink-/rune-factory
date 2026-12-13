@@ -39,7 +39,11 @@ try {
 
 Check `Runtime::new` with an explicit window size, theme and scale. Call `frame(0.0)` before hit testing. Use `find(key)`, pointer down/up at the returned point, advance frames and settle. Assert both state and the resulting keyed nodes. `presented(key).0` on the unwrapped result is the displayed rectangle in logical points. Check containment, non-overlap and reachability. For keyboard controls, check focus and activation with the pinned Rune key API.
 
-Use `Runtime::accessibility_json()` for in-memory semantic assertions when a test needs no file or a temporary tree cannot be cleaned up. Inspect the actual role, accessible name, actions and visible bounds. A populated tree can still produce a blank canvas. Verify the rendered image separately.
+Use `rf sample accessibility` for a complete offline Tab and Enter test. With Rune accessibility enabled, a typed assertion can use `let tree = rt.accessibility_tree();` and `assert!(tree.nodes.iter().any(|(_, n)| n.role() == rune::accesskit::Role::Switch));`. Verify the specific label, actions, bounds and resulting state too. Alternatively use `let json = rt.accessibility_json();`. Type inference works without importing another crate. Add a direct test dependency if naming `serde_json::Value` or using that crate's macros.
+
+Run `rf inspect --tree capture.json --key mute --json` on an existing capture. Use `rf audit accessibility`, `rf audit layout` or `rf audit contrast` with `--tree <path>`. Compare matched directories with `rf audit compare before after --json`. Review suspected overlap, scroll reachability and text contrast in actual PNGs. A focus action alone cannot prove a keyboard path. A populated tree can still produce a blank canvas.
+
+For a theme change, a single frame may show interpolated colors. Advance a frame to apply the action, call `rt.settle_all()`, then advance another frame before asserting the final fill. Use `--settle` on supported offline captures. Use `tx.instant()` in a handler only when the product should switch immediately. Keep intended animations and test intermediate frames separately.
 
 If the debug renderer overflows the Windows main stack while runtime tests pass, compare the Factory Studio MSVC binary linker setting in `build.rs`. Keep it scoped to the affected binary. Check the executable profile, working directory and `cargo metadata` target directory before diagnosing stale renders.
 

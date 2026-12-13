@@ -67,6 +67,14 @@ try {
         if ($api.rev -cne $pin.rev -or $api.matches[0].code -cnotmatch 'struct TextInput') {
             throw 'Failed to resolve a Rune Kit API from the generated project'
         }
+        $preview = & $rf adopt --bin demo-app-studio --dry-run --json | ConvertFrom-Json
+        if (!$preview.dry_run -or $preview.apps[0].rev -cne $pin.rev -or (Test-Path .rune-factory.json)) {
+            throw 'UI discovery or profile preview failed'
+        }
+        $method = & $rf api El::focusable --json | ConvertFrom-Json
+        if ($method.rev -cne $pin.rev -or $method.matches[0].code -cnotmatch 'fn focusable') {
+            throw 'Failed to index a method on the generated app pin'
+        }
         if ($NoRender) {
             & $rf verify --no-render
         } else {

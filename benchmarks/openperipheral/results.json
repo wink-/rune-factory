@@ -1,0 +1,37 @@
+{
+  "rune": "dbe04be337a7072e7ed16dee5e01a266c13c2b87",
+  "factory_rune": "a43162475f413393d37418984faef4b4059c534f",
+  "package": "op-studio",
+  "literal_scenes": 20,
+  "cx_methods": 54,
+  "window_size_added": true,
+  "raw_accessibility_sample": true,
+  "captures": {
+    "tree_pairs": 12,
+    "measurements": {
+      "before": {
+        "contrast_checked": 1502,
+        "horizontal_overflow": 41,
+        "interactive": 850,
+        "low_contrast": 218,
+        "missing_focus": 836,
+        "missing_name": 52,
+        "unreachable": 9
+      },
+      "after": {
+        "contrast_checked": 1522,
+        "interactive": 856,
+        "low_contrast": 222
+      }
+    },
+    "new_findings": 4,
+    "resolved_findings": 938,
+    "png_pairs_changed": 18,
+    "added_pngs": [
+      "light-g13.png",
+      "light-venus-sensor.png"
+    ]
+  },
+  "app_commit": "3be6cbf59711a16dd135cc438235ca5290f4f1f1",
+  "source_unchanged": true
+}

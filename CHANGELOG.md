@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `rf discover`, project diagnostics, optional adoption, locked checks for existing apps and inspection of saved trees. The first [external compatibility benchmark](benchmarks/openperipheral/README.md) uses OpenPeripheral read-only.
+- Added accessibility, layout, solid-color contrast and regression audits. PNG comparisons now report missing and extra files by name and support JSON and intersection mode.
+- Added command help, public method lookup and cached API comparisons, dependency metadata, a keyboard-only Rune test without Kit and updated Rune Builder guidance. The CLI now uses Syn with source locations.
+
 ## 0.3.3
 
 - Dispatch remembers adjusted widths, column order and hidden columns in this browser. Use **Columns → Reset columns** to restore the original layout without clearing the search. Samples, API snapshots and live pages have separate preferences.

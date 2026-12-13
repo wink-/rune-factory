@@ -50,6 +50,7 @@ pub(crate) const FILES: &[(&str, &str)] = template![
     "crates/pulse-studio/src/theme.rs",
     "crates/pulse-studio/src/views.rs",
     "crates/pulse-studio/tests/ui_bounds.rs",
+    "crates/pulse-studio/tests/accessibility.rs",
     "crates/pulse-studio/tests/support/mod.rs",
 ];
 

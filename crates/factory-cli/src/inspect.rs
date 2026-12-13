@@ -125,6 +125,11 @@ pub fn show(root: &Path, options: &[&str], machine: bool) -> Result<()> {
             _ => return Err("Usage: rf inspect [--scene ID] [--key KEY] [--json]".into()),
         }
     }
+    if !root.join("factory.json").is_file() {
+        return Err(
+            "existing app: use rf inspect --tree <file or directory> [--key KEY] [--json]".into(),
+        );
+    }
     let config = source::read(&root.join("factory.json"))?;
     let path = root.join("build/evidence.json");
     if !path.is_file() {

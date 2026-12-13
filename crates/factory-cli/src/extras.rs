@@ -34,6 +34,19 @@ fn catalog() -> Result<Value> {
     let mut index: Value = serde_json::from_str(include_str!("../../../components/catalog.json"))?;
     let pin: Value = serde_json::from_str(include_str!("../../../components/.rune-pin.json"))?;
     index["rev"] = pin["rev"].clone();
+    let mark = |item: &mut Value| {
+        item["rev"] = pin["rev"].clone();
+        item["requires"] = serde_json::json!(["rune", "rune-kit-core", "rune-extras-core"]);
+        item["host_crate"] = "rune-extras".into();
+    };
+    mark(&mut index["design"]);
+    mark(&mut index["shortcuts"]);
+    for item in index["components"]
+        .as_array_mut()
+        .ok_or("Invalid component catalog")?
+    {
+        mark(item)
+    }
     Ok(index)
 }
 pub fn show(id: Option<&str>, machine: bool) -> Result<()> {
@@ -64,6 +77,10 @@ pub fn show(id: Option<&str>, machine: bool) -> Result<()> {
             entry["code"] = code.into();
             println!("{entry}");
         } else {
+            eprintln!(
+                "Rune {} · rune-extras · requires {}",
+                entry["rev"], entry["requires"]
+            );
             println!("{code}");
             for (name, contents) in modules {
                 println!("\n// {name}\n{contents}");
@@ -73,7 +90,7 @@ pub fn show(id: Option<&str>, machine: bool) -> Result<()> {
         println!("{index}");
     } else {
         println!(
-            "Rune Extras   components/rune-extras   {}",
+            "Rune Extras   components/rune-extras   {}   requires rune-kit-core and rune-extras-core",
             index["rev"].as_str().unwrap_or_default()
         );
         for entry in [&index["design"], &index["shortcuts"]]

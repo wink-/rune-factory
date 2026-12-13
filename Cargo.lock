@@ -54,7 +54,10 @@ name = "factory-cli"
 version = "0.3.3"
 dependencies = [
  "png",
+ "proc-macro2",
+ "quote",
  "serde_json",
+ "syn",
  "tempfile",
 ]
 

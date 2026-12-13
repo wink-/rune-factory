@@ -39,6 +39,9 @@ pub fn read(path: &Path) -> Result<Value> {
 
 fn current_manifest() -> Result<Option<PathBuf>> {
     for dir in env::current_dir()?.ancestors() {
+        if let Some((file, _)) = crate::project::adopted(dir)? {
+            return Ok(Some(file));
+        }
         let base = app(dir);
         if base.join("factory.json").is_file() {
             let config = read(&base.join("factory.json"))?;
@@ -57,7 +60,7 @@ fn current_manifest() -> Result<Option<PathBuf>> {
     Ok(None)
 }
 
-fn locked_revision(lock: &str) -> Result<String> {
+pub fn locked_revision(lock: &str) -> Result<String> {
     let mut ids = std::collections::BTreeSet::new();
     for pkg in lock.split("[[package]]").skip(1) {
         if !pkg.lines().any(|line| line.trim() == "name = \"rune\"") {
@@ -93,6 +96,35 @@ pub fn resolve(args: &[&str]) -> Result<String> {
     let manifest = manifest
         .canonicalize()
         .map_err(|e| format!("{}: {e}", manifest.display()))?;
+    let metadata = metadata(&manifest)?;
+    let root = Path::new(
+        metadata["workspace_root"]
+            .as_str()
+            .ok_or("no Cargo workspace root")?,
+    );
+    let pin = workspace_pin(root);
+    if args.is_empty()
+        && pin.is_err()
+        && !root.join(".rune-pin.json").exists()
+        && !metadata["packages"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|p| {
+                p["dependencies"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .any(|d| d["name"] == "rune")
+            })
+        && let Ok(sha) = crate::project::excluded_pin(root)
+    {
+        return Ok(sha);
+    }
+    pin
+}
+
+pub fn metadata(manifest: &Path) -> Result<Value> {
     let output = Command::new("cargo")
         .args([
             "metadata",
@@ -102,17 +134,15 @@ pub fn resolve(args: &[&str]) -> Result<String> {
             "1",
             "--manifest-path",
         ])
-        .arg(&manifest)
+        .arg(manifest)
         .output()?;
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned().into());
     }
-    let metadata: Value = serde_json::from_slice(&output.stdout)?;
-    let root = Path::new(
-        metadata["workspace_root"]
-            .as_str()
-            .ok_or("no Cargo workspace root")?,
-    );
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+pub fn workspace_pin(root: &Path) -> Result<String> {
     let lock = root.join("Cargo.lock");
     let sha = locked_revision(
         &fs::read_to_string(&lock).map_err(|e| format!("{}: {e}", lock.display()))?,
@@ -126,7 +156,7 @@ pub fn resolve(args: &[&str]) -> Result<String> {
     Ok(sha)
 }
 
-fn checkout(sha: &str) -> Result<PathBuf> {
+pub fn checkout(sha: &str) -> Result<PathBuf> {
     let home = env::var_os("CARGO_HOME")
         .map(PathBuf::from)
         .or_else(|| {
@@ -134,7 +164,7 @@ fn checkout(sha: &str) -> Result<PathBuf> {
                 .map(|s| PathBuf::from(s).join(".cargo"))
         })
         .ok_or("cannot determine Cargo home")?;
-    let cache = home.join("git/checkouts");
+    let cache = home.join("git").join("checkouts");
     for repo in fs::read_dir(&cache).into_iter().flatten().flatten() {
         if !repo.file_name().to_string_lossy().starts_with("rune-") {
             continue;
@@ -199,6 +229,9 @@ pub fn upstream(args: &[&str], machine: bool) -> Result<()> {
 
 fn rank(line: &str, name: &str) -> u8 {
     let line = line.trim();
+    if line.starts_with("//") || line.starts_with("/*") || line.starts_with('*') {
+        return 4;
+    }
     if [
         "struct ", "enum ", "fn ", "trait ", "type ", "const ", "mod ",
     ]
@@ -211,21 +244,38 @@ fn rank(line: &str, name: &str) -> u8 {
         1
     } else if line.starts_with("pub use") {
         2
-    } else if line.starts_with("//") {
-        4
     } else {
         3
     }
 }
 
 pub fn api(name: &str, options: &[&str], machine: bool) -> Result<()> {
+    let mut args = options.to_vec();
+    let limit = crate::options::limit(&mut args)?;
+    let krate = crate::options::value(&mut args, "--crate")?;
+    let methods = crate::options::flag(&mut args, "--methods");
+    if methods || name.contains("::") || name == "--diff" {
+        return crate::symbols::run(
+            name,
+            &args,
+            methods,
+            limit,
+            krate.unwrap_or("rune"),
+            machine,
+        );
+    }
+    let include_docs = crate::options::flag(&mut args, "--include-docs");
     if name.is_empty()
         || name.len() > 100
         || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
     {
         return Err("use one Rust identifier, e.g. rf api TextInput or rf api on_press".into());
     }
-    let pin = resolve(options)?;
+    let pin = resolve(&args)?;
+    let scope = match krate {
+        Some(k) => format!("crates/{}/src/*.rs", crate::symbols::crate_name(k)?),
+        None => "crates/rune*/src/*.rs".to_owned(),
+    };
     let dir = checkout(&pin)?;
     // Search committed objects, so local edits in a shared cache cannot change results.
     let output = Command::new("git")
@@ -242,9 +292,9 @@ pub fn api(name: &str, options: &[&str], machine: bool) -> Result<()> {
             name,
             &pin,
             "--",
-            "crates/rune*/src/*.rs",
-            "examples/*.rs",
+            &scope,
         ])
+        .args(krate.is_none().then_some("examples/*.rs"))
         .output()?;
     if !output.status.success() && output.status.code() != Some(1) {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned().into());
@@ -258,6 +308,9 @@ pub fn api(name: &str, options: &[&str], machine: bool) -> Result<()> {
         else {
             continue;
         };
+        if !include_docs && rank(code, name) == 4 {
+            continue;
+        }
         let kind = if path.starts_with("examples/") {
             "example"
         } else if path.contains("test") {
@@ -278,8 +331,9 @@ pub fn api(name: &str, options: &[&str], machine: bool) -> Result<()> {
     }
     hits.sort();
     let mut results = Vec::new();
-    for (kind, limit) in [("source", 6), ("example", 4), ("test", 2)] {
-        for (_, _, path, line, text) in hits.iter().filter(|hit| hit.0 == kind).take(limit) {
+    for (kind, default) in [("source", 6), ("example", 4), ("test", 2)] {
+        let remaining = limit.map_or(default, |n| n.saturating_sub(results.len()));
+        for (_, _, path, line, text) in hits.iter().filter(|hit| hit.0 == kind).take(remaining) {
             let snippet: String = text.chars().take(230).collect();
             results.push(json!({"kind":kind,"path":path,"line":line,"code":snippet,"url":format!("{REPO}/blob/{pin}/{path}#L{line}")}));
         }
@@ -325,6 +379,7 @@ mod tests {
 
     #[test]
     fn definition_beats_examples_or_comments() {
+        assert!(rank("pub struct El {", "El") < rank("/// # pub struct El;", "El"));
         assert!(rank("pub struct Table {", "Table") < rank("Table::new(", "Table"));
         assert!(rank("[set] width(w: f32) => size;", "width") < rank("/// width", "width"));
     }
