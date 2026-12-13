@@ -1,7 +1,6 @@
 name: Publish gallery
 on:
-  release:
-    types: [published]
+  # GitHub Pages permits deployments from main. Select the released tag as data.
   workflow_dispatch:
     inputs:
       tag:
@@ -19,7 +18,7 @@ jobs:
     steps:
       - name: Check and extract the verified gallery archive
         env:
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
