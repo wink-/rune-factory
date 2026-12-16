@@ -78,9 +78,9 @@ impl<R: Clone + 'static> Grid<R> {
             .data
             .columns()
             .iter()
-            .find(|c| c.write.is_some() && !self.table.is_column_hidden(c.id))
+            .find(|c| c.write.is_some() && !self.table.is_column_hidden(&c.id))
         {
-            self.begin_edit(id, c.id);
+            self.begin_edit(id, &c.id.clone());
             tx.focus(format!("{}-editor", self.key), true);
         }
     }
@@ -121,15 +121,15 @@ impl<R: Clone + 'static> Grid<R> {
             if g.data
                 .columns()
                 .iter()
-                .any(|c| c.write.is_some() && !g.table.is_column_hidden(c.id))
+                .any(|c| c.write.is_some() && !g.table.is_column_hidden(&c.id))
             {
                 a.on("grid.edit", move |s, tx| {
                     let g = (b.edit)(s);
-                    if let Some((i, col)) = g.window.as_ref().and_then(|w| w.active)
-                        && !g.table.is_column_hidden(col)
-                        && g.data.column(col).is_some_and(|c| c.write.is_some())
+                    if let Some((i, col)) = g.window.as_ref().and_then(|w| w.active.clone())
+                        && !g.table.is_column_hidden(&col)
+                        && g.data.column(&col).is_some_and(|c| c.write.is_some())
                     {
-                        g.start_cell_edit(i, col, tx);
+                        g.start_cell_edit(i, &col, tx);
                         return;
                     }
                     if let Some(id) = g
@@ -207,7 +207,7 @@ impl<R: Clone + 'static> Grid<R> {
             .columns()
             .iter()
             .map(|c| {
-                let col = TableColumn::new(c.id, c.title)
+                let col = TableColumn::new(&c.id, &c.title)
                     .min(if c.numeric { 92. } else { 112. })
                     .sortable();
                 let col = if c.width > 0. {
@@ -335,7 +335,7 @@ impl<R: Clone + 'static> Grid<R> {
         let v = (c.value)(record);
         if c.write.is_some() {
             let row_id = key.to_owned();
-            let col = c.id;
+            let col = c.id.clone();
             let button = Button::new(if v.is_empty() {
                 "Edit".to_owned()
             } else {
@@ -345,13 +345,13 @@ impl<R: Clone + 'static> Grid<R> {
             .help(format!("Edit {} for {}", c.title, key))
             .on_press(move |s: &mut S, tx: &mut Tx| {
                 let grid = (b.edit)(s);
-                if grid.begin_edit(&row_id, col) {
+                if grid.begin_edit(&row_id, &col) {
                     tx.focus(format!("{}-editor", grid.key), true);
                 }
             })
             .build(k)
             .label(format!("Edit {} for {key}, {v}", c.title))
-            .key(format!("{}-edit-{key}-{col}", self.key));
+            .key(format!("{}-edit-{key}-{id}", self.key));
             return Cell::el(if v.is_empty() {
                 button
             } else {
@@ -381,10 +381,12 @@ impl<R: Clone + 'static> Grid<R> {
                 .enumerate()
                 .map(|(index, id)| (id.as_str(), index))
                 .collect();
-            columns.sort_by_key(|c| positions.get(c.id).copied().unwrap_or(usize::MAX));
+            columns.sort_by_key(|c| positions.get(c.id.as_str()).copied().unwrap_or(usize::MAX));
         }
         for c in columns {
-            let id = c.id;
+            let id = c.id.as_str();
+            let sort_id = c.id.clone();
+            let toggle_id = c.id.clone();
             let hidden = self.table.is_column_hidden(id);
             let sort = self.table.sort().filter(|(key, _)| *key == id);
             let desc = matches!(sort, Some((_, SortDir::Ascending)));
@@ -393,11 +395,11 @@ impl<R: Clone + 'static> Grid<R> {
                     .center_y()
                     .gap(8.)
                     .child(
-                        crate::label(c.title, k)
+                        crate::label(&c.title, k)
                             .grow(1.)
                             .shrink()
                             .min_w(0.)
-                            .help_when_truncated(c.title)
+                            .help_when_truncated(c.title.clone())
                             .key(format!("{}-column-{id}", self.key)),
                     )
                     .child(
@@ -409,7 +411,7 @@ impl<R: Clone + 'static> Grid<R> {
                         .disabled(hidden)
                         .on_press(move |s: &mut S, tx: &mut Tx| {
                             let g = (b.edit)(s);
-                            let _ = g.sort(id, desc);
+                            let _ = g.sort(&sort_id, desc);
                             g.top(tx);
                         })
                         .build(k)
@@ -426,6 +428,7 @@ impl<R: Clone + 'static> Grid<R> {
                             .disabled(!hidden && shown == 1)
                             .on_press(move |s: &mut S| {
                                 let g = (b.edit)(s);
+                                let id = toggle_id.as_str();
                                 g.table.set_column_hidden(id, !hidden);
                                 if !hidden && g.table.sort().is_some_and(|(key, _)| key == id) {
                                     g.table.clear_sort();

@@ -2,32 +2,33 @@ use crate::SearchQuery;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-pub type Setter<R> = fn(&mut R, &str) -> Result<(), String>;
+pub type Setter<R> = Box<dyn Fn(&mut R, &str) -> Result<(), String> + Send + Sync>;
+type Comparator<R> = Box<dyn Fn(&R, &R) -> Ordering + Send + Sync>;
 type IntegerKey<R> = fn(&R) -> u32;
 type Predicate<R> = Box<dyn Fn(&R) -> bool>;
 
 /// Column IDs are persisted. Display strings are never used for numeric comparisons.
 pub struct Column<R> {
-    pub id: &'static str,
-    pub title: &'static str,
-    pub value: fn(&R) -> String,
-    pub compare: fn(&R, &R) -> Ordering,
+    pub id: String,
+    pub title: String,
+    pub value: Box<dyn Fn(&R) -> String + Send + Sync>,
+    pub compare: Comparator<R>,
     pub write: Option<Setter<R>>,
     pub width: f32,
     pub numeric: bool,
 }
 impl<R> Column<R> {
     pub fn new(
-        id: &'static str,
-        title: &'static str,
-        value: fn(&R) -> String,
-        compare: fn(&R, &R) -> Ordering,
+        id: impl Into<String>,
+        title: impl Into<String>,
+        value: impl Fn(&R) -> String + Send + Sync + 'static,
+        compare: impl Fn(&R, &R) -> Ordering + Send + Sync + 'static,
     ) -> Self {
         Self {
-            id,
-            title,
-            value,
-            compare,
+            id: id.into(),
+            title: title.into(),
+            value: Box::new(value),
+            compare: Box::new(compare),
             write: None,
             width: 0.,
             numeric: false,
@@ -41,8 +42,11 @@ impl<R> Column<R> {
         self.width = width;
         self
     }
-    pub fn editable(mut self, write: Setter<R>) -> Self {
-        self.write = Some(write);
+    pub fn editable(
+        mut self,
+        write: impl Fn(&mut R, &str) -> Result<(), String> + Send + Sync + 'static,
+    ) -> Self {
+        self.write = Some(Box::new(write));
         self
     }
 }
@@ -71,7 +75,7 @@ impl<R> Data<R> {
         let mut ids = HashSet::new();
         if columns.is_empty()
             || columns.iter().any(|c| {
-                c.id.is_empty() || !ids.insert(c.id) || !c.width.is_finite() || c.width < 0.
+                c.id.is_empty() || !ids.insert(&c.id) || !c.width.is_finite() || c.width < 0.
             })
         {
             return Err("Supply distinct, named columns with nonnegative widths".into());
@@ -212,7 +216,7 @@ impl<R> Data<R> {
         let previous = self.sort.replace((col, descending));
         if previous == Some((col, !descending)) && self.integer_keys[col].is_none() {
             // Reverse groups without reversing the insertion order of equal values.
-            let cmp = self.columns[col].compare;
+            let cmp = &self.columns[col].compare;
             self.order.reverse();
             for tied in self
                 .order
@@ -272,7 +276,7 @@ impl<R> Data<R> {
                 .collect();
             radix_order(&keys, &mut self.order);
         } else if let Some((i, desc)) = self.sort {
-            let compare = self.columns[i].compare;
+            let compare = &self.columns[i].compare;
             self.order.sort_unstable_by(|&a, &b| {
                 let ord = compare(&self.records[a], &self.records[b]);
                 (if desc { ord.reverse() } else { ord }).then(a.cmp(&b))
@@ -322,7 +326,7 @@ impl<R> Data<R> {
         let i = *self.lookup.get(id).ok_or("Missing row")?;
         let write = self
             .column(col)
-            .and_then(|c| c.write)
+            .and_then(|c| c.write.as_ref())
             .ok_or("Read-only column")?;
         let mut row = self.records[i].clone();
         write(&mut row, text)?;
@@ -350,7 +354,12 @@ impl<R> Data<R> {
     }
     pub fn tsv(&self, columns: &[&str], selected: impl Fn(&str) -> bool) -> String {
         let cols: Vec<_> = columns.iter().filter_map(|id| self.column(id)).collect();
-        let mut lines = vec![cols.iter().map(|c| c.title).collect::<Vec<_>>().join("\t")];
+        let mut lines = vec![
+            cols.iter()
+                .map(|c| c.title.as_str())
+                .collect::<Vec<_>>()
+                .join("\t"),
+        ];
         for i in 0..self.len() {
             if selected(self.id(i)) {
                 lines.push(

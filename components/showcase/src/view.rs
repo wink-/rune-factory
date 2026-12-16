@@ -1,9 +1,10 @@
 use super::{PAGES, State, records::health};
 use rune::{Color, Cx, El, TextStyle, col, el, row, spacer, text};
 use rune_extras::{
-    Bind, CommandPalette, Form, Grid, Panels, Plan, QueryBuilder, Spreadsheet, TreeGrid, Workflow,
+    Bind, CommandPalette, Form, Grid, Kanban, Panels, Plan, QueryBuilder, Spreadsheet, TagPicker,
+    TransferList, TreeGrid, Wizard, Workflow,
 };
-use rune_kit_core::{Button, ButtonVariant, Kit, root};
+use rune_kit_core::{Button, ButtonVariant, Kit, Switch, TextInput, root};
 
 macro_rules! bind {
     ($field:ident) => {
@@ -34,15 +35,16 @@ fn side(s: &State, k: &Kit) -> El {
             )
             .child(words("Rune Extras", 19., 670., k.c.text_strong)),
     );
-    let mut list = col().gap(3.).grow(1.).min_h(0.).scroll(Default::default());
+    let mut list = col().gap(2.).grow(1.).min_h(0.).scroll(Default::default());
     for (i, (id, name, _)) in PAGES.iter().enumerate() {
-        if matches!(i, 0 | 3 | 9) {
+        if matches!(i, 0 | 3 | 9 | 12) {
             let title = match i {
                 0 => "DATA GRIDS",
                 3 => "CONTROLS",
-                _ => "WORKSPACES",
+                9 => "WORKSPACES",
+                _ => "WORKFLOWS",
             };
-            list = list.child(row().h(34.).center_y().px(9.).child(words(
+            list = list.child(row().h(22.).center_y().px(9.).child(words(
                 title,
                 11.,
                 600.,
@@ -58,7 +60,7 @@ fn side(s: &State, k: &Kit) -> El {
             .build(k)
             .key(format!("nav-{id}"))
             .w_full()
-            .h(33.);
+            .h(26.);
         list = list.child(
             row()
                 .radius(7.)
@@ -172,6 +174,180 @@ fn panel(s: &State, k: &Kit, id: &str) -> El {
     }
     pane
 }
+fn wizard_step(s: &State, k: &Kit, step: &str) -> El {
+    match step {
+        "version" => {
+            let mut channels = row().gap(8.).center_y();
+            for ch in ["Stable", "Beta", "Canary"] {
+                let active = s.release.channel == ch;
+                let mut choice = Button::new(ch)
+                    .variant(ButtonVariant::Outline)
+                    .pressed(active);
+                if active {
+                    let fill = k.c.bg_accent.alpha(0.14);
+                    let ring = k.c.bg_accent;
+                    let ink = k.c.text_strong;
+                    choice = choice.skin_with(move |skin| {
+                        skin.fill(fill).ring(Some((1.0, ring))).ink(ink).icon(ink)
+                    });
+                }
+                channels = channels.child(
+                    choice
+                        .on_press(move |s: &mut State| s.release.channel = ch)
+                        .build(k)
+                        .key(format!("release-ch-{}", ch.to_lowercase())),
+                );
+            }
+            col()
+                .gap(12.)
+                .child(
+                    col()
+                        .gap(6.)
+                        .child(words("Version tag", 13., 580., k.c.text_strong))
+                        .child(
+                            TextInput::new(&s.release.version)
+                                .large()
+                                .width(Some(260.))
+                                .label("Release version")
+                                .placeholder("v0.4.0")
+                                .on_edit(|s: &mut State| &mut s.release.version)
+                                .on_change(|s: &mut State, _| s.wizard.stepper.clear_error())
+                                .build(k)
+                                .key("release-version")
+                                .key_context("Typing"),
+                        ),
+                )
+                .child(
+                    col()
+                        .gap(6.)
+                        .child(words("Channel", 13., 580., k.c.text_strong))
+                        .child(channels),
+                )
+        }
+        "checks" => col()
+            .gap(12.)
+            .child(
+                row()
+                    .center_y()
+                    .gap(10.)
+                    .padding(10.)
+                    .radius(8.)
+                    .fill(k.c.bg_base)
+                    .child(
+                        col()
+                            .gap(2.)
+                            .grow(1.)
+                            .child(words("Automated checks green", 13., 580., k.c.text_strong))
+                            .child(words(
+                                "Required to publish release artifacts.",
+                                12.,
+                                480.,
+                                k.c.text_weak,
+                            )),
+                    )
+                    .child(
+                        Switch::new(s.release.tests_green)
+                            .label("Automated checks green")
+                            .on_toggle(|s: &mut State| {
+                                s.release.tests_green = !s.release.tests_green;
+                                s.wizard.stepper.clear_error();
+                            })
+                            .build(k)
+                            .key("release-tests"),
+                    ),
+            )
+            .child(
+                row()
+                    .center_y()
+                    .gap(10.)
+                    .padding(10.)
+                    .radius(8.)
+                    .fill(k.c.bg_base)
+                    .child(
+                        col()
+                            .gap(2.)
+                            .grow(1.)
+                            .child(words(
+                                "Docs and changelog updated",
+                                13.,
+                                580.,
+                                k.c.text_strong,
+                            ))
+                            .child(words(
+                                "Recommended for every public tag.",
+                                12.,
+                                480.,
+                                k.c.text_weak,
+                            )),
+                    )
+                    .child(
+                        Switch::new(s.release.docs_checked)
+                            .label("Docs and changelog updated")
+                            .on_toggle(|s: &mut State| {
+                                s.release.docs_checked = !s.release.docs_checked;
+                            })
+                            .build(k)
+                            .key("release-docs"),
+                    ),
+            ),
+        "notes" => col()
+            .gap(8.)
+            .child(words("Summary", 13., 580., k.c.text_strong))
+            .child(
+                TextInput::new(&s.release.notes)
+                    .large()
+                    .width(None)
+                    .label("Release notes")
+                    .placeholder("Highlights for this release")
+                    .on_edit(|s: &mut State| &mut s.release.notes)
+                    .build(k)
+                    .key("release-notes")
+                    .key_context("Typing")
+                    .w_full(),
+            ),
+        _ => {
+            let notes = if s.release.notes.text.trim().is_empty() {
+                "Skipped"
+            } else {
+                s.release.notes.text.trim()
+            };
+            col()
+                .gap(8.)
+                .padding(12.)
+                .radius(8.)
+                .fill(k.c.bg_base)
+                .child(words(
+                    format!(
+                        "Version: {} ({})",
+                        s.release.version.text.trim(),
+                        s.release.channel
+                    ),
+                    14.,
+                    620.,
+                    k.c.text_strong,
+                ))
+                .child(words(
+                    format!(
+                        "Checks: {} · Docs: {}",
+                        if s.release.tests_green {
+                            "Passing"
+                        } else {
+                            "Pending"
+                        },
+                        if s.release.docs_checked {
+                            "Updated"
+                        } else {
+                            "Not yet"
+                        }
+                    ),
+                    13.,
+                    500.,
+                    k.c.text_base,
+                ))
+                .child(words(format!("Notes: {notes}"), 13., 480., k.c.text_weak))
+        }
+    }
+}
 fn content(s: &State, k: &Kit, size: [f32; 2], compact: bool) -> El {
     match s.page {
         0 => Grid::view(s, k, bind!(services), "services", compact),
@@ -191,7 +367,26 @@ fn content(s: &State, k: &Kit, size: [f32; 2], compact: bool) -> El {
         8 => Form::view(s, k, bind!(order), "Submit request"),
         9 => Spreadsheet::view(s, k, bind!(sheet)),
         10 => Plan::view(s, k, bind!(plan), size),
-        _ => Workflow::view(s, k, bind!(graph), size),
+        11 => Workflow::view(s, k, bind!(graph), size),
+        12 => Kanban::view(s, k, bind!(kanban), compact),
+        13 => TagPicker::view(s, k, bind!(tags), "Filter or add a label"),
+        14 => Wizard::view(
+            s,
+            k,
+            bind!(wizard),
+            "Ship release",
+            compact,
+            State::validate_release,
+            |step| wizard_step(s, k, step),
+        ),
+        _ => TransferList::view(
+            s,
+            k,
+            bind!(transfer),
+            "Available regions",
+            "Active deployment",
+            compact,
+        ),
     }
 }
 pub fn theme(dark: bool) -> Kit {
@@ -234,7 +429,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         8 => Form::actions(&mut commands, bind!(order), None),
         9 => Spreadsheet::actions(&mut commands, bind!(sheet)),
         10 => Plan::actions(s, &mut commands, bind!(plan)),
-        _ => Workflow::actions(s, &mut commands, bind!(graph)),
+        11 => Workflow::actions(s, &mut commands, bind!(graph)),
+        12 => Kanban::actions(s, &mut commands, bind!(kanban)),
+        13 => TagPicker::actions(s, &mut commands, bind!(tags)),
+        14 => Wizard::actions(s, &mut commands, bind!(wizard), State::validate_release),
+        _ => TransferList::actions(s, &mut commands, bind!(transfer)),
     }
     let mut tools = row().gap(if w < 480. { 3. } else { 8. }).center_y().h(32.);
     if narrow {

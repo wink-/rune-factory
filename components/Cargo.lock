@@ -1042,6 +1042,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "grid-element"
+version = "0.1.0"
+dependencies = [
+ "rune",
+ "rune-extras",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

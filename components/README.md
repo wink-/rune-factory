@@ -2,7 +2,7 @@
 
 For web apps, start with the [component compatibility matrix](COMPATIBILITY.md). The [Laravel Rust template](../templates/dispatch/README.md) shows how to connect the grid to a shared PostgreSQL database. The separate [rune-grid crate](rune-grid) drives [six browser apps](../templates/dispatch/APPS.md) using a bounded scroll window and a shared query protocol.
 
-Rune Extras supplies reusable models and views for desktop applications built with Rune. Start with [the ten components](catalog.json), [the showcase](showcase/src/view.rs) or [a second application](evaluation/README.md). The advanced data grid appears in three showcase views and an independent print queue. [Dispatch](web-grid/README.md) runs it as WebAssembly with browser keyboard, clipboard, touch and snapshot tests.
+Rune Extras supplies reusable models and views for desktop applications built with Rune. Start with [the fourteen components](catalog.json), [the showcase](showcase/src/view.rs) or [a second application](evaluation/README.md). The advanced data grid appears in three showcase views and an independent print queue. [Dispatch](web-grid/README.md) runs it as WebAssembly with browser keyboard, clipboard, touch and snapshot tests.
 
 | Inventory with editable bins and quantities | Query builder with nested conditions |
 | --- | --- |
@@ -10,7 +10,7 @@ Rune Extras supplies reusable models and views for desktop applications built wi
 | **Project timeline** | **Workflow graph** |
 | ![Days and tasks in five lanes](../docs/gallery/extras-timeline.png) | ![Import, validation and publishing connected across a canvas](../docs/gallery/extras-graph-light.png) |
 
-Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+Shift+P searches commands for the active component. Ctrl+K opens the showcase page picker. The ten components expose opt-in action handlers so the host owns keyboard policy and persistence.
+Use **Keys** or Ctrl+Shift+K to change [keyboard shortcuts](SHORTCUTS.md). Ctrl+Shift+P searches commands for the active component. Ctrl+K opens the showcase page picker. All fourteen components expose opt-in action handlers so the host owns keyboard policy and persistence.
 
 The [desktop design system](DESIGN.md) adds a shared Kit palette, typography, density and frame. See [Rune Workbench](apps/README.md) for five complete consumers, including local SQLite, a streaming portfolio simulation and an executable graph. Use `rf extras design --json` to inspect the source and pin.
 
@@ -107,6 +107,10 @@ Checked local sources at [`8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`](https://gi
 | [Spreadsheet](rune-extras/src/sheet.rs) | Two-axis scrolling, keyboard, focus and clipboard transactions | Cell addressing, range selection, a value editor, rectangular paste and undo |
 | [Timeline and Gantt](rune-extras/src/plan.rs) | `timeline/view.rs` supplies tracks, clips, zoom, drag/trim previews and transactions | One frame per day, task labels, predecessor and lane validation, history |
 | [Node graph](rune-extras/src/workflow.rs) | `node_graph/view.rs` supplies nodes, ports, wiring, pan/zoom, cycle rules and graph events | Add and fit actions, history of committed mutations, undo/redo preserving the viewport |
+| [Kanban board](rune-extras/src/kanban.rs) | Text inputs, buttons and scrolling | Multi-lane board, WIP limit enforcement, priority cycling, search, tag filters, quick-add and undo/redo. Reordering moves a card past the cards the filter shows, and a selection the filter hides waits until it is visible again |
+| [Tag picker](rune-extras/src/tags.rs) | Text inputs and buttons | Removable tone-coded token chips, fuzzy-ranked suggestions, custom tag creation, limits, Backspace pop and undo. Arrow keys highlight a suggestion; Enter adds the highlighted one or the typed tag |
+| [Step wizard](rune-extras/src/wizard.rs) | Buttons, switches and inputs | Guided multi-step progress rail, per-step validation gates, optional skips, completed-step jumping and reset. Forward jumps need every earlier step passed, and finishing re-checks each completed step |
+| [Transfer list](rune-extras/src/transfer.rs) | Text inputs and buttons | Dual-pane shuttle picker with independent search, multi-select, locked items, capacity caps, reordering and undo/redo. Add, Remove and the reorder buttons act on the items the pane filter shows |
 
 ## Verify the library
 

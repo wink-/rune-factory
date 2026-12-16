@@ -6,7 +6,7 @@ A separate evaluator started from a fresh `rf new print-desk` scaffold using the
 
 Run `pwsh -NoProfile -File scripts/check-components.ps1` from the Factory root. The script creates a unique project under `build/reuse`, adds a relative development dependency on `rune-extras` and copies only the example adapter and its tests. It checks the pin, resolves the two new path packages offline, then runs locked Clippy, runtime tests and a headless build. Each new scaffold exercises the current generator. Replaying this fixture is a regression check. Use a new domain for a future independent evaluation.
 
-Open `build/components.html` to compare the two applications. The guide links all 27 showcase and 13 Print Desk scenes. The report in `build/components.json` records the generated consumer path, viewport, checked accessibility nodes, image paths and hashes. The [13 Print Desk tests](press/tests.rs) exercise behavior, bounds at eight widths and in-memory names for all ten views.
+Open `build/components.html` to compare the two applications. The guide links all 35 showcase and 17 Print Desk scenes. The report in `build/components.json` records the generated consumer path, viewport, checked accessibility nodes, image paths and hashes. The [19 Print Desk tests](press/tests.rs) exercise behavior, bounds at eight widths and in-memory names for all fourteen views.
 
 | Component | Observable result in the print shop |
 | --- | --- |
@@ -32,7 +32,7 @@ Open `build/components.html` to compare the two applications. The guide links al
 
 ## Performance evidence
 
-Release-mode [model measurement](../rune-extras-core/examples/measure.rs) on Windows x86-64, Ryzen 7 5700X, Rust 1.99.1, December 12, 2026. All values below are microseconds. Each size has one index build, one ascending numeric sort and 60 changing text searches, including misses and resets. Data generation precedes timing. The model uses two columns. The search columns report the upper median and nearest-rank p95. Timing depends on the machine and other workloads.
+Release-mode [model measurement](../rune-extras-core/examples/extras_measure.rs) on Windows x86-64, Ryzen 7 5700X, Rust 1.99.1, December 12, 2026. All values below are microseconds. Each size has one index build, one ascending numeric sort and 60 changing text searches, including misses and resets. Data generation precedes timing. The model uses two columns. The search columns report the upper median and nearest-rank p95. Timing depends on the machine and other workloads.
 
 | Rows | Index | Sort | Median search | p95 search |
 | ---: | ---: | ---: | ---: | ---: |
@@ -40,7 +40,7 @@ Release-mode [model measurement](../rune-extras-core/examples/measure.rs) on Win
 | 10,000 | 5,915 | 804 | 133 | 502 |
 | 100,000 | 43,801 | 7,329 | 3,223 | 5,801 |
 
-Repeat with Rustup first on PATH using `cargo run --locked --release -p rune-extras-core --example measure`. The component gate writes a fresh `build/components-performance.csv`. Compiling another target during this run created background load. The preceding full gate measured 1,583 µs median and 3,656 µs p95 search at 100,000 rows. Avoid treating absolute times as a portable threshold.
+Repeat with Rustup first on PATH using `cargo run --locked --release -p rune-extras-core --example extras_measure`. The component gate writes a fresh `build/components-performance.csv`. Compiling another target during this run created background load. The preceding full gate measured 1,583 µs median and 3,656 µs p95 search at 100,000 rows. Avoid treating absolute times as a portable threshold.
 
 A separate debug Runtime check mounted 336 elements initially in a 1040 × 690 showcase with 100,000 five-column service records. End revealed the final record and a search returned to a single visible row. This tests virtualization independently of model speed. Neither measurement establishes frame rate or end-to-end typing latency.
 

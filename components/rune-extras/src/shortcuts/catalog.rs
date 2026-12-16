@@ -49,6 +49,32 @@ pub const GRAPH: &[Spec] = &[
     cmd("graph.undo", "Undo graph change", "mod+z"),
     cmd("graph.redo", "Redo graph change", "mod+shift+z"),
 ];
+pub const KANBAN: &[Spec] = &[
+    cmd("kanban.search", "Filter board cards", "mod+f").in_field(),
+    cmd("kanban.add", "New board card", "mod+n").in_field(),
+    cmd("kanban.move_right", "Move card right", "mod+right"),
+    cmd("kanban.move_left", "Move card left", "mod+left"),
+    cmd("kanban.undo", "Undo board edit", "mod+z"),
+    cmd("kanban.redo", "Redo board edit", "mod+shift+z"),
+];
+pub const TAGS: &[Spec] = &[
+    cmd("tags.focus", "Focus tag input", "mod+f").in_field(),
+    cmd("tags.clear", "Clear selected tags", "mod+shift+x"),
+    cmd("tags.undo", "Undo tag change", "mod+z"),
+];
+pub const WIZARD: &[Spec] = &[
+    cmd("wizard.next", "Continue to next step", "mod+enter").in_field(),
+    cmd("wizard.back", "Previous step", "mod+left"),
+    cmd("wizard.reset", "Reset wizard", "mod+shift+r"),
+];
+pub const TRANSFER: &[Spec] = &[
+    cmd("transfer.search", "Filter available items", "mod+f").in_field(),
+    cmd("transfer.assign", "Assign selected items", "mod+right"),
+    cmd("transfer.remove", "Remove selected items", "mod+left"),
+    cmd("transfer.undo", "Undo transfer", "mod+z"),
+    cmd("transfer.redo", "Redo transfer", "mod+shift+z"),
+];
 pub const COMPONENTS: &[&[Spec]] = &[
-    GRID, QUERY, INSPECTOR, TREE, DOCK, PALETTE, FORM, SHEET, TIMELINE, GRAPH,
+    GRID, QUERY, INSPECTOR, TREE, DOCK, PALETTE, FORM, SHEET, TIMELINE, GRAPH, KANBAN, TAGS,
+    WIZARD, TRANSFER,
 ];

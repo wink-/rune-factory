@@ -2,7 +2,7 @@
 
 Match data shape, size and mutation frequency to the intended application. Use empty, singleton and representative large inputs where relevant. Keep data generation outside timed sections. Report build profile, hardware or host, sample count, statistic and scope.
 
-In Rune Factory run `cargo run --locked --release -p rune-extras-core --example measure` with Rustup first on PATH. This measures indexing, a numeric sort and sixty changing search strings including resets at three sizes. Inspect the CSV. Treat timings as observations on that host. Avoid portable millisecond pass thresholds.
+In Rune Factory run `cargo run --locked --release -p rune-extras-core --example extras_measure` with Rustup first on PATH. This measures indexing, a numeric sort and sixty changing search strings including resets at three sizes. Inspect the CSV. Treat timings as observations on that host. Avoid portable millisecond pass thresholds.
 
 A virtual grid can still allocate or sort the whole dataset during each keystroke. Cache searchable values, retain sorted row indices and refresh affected entries after edits. Measure rendering separately. For virtual rows, inspect the number of mounted cells and use Runtime to reach the last row. A single headless PNG includes startup work and cannot establish interactive frame rates.
 

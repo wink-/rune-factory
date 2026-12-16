@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Grid comparison · Dispatch</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142844;--sub:#53667e;--rune:#1f69d1;--ag:#008574;--border:#dbe3ed}
+body{margin:0;color:var(--ink);background:#f4f7fb;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}
+nav,main{max-width:1040px;padding:0 28px;margin:auto}
+nav,.top,.tabs{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:60px}
+nav strong{margin-right:auto;font-size:18px;letter-spacing:-.5px}
+nav a{color:#e9f2ff;font-size:13px;text-underline-offset:4px}
+main{margin:32px auto 60px}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1.2px;line-height:1.25;margin:0}
+p{color:var(--sub);margin:8px 0 20px}
+h2{margin:0;font-size:18px;letter-spacing:-.5px}
+section{background:white;border:1px solid var(--border);padding:20px 24px;border-radius:12px;margin-bottom:20px}
+.top{justify-content:space-between}
+.tabs{background:#edf2f9;gap:0;border-radius:8px;padding:4px}
+button{cursor:pointer;border:none;border-radius:6px;font:600 13px system-ui;color:var(--sub);background:none;padding:7px 12px}
+button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #132c4f26}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{text-align:left;font-weight:550}
+thead th{font-size:13px;color:var(--sub)}
+td,th{border-bottom:1px solid #e8edf4;padding:10px 0}
+tr:last-child td,tbody tr:last-child th{border:none}
+tr>:first-child{width:25%}
+tr>:nth-last-child(-n+2){width:17%;text-align:right}
+thead th:nth-last-child(2){color:var(--rune)}
+thead th:last-child{color:var(--ag)}
+i{display:block;height:7px;border-radius:0 3px 3px 0;background:var(--rune)}
+i+i{background:var(--ag);margin-top:4px}
+small{color:var(--sub);font-size:13px;display:block;margin-top:12px}
+#summary{max-width:80ch}
+footer{font-size:13px;color:var(--sub)}
+footer a{color:var(--rune)}
+@media(max-width:700px){
+  main,nav{padding:0 14px}section{padding:15px}body,thead th,small,p,button{font-size:12px}
+  .bars{display:none}tr>:first-child{width:42%}tr>:nth-last-child(-n+2){width:29%}
+}
+</style>
+<header><nav><strong>Dispatch</strong><a href="/">Try Rune Grid</a><a href="/?impl=ag">Try AG Grid</a></nav></header>
+<main>
+<h1>Rune Grid vs AG Grid Community</h1>
+<p id="details"></p>
+<section>
+<div class="top">
+  <h2>Time to update</h2>
+  <div class="tabs" role="group" aria-label="Timing measurement">
+   <button aria-pressed="true" id="state">Grid state</button>
+   <button aria-pressed="false" id="cell">Accessible cell</button>
+  </div>
+</div>
+<p id="summary" aria-live="polite"></p>
+<table aria-label="Median operation times">
+<thead><tr><th>Operation</th><th class="bars">Lower is faster</th><th>Rune Grid</th><th>AG Grid</th></tr></thead>
+<tbody id="times"></tbody>
+</table>
+<small>Times include one frame after the expected result. Each row uses its own scale. Search matched 1,212 shipments in both grids.</small>
+</section>
+<section>
+<h2>Download, memory and scrolling</h2>
+<table aria-label="Median resources">
+<thead><tr><th>Measurement</th><th class="bars"></th><th>Rune Grid</th><th>AG Grid</th></tr></thead>
+<tbody id="resources"></tbody>
+</table>
+<small>Heap and linear memory measure different allocations. Neither includes all browser or GPU memory. Scroll intervals track page animation frames.</small>
+</section>
+<footer id="environment"></footer>
+</main>
+<script type="module">
+const results = await (await fetch("./results.json")).json();
+const {environment:env,medians:{rune,ag}} = results;
+const el = id=>document.getElementById(id);
+el("details").textContent = [results.all.count.toLocaleString("en-US")+" rows","7 columns",
+  results.runs.length/2+" trials per grid","Chromium "+env.chromium.split(".")[0],"Rune CPU renderer"].join("   ·   ");
+const operations = [["Cold load","cold"],["Cached reload","warm"],["First “off port”","firstFilter"],
+  ["Repeat “off port”","repeatFilter"],["Clear search","clear"],["First numeric sort","firstSort"],
+  ["Reverse sort","reverse"],["Add second grid","second"]];
+function rows(body,items) {
+  el(body).replaceChildren();
+  for (const [name,key,unit,scale=1] of items) {
+    const tr=el(body).insertRow();
+    const label=document.createElement("th");
+    label.scope="row";
+    label.textContent=name;
+    tr.append(label);
+    const bars=tr.insertCell();
+    bars.className="bars";
+    bars.setAttribute("aria-hidden","true");
+    for (const n of [rune[key],ag[key]]) {
+      const bar=document.createElement("i");
+      bar.style.width=100*n/Math.max(ag[key],rune[key])+"%";
+      bars.append(bar);
+      tr.insertCell().textContent=(n/scale).toFixed(scale===1 ? 1 : 2)+" "+unit;
+    }
+  }
+}
+function show(cell) {
+  el("state").setAttribute("aria-pressed",String(!cell));
+  el("cell").setAttribute("aria-pressed",String(cell));
+  el("summary").textContent = cell
+    ? "AG Grid exposed the first matching cell sooner on every operation. Rune updates its accessible text after drawing the canvas."
+    : "AG Grid started faster and handled repeated searches sooner. Rune returned the first search sooner and reversed sort direction faster.";
+  rows("times",operations.map(([label,key])=>[label,key+(cell?"CellMs":"Ms"),"ms"]));
+}
+el("state").onclick=()=>show(false);
+el("cell").onclick=()=>show(true);
+show(false);
+rows("resources",[["Brotli download","brotli","MB",1e6],["JS heap","jsMiB","MiB"],
+  ["WASM capacity","wasmMiB","MiB"],["Scroll interval, p95","p95FrameMs","ms"]]);
+el("environment").textContent = [results.date.slice(0,10),env.cpu.trim(),env.os,
+  "AG Grid Community "+env.dependencies["ag-grid-community"]].join("   ·   ")+"   ·   ";
+const link=document.createElement("a");
+link.href="./results.json";
+link.textContent="Raw trials";
+el("environment").append(link);
+</script>
+</html>

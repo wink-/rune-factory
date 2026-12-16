@@ -83,6 +83,7 @@ fn analyze(tree: &Value, mode: &str) -> Result<Report> {
 
 fn scene_result(tree: &Value, report: Report) -> Value {
     json!({"viewport":tree["viewport"],"scale":tree["scale"],"dark_system":tree["dark_system"],
+        "settle":tree["settle"],"scene":tree["scene"],
         "counts":report.counts,"findings":report.findings})
 }
 

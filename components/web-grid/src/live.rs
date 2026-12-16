@@ -64,7 +64,7 @@ fn window(rows: Vec<Shipment>, editor: bool) -> Result<Data<Shipment>, String> {
         if !editor {
             c.write = None;
         } else if c.id == "charge" {
-            c.write = Some(|r, v| {
+            c.write = Some(Box::new(|r, v| {
                 let raw = v.trim().trim_start_matches('$');
                 let (whole, frac) = raw.split_once('.').unwrap_or((raw, ""));
                 if whole.is_empty()
@@ -82,7 +82,7 @@ fn window(rows: Vec<Shipment>, editor: bool) -> Result<Data<Shipment>, String> {
                     .filter(|n| *n <= 2_000_000_000)
                     .ok_or("Maximum freight is $20,000,000")?;
                 Ok(())
-            });
+            }));
         }
     }
     Data::new(rows, |r| &r.id, fields)

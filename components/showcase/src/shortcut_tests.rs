@@ -1,5 +1,5 @@
 use super::*;
-fn press(u: &mut Ui, spec: &str) {
+pub(super) fn press(u: &mut Ui, spec: &str) {
     use rune::ChordKey;
     let sc = spec.parse::<rune::Shortcut>().unwrap();
     let key = match sc.to_chord().key() {
@@ -31,7 +31,7 @@ fn record(u: &mut Ui, spec: &str) {
         settle(u);
     }
 }
-fn type_text(u: &mut Ui, s: &str) {
+pub(super) fn type_text(u: &mut Ui, s: &str) {
     key(u, Key::Text(s.into()));
 }
 #[test]
@@ -231,7 +231,7 @@ fn keyboard_replaced_native_grid_chord() {
     press(&mut u, "mod+a");
     assert_eq!(u.state.services.selection().count(), 1);
 }
-fn shown(u: &Ui, key: &str) -> String {
+pub(super) fn shown(u: &Ui, key: &str) -> String {
     u.elements()
         .into_iter()
         .find(|e| e.key.as_deref() == Some(key))

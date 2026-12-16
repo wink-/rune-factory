@@ -264,6 +264,188 @@ fn command_search_dispatches_and_dismisses_on_a_narrow_window() {
 }
 
 #[test]
+fn job_board_blocks_over_wip_moves_and_recovers_with_undo() {
+    let mut rt = app(10, 1120.);
+    // On Press holds two of two allowed jobs, so advancing the prepress job is rejected.
+    tap(&mut rt, "jobs-right-j-401");
+    assert!(rt.find("jobs-message").is_some());
+    assert_eq!(rt.state.board.board.card("j-401").unwrap().lane, "prep");
+    tap(&mut rt, "jobs-right-j-402");
+    assert_eq!(rt.state.board.board.card("j-402").unwrap().lane, "bind");
+    tap(&mut rt, "jobs-right-j-401");
+    assert_eq!(rt.state.board.board.card("j-401").unwrap().lane, "press");
+    // Cycle a priority and reorder within the lane.
+    tap(&mut rt, "jobs-prio-j-401");
+    assert_eq!(
+        rt.state.board.board.card("j-401").unwrap().priority,
+        rune_extras::Priority::Urgent
+    );
+    tap(&mut rt, "jobs-up-j-401");
+    tap(&mut rt, "jobs-undo");
+    assert_eq!(
+        rt.state.board.board.card("j-401").unwrap().priority,
+        rune_extras::Priority::Urgent
+    );
+    // Tag filter narrows to rush jobs and clears.
+    tap(&mut rt, "jobs-tag-rush");
+    assert_eq!(rt.state.board.board.visible_cards(), 2);
+    assert!(rt.find("jobs-card-j-403").is_none());
+    tap(&mut rt, "jobs-clear");
+    assert_eq!(rt.state.board.board.visible_cards(), 5);
+}
+
+#[test]
+fn finishes_pick_create_and_respect_the_limit() {
+    let mut rt = app(11, 1120.);
+    assert_eq!(rt.state.finishes.tokens.selected().len(), 2);
+    // A catalog finish is accepted by highlighting its suggestion.
+    replace(&mut rt, "finishes-input", "dcu");
+    key(&mut rt, Key::Down);
+    key(&mut rt, Key::Enter);
+    assert!(rt.state.finishes.tokens.contains("die-cut"));
+    // Enter on typed text adds exactly that text. An operator naming a new finish never
+    // gets a fuzzy look-alike from the catalog instead.
+    replace(&mut rt, "finishes-input", "Soft touch");
+    key(&mut rt, Key::Enter);
+    assert!(rt.state.finishes.tokens.contains("Soft touch"));
+    // Fifth slot is the last one allowed.
+    tap(&mut rt, "finishes-opt-emboss");
+    assert_eq!(rt.state.finishes.tokens.selected().len(), 5);
+    replace(&mut rt, "finishes-input", "Spot Gloss");
+    tap(&mut rt, "finishes-add");
+    assert!(rt.find("finishes-message").is_some());
+    assert_eq!(rt.state.finishes.tokens.selected().len(), 5);
+    key(&mut rt, Key::Escape);
+    key(&mut rt, Key::Backspace);
+    assert_eq!(rt.state.finishes.tokens.selected().len(), 4);
+    tap(&mut rt, "finishes-remove-foil");
+    assert!(!rt.state.finishes.tokens.contains("foil"));
+}
+
+#[test]
+fn setup_wizard_rechecks_an_edited_completed_step_before_it_ships() {
+    let mut rt = app(12, 1120.);
+    // Pass stock and the already locked plates, skip the note and reach approval.
+    replace(&mut rt, "setup-stock", "Silk 300gsm");
+    tap(&mut rt, "setup-next");
+    tap(&mut rt, "setup-next");
+    tap(&mut rt, "setup-skip");
+    assert_eq!(rt.state.setup.stepper.current(), 3);
+    // Blank the completed stock step without pressing Next on it, then jump ahead.
+    tap(&mut rt, "setup-step-stock");
+    replace(&mut rt, "setup-stock", "  ");
+    tap(&mut rt, "setup-step-approve");
+    assert_eq!(rt.state.setup.stepper.current(), 3);
+    // Approving the run re-checks that step and returns to it instead of shipping.
+    tap(&mut rt, "setup-next");
+    assert!(!rt.state.setup.stepper.is_finished());
+    assert!(rt.find("setup-done").is_none());
+    assert_eq!(rt.state.setup.stepper.current(), 0);
+    assert!(rt.find("setup-error").is_some());
+    // Nothing ahead is reachable until the stock is named again.
+    tap(&mut rt, "setup-step-approve");
+    assert_eq!(rt.state.setup.stepper.current(), 0);
+    replace(&mut rt, "setup-stock", "Silk 300gsm");
+    tap(&mut rt, "setup-next");
+    tap(&mut rt, "setup-step-approve");
+    tap(&mut rt, "setup-next");
+    assert!(rt.state.setup.stepper.is_finished());
+    assert!(rt.find("setup-done").is_some());
+}
+
+#[test]
+fn job_board_reorders_a_card_only_past_the_cards_the_filter_shows() {
+    // A card without the rush tag sits between two that have it.
+    let mut state = State {
+        page: 10,
+        ..State::default()
+    };
+    state.board = Kanban::new(
+        "jobs",
+        Board::new(
+            vec![Lane::new("prep", "Prepress")],
+            vec![
+                Card::new("j-1", "Rush flyers", "prep").tags(["rush"]),
+                Card::new("j-2", "Quiet poster", "prep"),
+                Card::new("j-3", "Rush brochure", "prep").tags(["rush"]),
+            ],
+        )
+        .unwrap(),
+    );
+    let mut rt = Runtime::new(state, view, (1120., 696.), Env::new(false, 1.));
+    settle(&mut rt);
+    tap(&mut rt, "jobs-tag-rush");
+    assert!(rt.find("jobs-card-j-2").is_none());
+    let shown = |rt: &App| {
+        rt.state
+            .board
+            .board
+            .visible_in_lane("prep")
+            .into_iter()
+            .map(|c| c.id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(shown(&rt), ["j-1", "j-3"]);
+    tap(&mut rt, "jobs-down-j-1");
+    assert_eq!(shown(&rt), ["j-3", "j-1"]);
+    tap(&mut rt, "jobs-undo");
+    assert_eq!(shown(&rt), ["j-1", "j-3"]);
+}
+
+#[test]
+fn setup_wizard_gates_on_plates_and_keeps_the_operator_note() {
+    let mut rt = app(12, 1120.);
+    replace(&mut rt, "setup-stock", "  ");
+    tap(&mut rt, "setup-next");
+    assert!(rt.find("setup-error").is_some());
+    assert_eq!(rt.state.setup.stepper.current(), 0);
+    replace(&mut rt, "setup-stock", "Silk 300gsm");
+    tap(&mut rt, "setup-next");
+    assert_eq!(rt.state.setup.stepper.current(), 1);
+    tap(&mut rt, "setup-plates");
+    tap(&mut rt, "setup-next");
+    assert!(rt.find("setup-error").is_some());
+    assert_eq!(rt.state.setup.stepper.current(), 1);
+    tap(&mut rt, "setup-plates");
+    tap(&mut rt, "setup-next");
+    replace(&mut rt, "setup-note", "Raise black density 2%");
+    tap(&mut rt, "setup-next");
+    assert!(rt.find("setup-done").is_none());
+    tap(&mut rt, "setup-next");
+    assert!(rt.state.setup.stepper.is_finished());
+    assert!(rt.find("setup-done").is_some());
+    // Jumping back to a finished step reopens it for review.
+    tap(&mut rt, "setup-step-notes");
+    assert_eq!(rt.state.setup.stepper.current(), 2);
+    assert_eq!(rt.state.setup_data.note.text, "Raise black density 2%");
+}
+
+#[test]
+fn crew_transfer_respects_capacity_and_locked_lead() {
+    let mut rt = app(13, 1120.);
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 2);
+    tap(&mut rt, "crew-assigned-ari");
+    tap(&mut rt, "crew-remove");
+    assert!(rt.find("crew-message").is_some());
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 2);
+    tap(&mut rt, "crew-avail-tess");
+    tap(&mut rt, "crew-assign");
+    tap(&mut rt, "crew-avail-jo");
+    tap(&mut rt, "crew-assign");
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 4);
+    // The shift is full at four operators.
+    tap(&mut rt, "crew-avail-ben");
+    tap(&mut rt, "crew-assign");
+    assert!(rt.find("crew-message").is_some());
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 4);
+    tap(&mut rt, "crew-undo");
+    tap(&mut rt, "crew-undo");
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 2);
+    tap(&mut rt, "crew-redo");
+    assert_eq!(rt.state.crew.transfer.all_assigned_count(), 3);
+}
+
+#[test]
 fn search_and_grid_stay_below_the_heading_on_both_sides_of_breakpoints() {
     for width in [420., 707., 708., 849., 850., 909., 910., 1120.] {
         let rt = app(0, width);
@@ -288,6 +470,10 @@ fn accessible_names_reach_every_work_area() {
         "Project schedule in days",
         "Workflow editor",
         "Find a command",
+        "Kanban board",
+        "Tag picker",
+        "Step wizard",
+        "Transfer list",
     ]
     .iter()
     .enumerate()

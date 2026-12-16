@@ -70,8 +70,14 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             build/web-tools/bin
+            build/web-tools/node_modules
+            benchmarks/standalone/node_modules
             components/target/wasm32-unknown-unknown/browser
-          key: web-v1-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'components/Cargo.lock', 'scripts/build-web.ps1') }}
+            ~/AppData/Local/ms-playwright
+          key: web-v2-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'components/Cargo.lock', 'scripts/build-web.ps1', 'benchmarks/standalone/package-lock.json') }}
       - name: Exercise the grid and inspector in Chromium
         shell: pwsh
         run: ./scripts/check-web.ps1 -Setup
+      - name: Pack the standalone grid and check its TypeScript and browser API
+        shell: pwsh
+        run: ./scripts/check-grid-element.ps1 -Setup -Quick

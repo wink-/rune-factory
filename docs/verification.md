@@ -28,9 +28,9 @@ Local checks on December 12, 2026 used Rust 1.99.1 for `x86_64-pc-windows-msvc` 
 
 ## Rune Extras
 
-The repository gate includes [component verification](../scripts/check-components.ps1). See the [trial results](../components/evaluation/README.md) for the test matrix, timings and scope. The component report and images are separate from the Pulse baselines and the Field Notes gallery.
+The repository gate includes [component verification](../scripts/check-components.ps1). It also runs the [keyboard check](../scripts/check-keyboard.ps1), which fails when a keyboard test runs without being counted. See the [trial results](../components/evaluation/README.md) for the test matrix, timings and scope. The component report and images are separate from the Pulse baselines and the Field Notes gallery.
 
-The unreleased checkout passed nine Factory CLI tests, six component model tests, 19 showcase tests and 13 Print Desk tests. Its component guide links 40 verified PNGs. The installed CLI matched all ten component modules and the portable data table. The installed skill matched all nine files in the repository copy. A fresh `parts-log` project passed offline verification and compiled the [documented grid example](../components/README.md#connect-a-grid) with a Runtime test for rejection, correction and automatic reordering.
+The unreleased checkout passed 26 Factory CLI tests, 19 component model tests, 51 showcase tests and 19 Print Desk tests. Its component guide links 52 verified PNGs. The installed CLI matched all fourteen component modules and the portable data table. The installed skill matched all thirteen files in the repository copy. A fresh `parts-log` project passed offline verification and compiled the [documented grid example](../components/README.md#connect-a-grid) with a Runtime test for rejection, correction and automatic reordering.
 
 Repeat the installed-tool checks with [scripts/check-installed.ps1](../scripts/check-installed.ps1) after running the installer. The normal repository gate uses its workspace build of the CLI to keep CI independent of the user's installation.
 
@@ -45,7 +45,7 @@ pwsh -NoProfile -File scripts/check.ps1 -NoRender
 pwsh -NoProfile -File scripts/check.ps1 -CompareImages
 ```
 
-Use `-CompareImages` on a matching renderer. The first pass exercises the Windows CI path. The second adds graphics, accessibility contracts, exact dashboard image comparison and validation of the embedded guide. Each creates a fresh `demo-app` under `build/scaffold`. Generated projects can reuse already compiled Rune dependencies. The full gate compares the dashboard against approved images and checks the guide against that run's actual Rust sources and PNGs.
+Use `-CompareImages` on a matching renderer. The first pass exercises the Windows CI path. The second adds graphics, accessibility contracts, exact dashboard image comparison and validation of the embedded guide. Each creates a fresh `demo-app` under `build/scaffold`. Generated projects can reuse already compiled Rune dependencies. Each scene is captured by one offscreen run that writes its accessibility tree and PNG. Up to four runs overlap on a machine with eight or more logical processors, and fewer elsewhere; set `RF_SCENE_JOBS` to choose. The full gate compares the dashboard against approved images and checks the guide against that run's actual Rust sources and PNGs.
 
 The table below records the original 0.2.0 release. The additional component work above also expands Field Notes to eight sources, twelve scenes and ten runtime tests.
 

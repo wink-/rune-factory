@@ -42,7 +42,7 @@ try {
         }
     }
     Write-Host 'Verified compressed application files'
-    cargo run --locked --release -p rune-charts-core --example measure | Set-Content -LiteralPath build/chart-reduction.json
+    cargo run --locked --release -p rune-charts-core --example charts_measure | Set-Content -LiteralPath build/chart-reduction.json
     cargo fmt --manifest-path templates/dispatch/Cargo.toml --all --check
     cargo clippy --manifest-path templates/dispatch/Cargo.toml --workspace --all-targets --locked -- -D warnings
     cargo test --manifest-path templates/dispatch/Cargo.toml --workspace --locked

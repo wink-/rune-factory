@@ -6,7 +6,7 @@ Keep `factory.json` in sync with the UI. Its `scenes` list must match the names 
 
 If a check fails, read the scene and key, inspect the named node and its actual bounds in logical points, then reproduce with `rf verify --scene <name>`. For a missing label or action check the control's inner node, disabled state and event handler. Fix an overflowing row by testing its minimum widths, shrink behavior and optional content. Recheck the breakpoint on both sides. Check both states of switches visually, especially the thumb against the inactive track in light mode.
 
-From a trusted generated project root run `rf check` for logic changes or `rf verify` for both workspaces, version and Rune pins, replay, accessibility trees and all configured PNGs. Inspect `build/evidence.json` for mode, failure and paths. Open the screenshots and check actual results. `rf verify --no-render` covers offline tests when rendering is unavailable. Report the missing visual verification. Examples have their own report at `build/gallery.json` after `rf gallery`.
+From a trusted generated project root run `rf check` for logic changes or `rf verify` for both workspaces, version and Rune pins, replay, accessibility trees and all configured PNGs. Inspect `build/evidence.json` for mode, failure and paths. Open the screenshots and check actual results. `rf verify --no-render` covers offline tests when rendering is unavailable. Report the missing visual verification. Examples have their own report at `build/gallery.json` after `rf gallery`, which also regenerates the guide after changing gallery examples.
 
 Compare two reviewed scene directories with `rf diff <baseline-dir> <current-dir>`. It compares exact decoded pixels. Match OS, renderer, fonts, size and scale before attributing a difference to code. A changed or missing scene needs review. Never refresh an approved baseline just to pass.
 
@@ -42,6 +42,8 @@ try {
 ```
 
 Check `Runtime::new` with an explicit window size, theme and scale. Call `frame(0.0)` before hit testing. Use `find(key)`, pointer down/up at the returned point, advance frames and settle. Assert both state and the resulting keyed nodes. `presented(key).0` on the unwrapped result is the displayed rectangle in logical points. Check containment, non-overlap and reachability. For keyboard controls, check focus and activation with the pinned Rune key API.
+
+For a keyboard-only test, place focus with `rt.try_focus_by_role(role, name)` and assert `tx.focus_within(key)`. It fails when a control has no accessible name or cannot take focus, which is a finding in itself. Programmatic `tx.focus` does not scroll, so Tab to a control to prove it is reachable and revealed. `ui.update` returns nothing: capture what a `Tx` query reads into a variable. From Git Bash, set `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)` before running the PowerShell checks, or a label containing `·` is reported as stale.
 
 Use `rf sample accessibility` for a complete offline Tab and Enter test. With Rune accessibility enabled, a typed assertion can use `let tree = rt.accessibility_tree();` and `assert!(tree.nodes.iter().any(|(_, n)| n.role() == rune::accesskit::Role::Switch));`. Verify the specific label, actions, bounds and resulting state too. Alternatively use `let json = rt.accessibility_json();`. Type inference works without importing another crate. Add a direct test dependency if naming `serde_json::Value` or using that crate's macros.
 

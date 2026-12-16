@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["rune-charts", "rune-dashboard", "rune-grid", "grid-apps", "rune-extras", "showcase", "apps", "web-grid"]
+members = ["rune-charts", "rune-dashboard", "rune-grid", "grid-apps", "rune-extras", "showcase", "apps", "web-grid", "grid-element"]
 exclude = ["rune-extras-core"]
 
 [workspace.package]

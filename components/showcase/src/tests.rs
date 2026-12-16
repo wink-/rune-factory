@@ -141,7 +141,7 @@ fn ledger_sorts_signed_amounts_from_keyboard() {
         key(&mut ui, Key::Text(" ".into()));
         let d = ui.state.ledger.data();
         assert_eq!(ui.state.ledger.layout().sort, Some(("amount".into(), desc)));
-        let cmp = d.column("amount").unwrap().compare;
+        let cmp = &d.column("amount").unwrap().compare;
         assert!((1..d.len()).all(|i| !if desc {
             cmp(d.row(i - 1), d.row(i)).is_lt()
         } else {
@@ -445,3 +445,5 @@ fn compact_and_scaled_grid_controls_fit() {
 
 #[path = "shortcut_tests.rs"]
 mod shortcuts;
+#[path = "workflows/mod.rs"]
+mod workflows;

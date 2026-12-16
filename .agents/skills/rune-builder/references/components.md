@@ -40,6 +40,10 @@ In a Factory checkout, Studio lives in `templates/desktop-app/crates/pulse-studi
 - Start with `Kit::neutral(dark)` or the app's existing kit. Prefer controls with built-in roles, focus and keyboard handling. For custom interactive elements supply a role, label, focus behavior and appropriate checked or selected state. Hide purely decorative marks from accessibility.
 - Decide which information can disappear first as space narrows. A row can give the name `.grow(1.0).shrink()`, truncate long text, keep its action reachable and drop optional history at a breakpoint. A flexible scrolling body needs a shrinkable container and a bounded height. Check both sides of the breakpoint.
 - Keep motion attached to meaningful changes. Give moving elements stable keys and check the final bounds after settling. Preserve reduced-motion behavior.
+- Rune follows AppKit: Space presses the focused control and Return goes to the window's default button. A custom `role("button")` row with `on_press` needs `.press_on_return()` too, or Enter does nothing. Test Enter and Space on each custom control.
+- `El::flex_wrap` wraps a container's children. `El::wrap` wraps text only and does nothing on a `row` or `col`. Check the narrow width in a Runtime test, because the wrong setter here fails silently.
+- Rune scrolls a focused control into view vertically only. Keep focusable controls out of a horizontal scroller. Stack or wrap them at the narrow breakpoint, Tab through the page at that width and assert each stop is fully on screen.
+- Give a status line `role("alert")` for an error or `role("status")` for other feedback, and a label. Draw it on Kit's paired surfaces: `k.c.danger.bg` under `k.c.danger.fg`, likewise `success` and `warning`. The same ink over a low-alpha tint of itself fell to 3.6:1 in the dark theme. Compute the contrast of each text and surface pair for both themes.
 
 ## Add a reusable example
 

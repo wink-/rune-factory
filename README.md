@@ -23,8 +23,9 @@ With the [prerequisites and CLI installed](#install), run `rf doctor` to check t
 - [Rune Builder](.agents/skills/rune-builder/SKILL.md) is the Codex skill for new and existing Rune apps.
 - [Pulse](templates/desktop-app) is a runnable template. Its core, replay CLI and Studio share deterministic service data.
 - [Field Notes](docs/components.md) is a searchable collection of compiled Rust examples with screenshots and interaction tests.
-- [Rune Extras](components/README.md) provides ten reusable components, a showcase and an independent Print Desk application that checks their public APIs.
-- [Keyboard shortcuts](components/SHORTCUTS.md) connect all ten Rune Extras components to a searchable command palette and rebindable keys. See the [keyboard benchmark](benchmarks/keyboard/README.md) for repeatable checks.
+- [Rune Extras](components/README.md) provides fourteen reusable components, a showcase and an independent Print Desk application that checks their public APIs.
+- [Keyboard shortcuts](components/SHORTCUTS.md) connect all fourteen Rune Extras components to a searchable command palette and rebindable keys. See the [keyboard benchmark](benchmarks/keyboard/README.md) for repeatable checks.
+- [Standalone Rune Grid](components/grid-element/README.md) embeds the editable grid in an existing page with `<rune-grid>`. See the [AG Grid Community comparison](benchmarks/standalone/README.md) for limitations, measurements and a runnable demo.
 - [Dispatch](components/web-grid/README.md) runs the editable Rune Extras grid in a browser. See [browser measurements](benchmarks/browser/README.md) for the WASM download, interaction latency and scaling limits.
 - [Dispatch with Laravel Rust](templates/dispatch/README.md) runs the same grid against a million PostgreSQL shipments. See the [release benchmark](benchmarks/dispatch/README.md) and [component compatibility](components/COMPATIBILITY.md).
 - [Workbench for the web](templates/dispatch/APPS.md) shares a continuously scrolling [Rune grid](components/rune-grid) across portfolio, inventory, CRM, ledger, operations and Dispatch. See the [local measurements](benchmarks/workbench/README.md).

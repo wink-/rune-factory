@@ -27,7 +27,7 @@ Use `actions.on` for an available command or `actions.register` to supply a reas
 | `grid.toggle_columns` | Ctrl+Shift+C | Show or hide column options |
 | `grid.clear_filters` | Ctrl+Shift+F | Clear the search and predicate and return focus to search |
 
-The [catalog](rune-extras/src/shortcuts/catalog.rs) also defines commands for queries, inspectors, trees, panels, palettes, forms, spreadsheets, timelines and graphs. Each app adds its own operations. Run `rf extras shortcuts --json` to inspect the pinned source. The main module is in `code` and the two submodules are in `sources`.
+The [catalog](rune-extras/src/shortcuts/catalog.rs) also defines commands for queries, inspectors, trees, panels, palettes, forms, spreadsheets, timelines, graphs, kanban boards, tag pickers, step wizards and transfer lists. Each app adds its own operations. Run `rf extras shortcuts --json` to inspect the pinned source. The main module is in `code` and the two submodules are in `sources`.
 
 ## Wire a grid into a window
 
@@ -69,4 +69,4 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 
 Interactive examples use a separate JSON file for each binary under `%LOCALAPPDATA%\rune-workbench\keys` on Windows, or `$XDG_CONFIG_HOME/rune-workbench/keys` with a home configuration fallback. A bad profile leaves the defaults available for that session and preserves the file. Headless scenes skip user preferences.
 
-Run `pwsh -File scripts/check-keyboard.ps1` for the [keyboard benchmark](../benchmarks/keyboard/README.md). The [installed check](../scripts/check-installed.ps1) compiles the example above inside a generated Studio.
+Run `pwsh -File scripts/check-keyboard.ps1` for the [keyboard benchmark](../benchmarks/keyboard/README.md). Its case list is closed: add every new `keyboard_` test to the script, or the run fails with the uncounted case. The [installed check](../scripts/check-installed.ps1) compiles the example above inside a generated Studio.

@@ -1,0 +1,13 @@
+{
+  "name": "rune-factory-grid-comparison",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ag-grid-community": "37.0.0",
+    "esbuild": "0.27.3",
+    "playwright": "1.61.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

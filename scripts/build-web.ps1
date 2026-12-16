@@ -17,10 +17,12 @@ try {
     $rune = ($packages.packages | Where-Object name -eq 'rune').manifest_path
     $assets = Join-Path (Split-Path -Parent $rune) 'assets'
     $bindgen = "$tools/bin/$exe"
-    if ($Setup -and (!(Test-Path -LiteralPath $bindgen) -or (& $bindgen --version) -ne "wasm-bindgen $binding")) {
+    $bindgenVersion = if (Test-Path -LiteralPath $bindgen) { (& $bindgen --version | Select-Object -First 1) } else { '' }
+    if ($Setup -and $bindgenVersion -ne "wasm-bindgen $binding") {
         cargo install wasm-bindgen-cli --version $binding --locked --root $tools --bin wasm-bindgen
+        $bindgenVersion = (& $bindgen --version | Select-Object -First 1)
     }
-    if (!(Test-Path -LiteralPath $bindgen) -or (& $bindgen --version) -ne "wasm-bindgen $binding") {
+    if ($bindgenVersion -ne "wasm-bindgen $binding") {
         throw 'Run scripts/build-web.ps1 -Setup to install the WASM target and matching local CLI.'
     }
     $out = [IO.Directory]::CreateDirectory("$repo/build/web-grid").FullName

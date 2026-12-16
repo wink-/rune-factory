@@ -8,7 +8,7 @@ mod view;
 use models::State;
 use rune::AppSpec;
 
-const PAGES: [(&str, &str, &str); 12] = [
+const PAGES: [(&str, &str, &str); 16] = [
     (
         "services",
         "Service monitor",
@@ -68,6 +68,26 @@ const PAGES: [(&str, &str, &str); 12] = [
         "graph",
         "Workflow editor",
         "Move steps, connect ports or select and delete a connection.",
+    ),
+    (
+        "kanban",
+        "Kanban board",
+        "Move cards across lanes, enforce WIP limits, filter by tag and undo.",
+    ),
+    (
+        "tags",
+        "Tag picker",
+        "Pick ranked suggestions, create custom labels and remove chips with Backspace.",
+    ),
+    (
+        "wizard",
+        "Release wizard",
+        "Step through validated checks, skip optional notes and review before shipping.",
+    ),
+    (
+        "transfer",
+        "Transfer list",
+        "Search available regions, move selections between panes and reorder priority.",
     ),
 ];
 fn main() {
@@ -138,6 +158,26 @@ fn main() {
             ("graph", |s| s.page = 11),
             ("graph-light", |s| {
                 s.page = 11;
+                s.dark = false;
+            }),
+            ("kanban", |s| s.page = 12),
+            ("kanban-light", |s| {
+                s.page = 12;
+                s.dark = false;
+            }),
+            ("tags", |s| s.page = 13),
+            ("tags-light", |s| {
+                s.page = 13;
+                s.dark = false;
+            }),
+            ("wizard", |s| s.page = 14),
+            ("wizard-light", |s| {
+                s.page = 14;
+                s.dark = false;
+            }),
+            ("transfer", |s| s.page = 15),
+            ("transfer-light", |s| {
+                s.page = 15;
                 s.dark = false;
             }),
             ("inventory-error", |s| {

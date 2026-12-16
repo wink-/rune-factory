@@ -8,6 +8,12 @@ cargo --version
 rustc -Vv
 ```
 
+## Two CLIs
+
+`rf` on `PATH` is the installed CLI. `cargo build --locked -p factory-cli` produces a second one at `<root>/target/debug/rf` from the checkout. Run `rf --version` on both before relying on either. They can share a Rune pin while the installed build embeds older samples and component sources or lacks a new command. In a Factory checkout, use the workspace build for embedded sources and unreleased commands, and say which build a result came from.
+
+The global `rune` CLI behind `rune pins check` and `rf doctor` is installed once per machine, at one revision. Reinstalling it for one checkout changes it for every worktree, including a sibling pinned to another revision. Run `rf doctor` in each affected checkout before and after, and report the change.
+
 ## Select a project layout
 
 For an existing repository, `rf discover` reads frozen Cargo metadata and scans immediate directories plus `crates/*` and `apps/*` for excluded UI manifests. Use `--manifest-path` for other layouts. `rf doctor --project` checks project resolution while plain `rf doctor` checks Factory's tools. A different resolved pin is supported. Literal scene names and tooling feature declarations are hints. Check how the application dispatches its flags before any launch, including a help probe.

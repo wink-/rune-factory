@@ -73,7 +73,7 @@ impl<R: Clone + 'static> Grid<R> {
         self.data
             .columns()
             .iter()
-            .map(|c| c.id)
+            .map(|c| c.id.as_str())
             .filter(|id| self.table.is_column_hidden(id))
     }
 
@@ -81,7 +81,7 @@ impl<R: Clone + 'static> Grid<R> {
         self.data
             .columns()
             .iter()
-            .filter_map(|c| self.table.column_width(c.id).map(|w| (c.id, w)))
+            .filter_map(|c| self.table.column_width(&c.id).map(|w| (c.id.as_str(), w)))
     }
 
     fn capture_columns(&self, settings: ColumnPersistence) -> ColumnPreferences {
@@ -173,7 +173,7 @@ impl<R: Clone + 'static> Grid<R> {
         }
         if settings.hidden {
             for c in self.data.columns() {
-                self.table.show_column(c.id);
+                self.table.show_column(&c.id);
             }
             for id in hidden {
                 self.table.hide_column(id);
@@ -181,7 +181,7 @@ impl<R: Clone + 'static> Grid<R> {
         }
         if settings.widths {
             for c in self.data.columns() {
-                self.table.reset_column_width(c.id);
+                self.table.reset_column_width(&c.id);
             }
             for (id, w) in widths {
                 self.table.set_column_width(id, *w);

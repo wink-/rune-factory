@@ -1,0 +1,9 @@
+{
+  "name": "@rune-factory/grid",
+  "version": "0.1.0-experimental.1",
+  "type": "module",
+  "exports": { ".": { "types":"./grid.d.ts", "import":"./grid.js" } },
+  "types": "./grid.d.ts",
+  "license": "MIT",
+  "files": ["grid.js", "grid.d.ts", "frame.html", "frame.js", "bindings.js", "bindings_bg.wasm", "snippets", "*.ttf", "*-LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "LICENSE", "README.md"]
+}

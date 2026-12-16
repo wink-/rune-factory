@@ -9,6 +9,10 @@ if ($NoRender -and $CompareImages) { throw 'Comparing images requires rendering.
 if ($IsWindows) { $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH" }
 $root = Split-Path -Parent $PSScriptRoot
 $originalTarget = $env:CARGO_TARGET_DIR
+# Rust tools print UTF-8. Decode their output as UTF-8 under any console code page, or a
+# label with a "·" in it compares unequal and is reported as stale.
+$originalEncoding = [Console]::OutputEncoding
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
 Push-Location -LiteralPath $root
 try {
     foreach ($file in Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.ps1') {
@@ -30,6 +34,9 @@ try {
     $app = Join-Path $root 'templates/desktop-app'
     & "$app/scripts/check.ps1" -NoRender:$NoRender
     & "$root/scripts/check-components.ps1" -NoRender:$NoRender -FactoryCli $rf
+    # Re-run the filtered keyboard tests so the closed case list can account for every
+    # keyboard_ test, including root-level and doc-test entries.
+    & "$root/scripts/check-keyboard.ps1"
     $layout = & $rf api Cx::layout_with --rev $tools.rune --json | ConvertFrom-Json
     if ($layout.matches[0].docs -notmatch 'first frame already has the right value\.' -or
         $layout.matches[0].docs -match 'keep it cheap and pure' -or !$layout.matches[0].url -or !$layout.next) {
@@ -96,5 +103,6 @@ try {
     Write-Host "Generated application passed in $scratch/demo-app"
 } finally {
     $env:CARGO_TARGET_DIR = $originalTarget
+    try { [Console]::OutputEncoding = $originalEncoding } catch { }
     Pop-Location
 }

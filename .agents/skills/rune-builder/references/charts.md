@@ -4,7 +4,7 @@ Start with the question the chart answers and the action a reader can take. Use 
 
 ## Choose a layer
 
-In a Rune Factory checkout these are path dependencies outside the ten Rune Extras catalog entries. Match the application's Rune pin and feature set first.
+In a Rune Factory checkout these are path dependencies outside the fourteen Rune Extras catalog entries. Match the application's Rune pin and feature set first.
 
 - `crates/rune-charts-core` contains plain `Datum`, `Kind`, `Viewport` and `envelope`. Keep aggregation and tests independent of the graphics stack.
 - `components/rune-charts` provides `Chart::paint`, `Painting::interactive`, `Painting::hit_test` and a cell `sparkline`. Use the parent design tokens and stable plot keys. The drawing and hit geometry share a view box. Convert pointer coordinates from the actual layout bounds into that space even after resizing.

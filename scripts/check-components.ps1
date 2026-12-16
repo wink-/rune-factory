@@ -7,6 +7,10 @@ $repo = Split-Path -Parent $PSScriptRoot
 . "$repo/templates/desktop-app/scripts/scenes.ps1"
 $root = $repo
 $originalTarget = $env:CARGO_TARGET_DIR
+# Rust tools print UTF-8. Decode their output as UTF-8 under any console code page, or a
+# label with a "·" in it compares unequal and is reported as stale.
+$originalEncoding = [Console]::OutputEncoding
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
 Push-Location -LiteralPath $repo
 try {
     $null = [IO.Directory]::CreateDirectory("$root/build")
@@ -34,7 +38,7 @@ try {
             throw "Rebuild rf. Source mismatch for $($item.id)"
         }
     }
-    cargo run --locked --release -p rune-extras-core --example measure |
+    cargo run --locked --release -p rune-extras-core --example extras_measure |
         Set-Content build/components-performance.csv
     Get-Content build/components-performance.csv | Out-Host
 
@@ -106,6 +110,10 @@ test = true
                 floor = @{floor='tree-grid'}; desk = @{'dock-maximize-Paper'='button'}
                 stock = @{'stock-apply'='button'}; schedule = @{run='group'}
                 steps = @{steps='group'}; commands = @{'actions-orders'='button'}
+                board = @{'jobs-board'='group'; 'jobs-add'='button'}
+                finishes = @{'finishes-picker'='group'; 'finishes-add'='button'}
+                setup = @{'setup-wizard'='group'; 'setup-next'='button'}
+                crew = @{'crew-transfer'='group'; 'crew-assign-all'='button'}
                 night = @{orders='grid'}; empty = @{'orders-clear'='button'}; matched = @{orders='grid'}
             }
             $contract = @{ scenes = @($catalog.components.reuse) + @('night','empty','matched')
@@ -123,5 +131,6 @@ test = true
     Write-Host "Rune Extras and Print Desk passed in $scratch"
 } finally {
     $env:CARGO_TARGET_DIR = $originalTarget
+    try { [Console]::OutputEncoding = $originalEncoding } catch { }
     Pop-Location
 }

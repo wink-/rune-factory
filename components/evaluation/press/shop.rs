@@ -120,3 +120,102 @@ pub fn workflow() -> Workflow {
     }
     Workflow::new("steps", graph)
 }
+
+pub fn job_board() -> Kanban {
+    let lanes = vec![
+        Lane::new("prep", "Prepress"),
+        Lane::new("press", "On Press").wip_limit(2),
+        Lane::new("bind", "Bindery").wip_limit(2),
+        Lane::new("ship", "Shipping"),
+    ];
+    let cards = vec![
+        Card::new("j-401", "Bay Bakery menus", "prep")
+            .assignee("Rae")
+            .priority(Priority::High)
+            .tags(["rush", "matte"]),
+        Card::new("j-402", "Autumn lookbook", "press")
+            .assignee("Ari")
+            .priority(Priority::Urgent)
+            .tags(["foil", "rush"]),
+        Card::new("j-403", "Roastery sleeves", "press")
+            .assignee("Tess")
+            .priority(Priority::Normal)
+            .tags(["kraft"]),
+        Card::new("j-404", "Gallery catalog", "bind")
+            .assignee("Jo")
+            .priority(Priority::High)
+            .tags(["bind"]),
+        Card::new("j-405", "Concert posters", "ship")
+            .assignee("Sam")
+            .priority(Priority::Low)
+            .tags(["matte"]),
+    ];
+    Kanban::new("jobs", Board::new(lanes, cards).unwrap())
+}
+
+pub fn finishes() -> TagPicker {
+    let options = vec![
+        TagOption::new("matte-uv", "Matte UV")
+            .detail("Soft anti-glare coating")
+            .tone(TagTone::Accent),
+        TagOption::new("foil", "Gold Foil")
+            .detail("Hot-stamped metallic foil")
+            .tone(TagTone::Warning),
+        TagOption::new("die-cut", "Die Cut")
+            .detail("Custom silhouette trim")
+            .tone(TagTone::Danger),
+        TagOption::new("smyth", "Smyth Sewn")
+            .detail("Lay-flat thread binding")
+            .tone(TagTone::Success),
+        TagOption::new("spot-gloss", "Spot Gloss")
+            .detail("Raised gloss highlights")
+            .tone(TagTone::Accent),
+        TagOption::new("emboss", "Blind Emboss")
+            .detail("Uninked raised impression")
+            .tone(TagTone::Neutral),
+    ];
+    let policy = TagPolicy {
+        max_tags: Some(5),
+        allow_custom: true,
+        max_len: 24,
+    };
+    TagPicker::new(
+        "finishes",
+        TokenSet::new(options, vec!["matte-uv".into(), "foil".into()], policy).unwrap(),
+    )
+}
+
+pub fn setup_wizard() -> Wizard {
+    Wizard::new(
+        "setup",
+        vec![
+            StepSpec::new("stock", "Paper stock")
+                .subtitle("Confirm mill stock and weight loaded on the feeder."),
+            StepSpec::new("plates", "Ink & plates")
+                .subtitle("Verify plate lock and color calibration bars."),
+            StepSpec::new("notes", "Operator note")
+                .subtitle("Optional shift handoff instructions.")
+                .optional(true),
+            StepSpec::new("approve", "Approve run")
+                .subtitle("Review setup summary before starting the press."),
+        ],
+    )
+    .unwrap()
+}
+
+pub fn crew() -> TransferList {
+    let items = vec![
+        TransferItem::new("ari", "Ari")
+            .detail("Lead press · Offset")
+            .locked(true),
+        TransferItem::new("rae", "Rae").detail("Prepress · Proofs"),
+        TransferItem::new("ben", "Ben").detail("Platemaking"),
+        TransferItem::new("tess", "Tess").detail("Offset operator"),
+        TransferItem::new("jo", "Jo").detail("Bindery lead"),
+        TransferItem::new("sam", "Sam").detail("Cutting & packing"),
+    ];
+    TransferList::new(
+        "crew",
+        Transfer::new(items, vec!["ari".into(), "rae".into()], Some(4)).unwrap(),
+    )
+}

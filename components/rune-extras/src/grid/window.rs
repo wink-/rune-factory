@@ -6,9 +6,9 @@ use serde::Serialize;
 
 #[derive(Default)]
 pub(super) struct Window {
-    anchor: Option<(usize, &'static str)>,
+    anchor: Option<(usize, String)>,
     pub(super) locked: bool,
-    pub(super) active: Option<(usize, &'static str)>,
+    pub(super) active: Option<(usize, String)>,
     pub(super) changed: Option<String>,
 }
 
@@ -56,8 +56,8 @@ impl<R: Clone + 'static> Grid<R> {
                 .data
                 .columns()
                 .iter()
-                .map(|c| c.id)
-                .ne(data.columns().iter().map(|c| c.id))
+                .map(|c| c.id.as_str())
+                .ne(data.columns().iter().map(|c| c.id.as_str()))
         {
             return Err("Incompatible window or unfinished edit".into());
         }
@@ -93,18 +93,18 @@ impl<R: Clone + 'static> Grid<R> {
 
     fn bounds(&self, ids: &[String]) -> Option<[usize; 4]> {
         let w = self.window.as_ref()?;
-        let (a, ac) = w.anchor?;
-        let (b, bc) = w.active?;
+        let (a, ac) = w.anchor.as_ref()?;
+        let (b, bc) = w.active.as_ref()?;
         let x = ids.iter().position(|k| k == ac)?;
         let y = ids.iter().position(|k| k == bc)?;
-        if a.max(b) >= self.data.len() {
+        if *a.max(b) >= self.data.len() {
             return None;
         }
-        Some([a.min(b), x.min(y), a.max(b), x.max(y)])
+        Some([*a.min(b), x.min(y), *a.max(b), x.max(y)])
     }
 
     pub fn cell_range(&self) -> Option<GridRange> {
-        self.window.as_ref()?.active?;
+        self.window.as_ref()?.active.as_ref()?;
         let columns = self.visible_ids();
         let [top, left, bottom, right] = self.bounds(&columns)?;
         let text = (top..=bottom)
@@ -112,8 +112,12 @@ impl<R: Clone + 'static> Grid<R> {
                 columns[left..=right]
                     .iter()
                     .map(|id| {
-                        let column = self.data.column(id).unwrap();
-                        (column.value)(self.data.row(i)).replace(['\n', '\r', '\t'], " ")
+                        self.data
+                            .column(id)
+                            .map(|column| {
+                                (column.value)(self.data.row(i)).replace(['\n', '\r', '\t'], " ")
+                            })
+                            .unwrap_or_default()
                     })
                     .collect::<Vec<_>>()
                     .join("\t")
@@ -138,7 +142,7 @@ impl<R: Clone + 'static> Grid<R> {
         text
     }
 
-    fn select_cell(&mut self, i: usize, id: &'static str, extend: bool, tx: &mut Tx) {
+    fn select_cell(&mut self, i: usize, id: &str, extend: bool, tx: &mut Tx) {
         if i >= self.data.len() || self.editing() {
             return;
         }
@@ -146,9 +150,9 @@ impl<R: Clone + 'static> Grid<R> {
             return;
         };
         if !extend || w.anchor.is_none() {
-            w.anchor = Some((i, id));
+            w.anchor = Some((i, id.to_owned()));
         }
-        w.active = Some((i, id));
+        w.active = Some((i, id.to_owned()));
         self.table.select(self.data.id(i));
         tx.focus(format!("{}-cell-{i}-{id}", self.key), true);
     }
@@ -161,16 +165,20 @@ impl<R: Clone + 'static> Grid<R> {
         c: &Column<R>,
         ids: &[String],
     ) -> Cell {
-        let id = c.id;
+        let id = c.id.as_str();
+        let press = c.id.clone();
+        let double = c.id.clone();
+        let enter = c.id.clone();
         let val = (c.value)(self.data.row(i));
         let j = ids.iter().position(|x| x == id).unwrap_or(0);
         let selected = self
             .bounds(ids)
             .is_some_and(|[a, x, b, y]| (a..=b).contains(&i) && (x..=y).contains(&j));
-        let active = self
-            .window
-            .as_ref()
-            .is_some_and(|w| w.active == Some((i, id)));
+        let active = self.window.as_ref().is_some_and(|w| {
+            w.active
+                .as_ref()
+                .is_some_and(|(index, key)| *index == i && key == id)
+        });
         let mut el = row()
             .grow(1.)
             .min_h(25.)
@@ -182,13 +190,15 @@ impl<R: Clone + 'static> Grid<R> {
             .focusable(true)
             .hit()
             .on_press(move |s: &mut S, tx: &mut Tx| {
-                (b.edit)(s).select_cell(i, id, tx.mods().shift, tx)
+                (b.edit)(s).select_cell(i, &press, tx.mods().shift, tx)
             })
-            .on_double_press(move |s: &mut S, tx: &mut Tx| (b.edit)(s).start_cell_edit(i, id, tx))
+            .on_double_press(move |s: &mut S, tx: &mut Tx| {
+                (b.edit)(s).start_cell_edit(i, &double, tx)
+            })
             .on_key(move |s: &mut S, e, tx| {
                 let g = (b.edit)(s);
                 if e.key == Key::Enter {
-                    g.start_cell_edit(i, id, tx);
+                    g.start_cell_edit(i, &enter, tx);
                     return true;
                 }
                 let (r, col) = match e.key {
@@ -198,12 +208,7 @@ impl<R: Clone + 'static> Grid<R> {
                     Key::Right => (i, j + 1),
                     _ => return false,
                 };
-                if let Some(next) = g
-                    .visible_ids()
-                    .get(col)
-                    .and_then(|id| g.data.column(id))
-                    .map(|c| c.id)
-                {
+                if let Some(next) = g.visible_ids().get(col) {
                     g.select_cell(r, next, e.mods.shift, tx);
                 }
                 true

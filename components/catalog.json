@@ -160,6 +160,62 @@
       "scenes": [
         "graph"
       ]
+    },
+    {
+      "id": "kanban",
+      "title": "Kanban board",
+      "api": "Kanban",
+      "native": "TextInput, Button, scroll",
+      "features": "Multi-lane board with WIP limits, priority tones, search, tag filters, quick-add, lane movement, reordering among the cards a filter shows and undo/redo",
+      "limits": "Local in-memory cards and lanes. Persist card updates in the host.",
+      "maturity": "Reusable",
+      "source": "kanban.rs",
+      "reuse": "board",
+      "scenes": [
+        "kanban"
+      ]
+    },
+    {
+      "id": "tags",
+      "title": "Tag picker",
+      "api": "TagPicker",
+      "native": "TextInput, Button",
+      "features": "Multi-select removable token chips, fuzzy-ranked suggestions, arrow-key highlight where Enter adds the highlighted or the typed tag, custom tag creation, capacity and duplicate checks, Backspace pop and undo",
+      "limits": "The host supplies the option catalog and reads selected tags from the model.",
+      "maturity": "Reusable",
+      "source": "tags.rs",
+      "reuse": "finishes",
+      "scenes": [
+        "tags"
+      ]
+    },
+    {
+      "id": "wizard",
+      "title": "Step wizard",
+      "api": "Wizard",
+      "native": "Button, Switch, TextInput",
+      "features": "Guided multi-step workflow with progress rail, per-step validation gates, optional skips, jumps gated by completed steps, a final re-check of edited steps and reset",
+      "limits": "The host renders each step body and owns step form state and submission effects.",
+      "maturity": "Reusable",
+      "source": "wizard.rs",
+      "reuse": "setup",
+      "scenes": [
+        "wizard"
+      ]
+    },
+    {
+      "id": "transfer",
+      "title": "Transfer list",
+      "api": "TransferList",
+      "native": "TextInput, Button",
+      "features": "Dual-pane shuttle picker with independent search, multi-select, locked required items, capacity caps, reordering among the items a filter shows and undo/redo",
+      "limits": "In-memory item lists. The host applies final assignments to its domain state.",
+      "maturity": "Reusable",
+      "source": "transfer.rs",
+      "reuse": "crew",
+      "scenes": [
+        "transfer"
+      ]
     }
   ],
   "controls": {
@@ -213,6 +269,26 @@
       "workflow": "group",
       "workflow-add": "button",
       "workflow:node:check": "group"
+    },
+    "kanban": {
+      "board-board": "group",
+      "board-add": "button",
+      "board-right-rel-101": "button"
+    },
+    "tags": {
+      "labels-picker": "group",
+      "labels-add": "button",
+      "labels-clear": "button"
+    },
+    "wizard": {
+      "release-wizard": "group",
+      "release-next": "button",
+      "release-reset": "button"
+    },
+    "transfer": {
+      "regions-transfer": "group",
+      "regions-assign-all": "button",
+      "regions-remove-all": "button"
     }
   },
   "cases": {

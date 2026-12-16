@@ -232,6 +232,34 @@ fn state_only_labels_are_scoped_and_never_echoed() {
 }
 
 #[test]
+fn capture_conditions_prevent_resolution_credit() {
+    let tmp = tempdir().unwrap();
+    let p = tmp.path();
+    for dir in ["before", "after"] {
+        fs::create_dir(p.join(dir)).unwrap();
+    }
+    let mut before = tree();
+    before["settle"] = json!("on");
+    before["scene"] = json!("overview");
+    before["accessibility"]["children"][0]["actions"] = json!(["click"]);
+    let mut after = before.clone();
+    after["settle"] = json!("off");
+    after["accessibility"]["children"][0]["actions"] = json!(["click", "focus"]);
+    save(&p.join("before/a.json"), &before);
+    save(&p.join("after/a.json"), &after);
+    let out = run(p, &["audit", "compare", "before", "after"], false);
+    assert_eq!(out["scenes"]["a"]["capture_mismatch"], true);
+    assert_eq!(out["resolved"], 0);
+    assert_eq!(out["regressions"], 1);
+    // With matching capture conditions, the repaired finding is credited as resolved.
+    after["settle"] = json!("on");
+    save(&p.join("after/a.json"), &after);
+    let out = run(p, &["audit", "compare", "before", "after"], true);
+    assert_eq!(out["scenes"]["a"]["capture_mismatch"], false);
+    assert_eq!(out["resolved"], 1);
+}
+
+#[test]
 fn grouping_retains_every_instance_and_incomparable_cases_never_count_as_fixes() {
     let tmp = tempdir().unwrap();
     let p = tmp.path();
