@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.
 - Pinned the starter and Rune Extras to [Rune `8aff10c`](https://github.com/anomalyco/rune/commit/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007). Existing apps retain their locked revisions. The Dock divider now fits its keyboard-accessible handle. Portfolio time labels follow the measured chart width.
 - Added panel occlusion and ambiguous name checks, Rune overflow diagnostics, grouped reports, matched capture tooling, isolated test data and a standalone keyboard recovery test. API results now include first paragraphs and configuration gates. Unknown flags identify the option and command.
 

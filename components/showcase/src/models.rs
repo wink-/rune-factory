@@ -2,11 +2,11 @@ use super::{PAGES, records::*};
 use rune_extras::*;
 use rune_kit_core::{DockEdge, GraphNode, NodeGraphState, PortEndpoint, PortSpec, PortTone};
 
-const fn navigation() -> [shortcuts::Spec; 16] {
-    let mut items = [shortcuts::Spec::new("", "", ""); 16];
+const fn navigation() -> [shortcuts::Spec; 17] {
+    let mut items = [shortcuts::Spec::new("", "", ""); 17];
     let keys = [
         "mod+1", "mod+2", "mod+3", "mod+4", "mod+5", "mod+6", "mod+7", "mod+k", "mod+8", "mod+9",
-        "", "", "", "", "", "",
+        "", "", "", "", "", "", "",
     ];
     let mut i = 0;
     while i < PAGES.len() {
@@ -58,6 +58,7 @@ pub struct State {
     pub wizard: Wizard,
     pub release: ReleaseDraft,
     pub transfer: TransferList,
+    pub trade_dates: DateRangePicker,
 }
 
 impl Default for State {
@@ -141,6 +142,7 @@ impl Default for State {
             wizard: wizard(),
             release: ReleaseDraft::default(),
             transfer: transfer(),
+            trade_dates: rune_showcase_demo::trade_log::picker(),
         }
     }
 }

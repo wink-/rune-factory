@@ -5,6 +5,7 @@ pub use rune;
 use rune::{El, TextStyle, row, text};
 pub use rune_extras_core::*;
 pub use rune_kit_core as kit;
+mod date_range;
 pub mod design;
 mod dock;
 mod form;
@@ -21,6 +22,7 @@ mod tree;
 mod wizard;
 mod workflow;
 
+pub use date_range::*;
 pub use dock::*;
 pub use form::*;
 pub use grid::*;

@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Offline data models shared by UI and command-line applications.
 mod data;
+mod date_range;
 mod fields;
 mod kanban;
 mod query;
@@ -11,6 +12,7 @@ mod transfer;
 mod wizard;
 
 pub use data::*;
+pub use date_range::*;
 pub use fields::*;
 pub use kanban::*;
 pub use query::*;

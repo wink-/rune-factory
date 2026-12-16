@@ -31,7 +31,8 @@ fn source(name: &str) -> Result<&'static str> {
         "kanban.rs",
         "tags.rs",
         "wizard.rs",
-        "transfer.rs"
+        "transfer.rs",
+        "date_range.rs"
     )
 }
 fn catalog() -> Result<Value> {
@@ -140,7 +141,7 @@ mod tests {
             }
         }
         assert_eq!(scenes.len(), index["controls"].as_object().unwrap().len());
-        assert_eq!(ids.len(), 14);
+        assert_eq!(ids.len(), 15);
         let keys = &index["shortcuts"];
         assert!(
             source(keys["source"].as_str().unwrap())

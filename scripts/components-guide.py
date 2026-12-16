@@ -38,7 +38,8 @@ def component(item):
     for name in item["scenes"]:
         for suffix, theme in [("", "dark"), ("-light", "light")]:
             images.append(figure(show, name + suffix, f"{name} · {theme}"))
-    images.append(figure(trial, item["reuse"], "Print Desk · " + item["reuse"]))
+    if "reuse" in item:
+        images.append(figure(trial, item["reuse"], "Print Desk · " + item["reuse"]))
     return f"""<section id="{id_}"><span>{escape(item['maturity'])} · {escape(item['api'])}</span>
 <h2>{escape(item['title'])}</h2><p>{escape(item['features'])}.</p>
 <p>Built on {escape(item['native'])}. {escape(item['limits'])}</p>

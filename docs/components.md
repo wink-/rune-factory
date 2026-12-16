@@ -4,7 +4,7 @@ The links below lead to the Rust sources built by the verification script. The [
 
 ## Rune Extras
 
-Use [Rune Extras](../components/README.md) for a library dependency with tested models and views. `rf extras` lists the fourteen components and shared helpers. Use `rf extras grid --json` to see the API, source, native primitives and limits. The [pinned API audit](../components/README.md#pinned-rune-audit) distinguishes built-in behavior from each adaptation. The [second application](../components/evaluation/README.md) exercises the public API in a print shop.
+Use [Rune Extras](../components/README.md) for a library dependency with tested models and views. `rf extras` lists the fifteen components and shared helpers. Use `rf extras grid --json` to see the API, source, native primitives and limits. The [pinned API audit](../components/README.md#pinned-rune-audit) distinguishes built-in behavior from each adaptation. The [second application](../components/evaluation/README.md) exercises the public API in a print shop.
 
 The advanced grid supports column layouts, validated edits, search, predicates, stable selection and copying visible rows. Compare [services, transactions and inventory](../components/showcase/src/records.rs) with [print orders](../components/evaluation/press/orders.rs). For a fully portable example embedded in every starter, use the Field Notes data table below.
 

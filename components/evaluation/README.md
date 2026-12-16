@@ -6,7 +6,7 @@ A separate evaluator started from a fresh `rf new print-desk` scaffold using the
 
 Run `pwsh -NoProfile -File scripts/check-components.ps1` from the Factory root. The script creates a unique project under `build/reuse`, adds a relative development dependency on `rune-extras` and copies only the example adapter and its tests. It checks the pin, resolves the two new path packages offline, then runs locked Clippy, runtime tests and a headless build. Each new scaffold exercises the current generator. Replaying this fixture is a regression check. Use a new domain for a future independent evaluation.
 
-Open `build/components.html` to compare the two applications. The guide links all 35 showcase and 17 Print Desk scenes. The report in `build/components.json` records the generated consumer path, viewport, checked accessibility nodes, image paths and hashes. The [19 Print Desk tests](press/tests.rs) exercise behavior, bounds at eight widths and in-memory names for all fourteen views.
+Open `build/components.html` to compare the two applications. The guide links all 37 showcase and 17 Print Desk scenes. The report in `build/components.json` records the generated consumer path, viewport, checked accessibility nodes, image paths and hashes. The [19 Print Desk tests](press/tests.rs) exercise behavior, bounds at eight widths and in-memory names for all fourteen views.
 
 | Component | Observable result in the print shop |
 | --- | --- |

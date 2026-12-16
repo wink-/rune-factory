@@ -2833,6 +2833,7 @@ dependencies = [
  "rune-extras",
  "rune-kit-core",
  "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]

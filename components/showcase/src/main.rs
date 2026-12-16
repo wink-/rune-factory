@@ -8,7 +8,7 @@ mod view;
 use models::State;
 use rune::AppSpec;
 
-const PAGES: [(&str, &str, &str); 16] = [
+const PAGES: [(&str, &str, &str); 17] = [
     (
         "services",
         "Service monitor",
@@ -88,6 +88,11 @@ const PAGES: [(&str, &str, &str); 16] = [
         "transfer",
         "Transfer list",
         "Search available regions, move selections between panes and reorder priority.",
+    ),
+    (
+        "trade-log",
+        "Trade log",
+        "Filter six fictional fills by an inclusive date range.",
     ),
 ];
 fn main() {
@@ -178,6 +183,15 @@ fn main() {
             ("transfer", |s| s.page = 15),
             ("transfer-light", |s| {
                 s.page = 15;
+                s.dark = false;
+            }),
+            ("trade-log", |s| {
+                s.page = 16;
+                s.trade_dates.open();
+            }),
+            ("trade-log-light", |s| {
+                s.page = 16;
+                s.trade_dates.open();
                 s.dark = false;
             }),
             ("inventory-error", |s| {

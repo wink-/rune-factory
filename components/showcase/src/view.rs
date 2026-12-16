@@ -379,7 +379,7 @@ fn content(s: &State, k: &Kit, size: [f32; 2], compact: bool) -> El {
             State::validate_release,
             |step| wizard_step(s, k, step),
         ),
-        _ => TransferList::view(
+        15 => TransferList::view(
             s,
             k,
             bind!(transfer),
@@ -387,6 +387,7 @@ fn content(s: &State, k: &Kit, size: [f32; 2], compact: bool) -> El {
             "Active deployment",
             compact,
         ),
+        _ => unreachable!("trade log mounts its own overlays"),
     }
 }
 pub fn theme(dark: bool) -> Kit {
@@ -433,7 +434,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         12 => Kanban::actions(s, &mut commands, bind!(kanban)),
         13 => TagPicker::actions(s, &mut commands, bind!(tags)),
         14 => Wizard::actions(s, &mut commands, bind!(wizard), State::validate_release),
-        _ => TransferList::actions(s, &mut commands, bind!(transfer)),
+        15 => TransferList::actions(s, &mut commands, bind!(transfer)),
+        _ => (),
     }
     let mut tools = row().gap(if w < 480. { 3. } else { 8. }).center_y().h(32.);
     if narrow {
@@ -509,7 +511,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         )
         .key("summary"),
     );
-    let panel = content(s, &k, [width, (h - 2. * pad - 130.).max(170.)], compact);
+    let mut layers = Vec::new();
+    let panel = if s.page == 16 {
+        rune_showcase_demo::trade_log::panel(s, &k, bind!(trade_dates), width, &mut layers)
+    } else {
+        content(s, &k, [width, (h - 2. * pad - 130.).max(170.)], compact)
+    };
     let page = col()
         .key(format!("page-{}", PAGES[s.page].0))
         .padding(pad)
@@ -527,5 +534,5 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     if !narrow {
         layout = layout.child(side(s, &k));
     }
-    commands.wrap(s, &k, root(layout.child(page), vec![]))
+    commands.wrap(s, &k, root(layout.child(page), layers))
 }

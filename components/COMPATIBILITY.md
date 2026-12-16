@@ -1,9 +1,10 @@
 # Rune Extras compatibility
 
-The [catalog](catalog.json) and Factory CLI use Rune revision `8aff10c`. All fourteen components have desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
+The [catalog](catalog.json) and Factory CLI use Rune revision `8aff10c`. All fifteen components have desktop examples and offline checks. The shared crate compiles for `wasm32-unknown-unknown`. Browser interaction evidence covers Dispatch and the [Workbench grids](../templates/dispatch/APPS.md). A successful library build does not exercise a widget's pointer, keyboard or clipboard behavior.
 
 | Component | Desktop | Browser evidence | Next useful browser check |
 | --- | --- | --- | --- |
+| [DateRangePicker](showcase/src/trade_log.rs) | Offline Runtime and headless captures | Local WASM trade log, with the selected dates exposed as a status | Physical touch and screen readers |
 | Grid · `Grid<R>` | Checked | Local and PostgreSQL-backed interactions | Physical touch, IME and a real screen reader |
 | [Standalone grid](grid-element/README.md) · `<rune-grid>` | Browser only | [Chromium](../benchmarks/standalone/README.md) search, editing, keyboard, column preferences, mounting two grids and reconnecting | Screen readers, touch and non-Chromium browsers |
 | Remote grid · `rune_grid::VirtualGrid` | Offline Runtime | Scroll, jump, filters, sorts, layout, groups, edit, export and live refresh | Touch momentum and high network latency |
