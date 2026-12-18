@@ -104,19 +104,21 @@ impl<R> Data<R> {
         })
     }
     fn index_all(cols: &[Column<R>], records: &[R]) -> Vec<String> {
-        let mut scratch = String::new();
-        records
-            .iter()
-            .map(|r| Self::index(cols, r, &mut scratch))
-            .collect()
+        records.iter().map(|r| Self::index(cols, r)).collect()
     }
-    fn index(cols: &[Column<R>], r: &R, s: &mut String) -> String {
-        s.clear();
+    fn index(cols: &[Column<R>], r: &R) -> String {
+        let mut s = String::new();
         for col in cols {
             s.push_str(&(col.value)(r));
             s.push('\t');
         }
-        s.to_lowercase()
+        // ASCII is the common path: lowercase in place instead of allocating twice.
+        if s.is_ascii() {
+            s.make_ascii_lowercase();
+            s
+        } else {
+            s.to_lowercase()
+        }
     }
     pub fn columns(&self) -> &[Column<R>] {
         &self.columns
@@ -154,8 +156,7 @@ impl<R> Data<R> {
         }
         let index = self.records.len();
         self.lookup.insert(id.to_owned(), index);
-        self.keys
-            .push(Self::index(&self.columns, &row, &mut String::new()));
+        self.keys.push(Self::index(&self.columns, &row));
         self.records.push(row);
         self.place(index);
         Ok(())
@@ -333,7 +334,7 @@ impl<R> Data<R> {
         if (self.key)(&row) != id {
             return Err("Row identity cannot be changed".into());
         }
-        let key = Self::index(&self.columns, &row, &mut String::new());
+        let key = Self::index(&self.columns, &row);
         if self.sort.is_some() {
             let at = self
                 .order

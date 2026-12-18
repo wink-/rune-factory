@@ -330,6 +330,20 @@ impl VirtualGrid {
             send(&self.intent);
         }
     }
+    fn toggle_id(&mut self, id: &str) {
+        let before = self.summary_state();
+        if self.selected.remove(id).is_none() {
+            if self.selected.len() >= MAX_BATCH {
+                self.status = "Select up to 100 rows".into();
+                return;
+            }
+            if let Some(record) = self.page.rows.iter().find(|r| r.id == id).cloned() {
+                self.selected.insert(record.id.clone(), record);
+            }
+        }
+        self.record("button", "selection", before);
+    }
+    #[cfg(test)]
     fn toggle(&mut self, record: Record) {
         let before = self.summary_state();
         if self.selected.remove(&record.id).is_none() {
@@ -337,7 +351,8 @@ impl VirtualGrid {
                 self.status = "Select up to 100 rows".into();
                 return;
             }
-            self.selected.insert(record.id.clone(), record);
+            self.toggle_id(&record.id);
+            return;
         }
         self.record("button", "selection", before);
     }
