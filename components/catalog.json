@@ -296,7 +296,7 @@
       "board-right-rel-101": "button"
     },
     "tags": {
-      "labels-picker": "group",
+      "labels-picker": "scroll-view",
       "labels-add": "button",
       "labels-clear": "button"
     },
@@ -306,7 +306,7 @@
       "release-reset": "button"
     },
     "transfer": {
-      "regions-transfer": "group",
+      "regions-transfer": "scroll-view",
       "regions-assign-all": "button",
       "regions-remove-all": "button"
     }

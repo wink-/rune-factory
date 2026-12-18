@@ -113,9 +113,9 @@ test = true
                 stock = @{'stock-apply'='button'}; schedule = @{run='group'}
                 steps = @{steps='group'}; commands = @{'actions-orders'='button'}
                 board = @{'jobs-board'='group'; 'jobs-add'='button'}
-                finishes = @{'finishes-picker'='group'; 'finishes-add'='button'}
+                finishes = @{'finishes-picker'='scroll-view'; 'finishes-add'='button'}
                 setup = @{'setup-wizard'='group'; 'setup-next'='button'}
-                crew = @{'crew-transfer'='group'; 'crew-assign-all'='button'}
+                crew = @{'crew-transfer'='scroll-view'; 'crew-assign-all'='button'}
                 night = @{orders='grid'}; empty = @{'orders-clear'='button'}; matched = @{orders='grid'}
             }
             $reuseScenes = $catalog.components | ForEach-Object {
