@@ -182,6 +182,12 @@ impl<R: Clone + 'static> Grid<R> {
         self.search = TextEdit::new(q);
         self.update_search();
     }
+    /// Current sort indicator without materializing the full column layout.
+    pub fn sort_state(&self) -> Option<(&str, bool)> {
+        self.table
+            .sort()
+            .map(|(id, dir)| (id, dir == SortDir::Descending))
+    }
     pub fn sort(&mut self, id: &str, desc: bool) -> Result<(), String> {
         if self.table.is_column_hidden(id) {
             return Err("Show the column before sorting".into());

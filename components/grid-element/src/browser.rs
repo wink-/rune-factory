@@ -1,7 +1,7 @@
 use super::model::{Input, Model, Row};
 use rune::{AppHandle, AppSpec, Cx, El, Runtime};
 use rune_extras::{
-    Bind, Grid,
+    Bind, ColumnPreferences, Grid, GridSearchOptions,
     design::{Accent, Appearance, Density, Design},
     kit::root,
     shortcuts::{Actions, GRID, Shortcuts},
@@ -50,7 +50,20 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     )
 }
 
-fn publish(rt: &Runtime<State>, previous: &mut String) {
+#[derive(Default)]
+struct Published {
+    revision: u32,
+    count: usize,
+    first: Option<String>,
+    last: Option<String>,
+    query: String,
+    sort: Option<(String, bool)>,
+    selected: Vec<String>,
+    columns: ColumnPreferences,
+    search: GridSearchOptions,
+}
+
+fn publish(rt: &Runtime<State>, previous: &mut Option<Published>) {
     let m = &rt.state.model;
     for change in m.take_edits() {
         notify("cell-change", &change.to_string());
@@ -60,18 +73,64 @@ fn publish(rt: &Runtime<State>, previous: &mut String) {
     }
     let g = &m.grid;
     let data = g.data();
+    let count = data.len();
+    let first = (!data.is_empty()).then(|| data.id(0));
+    let last = (!data.is_empty()).then(|| data.id(count - 1));
+    let query = g.query();
+    let sort = g.sort_state();
+    let search = g.search_options();
+    let selected_same = previous
+        .as_ref()
+        .is_some_and(|p| g.selection().eq(p.selected.iter().map(String::as_str)));
+    let columns_same = previous
+        .as_ref()
+        .is_some_and(|p| !g.columns_changed(&p.columns));
+    let unchanged = previous.as_ref().is_some_and(|p| {
+        p.revision == rt.state.revision
+            && p.count == count
+            && p.first.as_deref() == first
+            && p.last.as_deref() == last
+            && p.query == query
+            && p.sort.as_ref().map(|(id, desc)| (id.as_str(), *desc)) == sort
+            && p.search == search
+            && selected_same
+            && columns_same
+    });
+    if unchanged {
+        return;
+    }
+    let p = previous.get_or_insert_with(Published::default);
+    if p.first.as_deref() != first {
+        p.first = first.map(str::to_owned);
+    }
+    if p.last.as_deref() != last {
+        p.last = last.map(str::to_owned);
+    }
+    if p.query != query {
+        p.query = query.to_owned();
+    }
+    if p.sort.as_ref().map(|(id, desc)| (id.as_str(), *desc)) != sort {
+        p.sort = sort.map(|(id, desc)| (id.to_owned(), desc));
+    }
+    if p.search != search {
+        p.search = search;
+    }
+    if !selected_same {
+        p.selected = g.selection().map(str::to_owned).collect();
+    }
+    if !columns_same {
+        p.columns = g.column_preferences();
+    }
+    p.revision = rt.state.revision;
+    p.count = count;
     let state = json!({
-        "revision": rt.state.revision, "count": data.len(),
-        "firstId": (!data.is_empty()).then(||data.id(0)),
-        "lastId": (!data.is_empty()).then(||data.id(data.len()-1)),
-        "query": g.query(), "sort":g.layout().sort, "selected": g.selection().collect::<Vec<_>>(),
-        "columns":g.column_preferences(), "search":g.search_options()
+        "revision": p.revision, "count": p.count,
+        "firstId": p.first, "lastId": p.last,
+        "query": p.query, "sort": p.sort, "selected": p.selected,
+        "columns": p.columns, "search": p.search
     })
     .to_string();
-    if state != *previous {
-        notify("state-change", &state);
-        *previous = state;
-    }
+    notify("state-change", &state);
 }
 
 fn parse(raw: &str) -> Result<Input, JsValue> {
@@ -86,7 +145,7 @@ pub fn start(raw: &str) -> Result<(), JsValue> {
         keys: Shortcuts::new(&[GRID], &[])?,
         revision: 1,
     };
-    let mut last = String::new();
+    let mut last: Option<Published> = None;
     let app = AppSpec::new(
         "Rune Grid",
         (960., 480.),
