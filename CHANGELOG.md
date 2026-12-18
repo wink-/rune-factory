@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
 
 - Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.
 - Pinned the starter and Rune Extras to [Rune `8aff10c`](https://github.com/anomalyco/rune/commit/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007). Existing apps retain their locked revisions. The Dock divider now fits its keyboard-accessible handle. Portfolio time labels follow the measured chart width.
@@ -18,6 +18,8 @@
 
 - Hardened the workflow and standalone grid work: audit comparisons now preserve settle and scene capture conditions, failed scene batches clean all temporary trees, standalone grid edits queue without loss, startup failures reject commands promptly, and Kanban tag keys cannot collide. Keyboard gating now accounts for root-level and doc-tests; verification counts and example names were refreshed.
 - Refined the workflow visuals: the wizard body is a centered, width-bounded card with a stronger progress bar and a tinted selected channel button; tag suggestions and transfer panes size to their content with bounded internal scrolling instead of filling the viewport.
+- Reduced grid overhead: the standalone grid publishes state only when it changes, the remote grid avoids cloning whole records per visible cell, ASCII search indexes lowercase in place instead of allocating twice, and `rune-extras` feature-gates optional components so lean consumers request only the grid. Each optional component has a matching Cargo feature, and `default = ["full"]` keeps every component for existing consumers.
+- Corrected the accessibility contract for the Tags and Transfer pickers in the catalog and the Print Desk consumer check. Their scrollable roots report `scroll-view`, which is how Rune resolves any scrolling box, so the rendered layout audit passes again for every scene.
 
 ## 0.3.3
 
