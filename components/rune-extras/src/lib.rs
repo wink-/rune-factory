@@ -5,36 +5,62 @@ pub use rune;
 use rune::{El, TextStyle, row, text};
 pub use rune_extras_core::*;
 pub use rune_kit_core as kit;
+#[cfg(feature = "date_range")]
 mod date_range;
 pub mod design;
+#[cfg(feature = "dock")]
 mod dock;
+#[cfg(feature = "form")]
 mod form;
+#[cfg(feature = "grid")]
 mod grid;
+#[cfg(feature = "kanban")]
 mod kanban;
 mod palette;
+#[cfg(feature = "plan")]
 mod plan;
+#[cfg(feature = "query")]
 mod query;
+#[cfg(feature = "sheet")]
 mod sheet;
 pub mod shortcuts;
+#[cfg(feature = "tags")]
 mod tags;
+#[cfg(feature = "transfer")]
 mod transfer;
+#[cfg(feature = "tree")]
 mod tree;
+#[cfg(feature = "wizard")]
 mod wizard;
+#[cfg(feature = "workflow")]
 mod workflow;
 
+#[cfg(feature = "date_range")]
 pub use date_range::*;
+#[cfg(feature = "dock")]
 pub use dock::*;
+#[cfg(feature = "form")]
 pub use form::*;
+#[cfg(feature = "grid")]
 pub use grid::*;
+#[cfg(feature = "kanban")]
 pub use kanban::*;
 pub use palette::*;
+#[cfg(feature = "plan")]
 pub use plan::*;
+#[cfg(feature = "query")]
 pub use query::*;
+#[cfg(feature = "sheet")]
 pub use sheet::*;
+#[cfg(feature = "tags")]
 pub use tags::*;
+#[cfg(feature = "transfer")]
 pub use transfer::*;
+#[cfg(feature = "tree")]
 pub use tree::*;
+#[cfg(feature = "wizard")]
 pub use wizard::*;
+#[cfg(feature = "workflow")]
 pub use workflow::*;
 
 /// Pair of noncapturing accessors. Keeps widget instances independent in one application.
@@ -70,6 +96,7 @@ fn muted(value: impl Into<String>, k: &Kit) -> El {
 /// A status line shared by the workflow components. An error is an assertive alert on Kit's
 /// danger surface, whose text the theme keeps at AA contrast. Anything else is a polite
 /// status region, so a screen reader hears the result of what it just did.
+#[allow(dead_code)]
 pub(crate) fn notice(message: &str, error: bool, k: &Kit, key: String) -> El {
     row()
         .key(key)
