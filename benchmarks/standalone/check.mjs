@@ -84,6 +84,28 @@ try {
   await page.waitForFunction(()=>!Object.keys(primaryGrid.state.columns).length);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
 
+  // A replacement that stops remembering widths must drop the ones it published before.
+  const current = frame() ?? page;
+  const header = current.getByRole("columnheader",{name:"Customer"});
+  let box = await header.boundingBox();
+  // The reset above animates the declared width back, so wait for the divider to settle.
+  for (let still = 0, i = 0; still < 3 && i < 30; i++) {
+    await page.waitForTimeout(100);
+    const next = await header.boundingBox();
+    still = next && Math.abs(next.x-box.x) < 0.5 && Math.abs(next.width-box.width) < 0.5 ? still+1 : 0;
+    box = next;
+  }
+  await drag(box.x+box.width-2,box.y+16,-40);
+  await page.waitForFunction(()=>primaryGrid.state.columns.widths?.[0][1]===198);
+  const revision = await page.evaluate(()=>primaryGrid.state.revision);
+  await page.evaluate(()=>{primaryGrid.options={remember:{widths:false}};});
+  await page.waitForFunction(r=>primaryGrid.state.revision>r && !primaryGrid.state.columns.widths, revision);
+  await page.evaluate(()=>{primaryGrid.options={};});
+  await page.waitForFunction(r=>primaryGrid.state.revision>r+1, revision);
+  await page.evaluate(()=>primaryGrid.resetColumns());
+  await page.waitForFunction(r=>primaryGrid.state.revision>r+2 && !Object.keys(primaryGrid.state.columns).length, revision);
+  assert.equal(await page.evaluate(()=>localStorage.length),0);
+
   await page.evaluate(()=>{ window.addSecond(); });
   await page.waitForFunction(()=>window.peer?.state?.count===100000);
   await page.evaluate(()=>peer.search("off port"));
@@ -140,7 +162,7 @@ try {
   } finally {
     await failedPage.close();
   }
-  console.log("Passed keyboard, ARIA roles, filtering, editing, saved layout, two instances, reconnection, schema and row replacement, errors and recovery, startup failure, and height.");
+  console.log("Passed keyboard, ARIA roles, filtering, editing, saved layout, a narrower remember policy, two instances, reconnection, schema and row replacement, errors and recovery, startup failure, and height.");
 } finally {
   await browser.close();
   server.close();

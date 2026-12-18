@@ -8,13 +8,15 @@ use rune_extras::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use wasm_bindgen::prelude::*;
 
 struct State {
     model: Model,
     keys: Shortcuts,
     revision: u32,
+    /// Set when a replacement can track fewer column preferences than the cached ones.
+    replaced: Cell<bool>,
 }
 
 thread_local! {
@@ -70,6 +72,11 @@ fn publish(rt: &Runtime<State>, previous: &mut Option<Published>) {
     }
     if rt.pressing() {
         return;
+    }
+    // `columns_changed` only compares the fields the current policy tracks, so a replacement
+    // that stops remembering some of them would keep publishing the earlier values.
+    if rt.state.replaced.replace(false) {
+        *previous = None;
     }
     let g = &m.grid;
     let data = g.data();
@@ -144,6 +151,7 @@ pub fn start(raw: &str) -> Result<(), JsValue> {
         model,
         keys: Shortcuts::new(&[GRID], &[])?,
         revision: 1,
+        replaced: Cell::new(false),
     };
     let mut last: Option<Published> = None;
     let app = AppSpec::new(
@@ -193,7 +201,10 @@ pub fn command(raw: &str) -> Result<(), JsValue> {
                         notify("cell-change", &change.to_string());
                     }
                     match Model::new(input) {
-                        Ok(new) => s.model = new,
+                        Ok(new) => {
+                            s.model = new;
+                            s.replaced.set(true);
+                        }
                         Err(e) => {
                             notify("grid-error", &json!(e).to_string());
                             return;
