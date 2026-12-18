@@ -86,12 +86,12 @@ fn cell(s: &VirtualGrid, k: &kit::Kit, index: usize, key: &str, marks: &SearchQu
     }
     if key == "id" {
         let selected = s.selected.contains_key(&r.id);
-        let item = r.clone();
+        let id = r.id.clone();
         return Cell::el(highlight_matches(
             Button::new(r.id.clone())
                 .variant(ButtonVariant::Ghost)
                 .pressed(selected)
-                .on_press(move |s: &mut VirtualGrid| s.toggle(item.clone()))
+                .on_press(move |s: &mut VirtualGrid| s.toggle_id(&id))
                 .build(k)
                 .key(format!("pick-{}", r.id))
                 .label(format!(
