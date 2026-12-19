@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added `scripts/check-rune-pins.py` and offline fixture tests for the standing Rune pin rule. It validates the
+  template/components pins and every Rune `rev` in the Cargo manifests/lockfiles, reports upstream `dev` drift
+  with `ahead_by` and a compare URL, supports `--offline`/`--json`/`--strict`/`--max-ahead`, and runs in CI as a
+  warning until the Windows re-evaluation gate is completed. Documented the policy in `AGENTS.md`, `PLAN.md`,
+  `README.md` and `docs/rune-pins.md`; the 2026-12-19 audit found pin `8aff10c` consistent and about 2,100
+  commits behind upstream `dev` (`4cba9d5b` at the latest audit query).
+
 ## 0.3.4
 
 - Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.

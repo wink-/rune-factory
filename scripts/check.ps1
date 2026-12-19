@@ -22,6 +22,8 @@ try {
     }
     python scripts/validate.py
     python -B scripts/test-capture.py
+    python -B scripts/test_rune_pins.py
+    python scripts/check-rune-pins.py --offline
     & "$root/scripts/test-layout.ps1"
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings

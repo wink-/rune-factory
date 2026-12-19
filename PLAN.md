@@ -24,6 +24,10 @@ The [Rune Extras library](components/README.md) adds a fast model crate, an inde
 3. **Validation.** The full check verifies both app workspaces, captures all declared scenes and checks the accessibility tree. The local development trial used the skill to adapt a fresh scaffold into a two-team scoreboard, including increment, reset, tie and lead changes. Scratch projects stay under ignored build directories.
 4. **Reusable tools.** The CLI embeds the template, delegates app-specific steps to versioned PowerShell scripts, and compares decoded PNGs. Windows CI exercises the offline path. The local Windows package gate extracts and checks the built binaries.
 
+## Rune pin policy
+
+The standing rule (approved 2026-12-19) is that **any Rune SHA/pin bump triggers a rune-factory re-evaluation**. Factory tracks a full `dev` SHA, not a release tag: the template Studio pin is canonical for generated projects, the components pin mirrors it, and the Cargo manifests, lockfiles and CLI-embedded pins must change together. `scripts/check-rune-pins.py` checks consistency and reports upstream drift; a bump still requires the Windows re-evaluation gate. Details and current audit: [docs/rune-pins.md](docs/rune-pins.md).
+
 ## Next work
 
 The [Room Book trial](benchmarks/rooms/README.md) exercised one new brief with eight withheld cases. Use a fresh task for the next trial.

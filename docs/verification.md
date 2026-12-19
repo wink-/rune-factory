@@ -79,6 +79,13 @@ node --test scripts/test-gallery.cjs
 
 The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
 
+For the standing pin policy and the deterministic consistency/drift check, see [docs/rune-pins.md](rune-pins.md).
+
+At the 2026-12-19 audit, `python scripts/check-rune-pins.py --upstream-ref dev` reported internal consistency
+`ok` and a drift warning: pin `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`, upstream `dev`
+`4cba9d5a828c16cd4b6905a7cab3fcdac2c3848e`, 2106 commits ahead. No pin bump or Windows re-evaluation was run
+in that change.
+
 ```powershell
 rf trial a3d91292c808d924c3e4035d821904a421b9bb80
 ```
