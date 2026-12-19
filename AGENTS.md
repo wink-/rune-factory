@@ -9,6 +9,14 @@ Always-on engineering and agent-harness rules for `rune-factory`. Keep all Rust 
 - **Keep Lockfiles & Manifests in Sync**: Any change to shared crate APIs or version bumps MUST verify and update all workspace `Cargo.toml` / `Cargo.lock` pairs and `CHANGELOG.md`.
 - **Module Size Hygiene**: Split growing state, runtime, and view modules before any source file crosses ~30 KB (`~800 lines`). Do not allow monolithic "god files" to accumulate in Rune UI crates.
 
+## Rune pin policy and drift gate
+
+- **Standing rule (approved 2026-12-19):** any Rune SHA/pin bump triggers a rune-factory re-evaluation. Do not bump a pin as a side effect of another change.
+- **Policy:** Factory tracks a full 40-character Rune **`dev` SHA**, not a release tag, because upstream moves faster than tags and `rf trial` needs a full commit. External apps may choose their own pin policy.
+- **Single source of truth:** `templates/desktop-app/crates/pulse-studio/.rune-pin.json` is canonical for templates and generated projects. `components/.rune-pin.json` mirrors it. Both pins, the Rune `rev` entries in `components/Cargo.toml` and the Studio manifest, their lockfiles, and the CLI-embedded pins must change together.
+- **Check:** `python scripts/check-rune-pins.py --offline` validates pin/Cargo consistency. `python scripts/check-rune-pins.py --upstream-ref dev` reports upstream drift; drift is a warning by default because a bump requires the Windows re-evaluation gate. Add `--strict` to fail on drift beyond `--max-ahead`. Tests: `python -B scripts/test_rune_pins.py` (offline).
+- **Re-evaluation gate (Windows):** after a bump, rebuild the matching Rune CLI and `rf`, run `rf doctor`, `scripts/check.ps1`, `scripts/check-components.ps1`, a benchmark/demo smoke (`rf demo desk-watch --no-render`), and `rf trial <new-sha>`; record evidence in `docs/verification.md`. Do not fake these checks on Linux. See `docs/rune-pins.md`.
+
 ## Builder vs. Holdout Isolation
 
 - **Holdout Scenarios Are Read-Only to Builders**: Coding agents executing inside the Inner Loop MUST NOT edit external holdout scenario files, digital-twin fixtures, or sidecar policy rules to force a failing verification run green. If a holdout check fails, fix the implementation or escalate an ambiguous spec to the human operator.

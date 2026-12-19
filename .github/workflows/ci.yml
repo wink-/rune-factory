@@ -81,3 +81,20 @@ jobs:
       - name: Pack the standalone grid and check its TypeScript and browser API
         shell: pwsh
         run: ./scripts/check-grid-element.ps1 -Setup -Quick
+
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Test the pin-drift check offline
+        run: python -B scripts/test_rune_pins.py
+      - name: Check Rune pin consistency and upstream drift
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check-rune-pins.py --upstream-ref dev

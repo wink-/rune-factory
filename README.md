@@ -113,6 +113,23 @@ For an active Workbench grid, [enable read-only inspection](templates/dispatch/A
 
 ## Check Rune upstream
 
+The current pins are `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007` in both
+[`templates/desktop-app/crates/pulse-studio/.rune-pin.json`](templates/desktop-app/crates/pulse-studio/.rune-pin.json)
+and [`components/.rune-pin.json`](components/.rune-pin.json). `scripts/check-rune-pins.py` checks that both pins
+and every Rune `rev` in the Cargo manifests and lockfiles agree:
+
+```sh
+python scripts/check-rune-pins.py --offline
+python scripts/check-rune-pins.py --upstream-ref dev
+```
+
+Upstream drift is a warning by default because a bump requires the Windows re-evaluation gate; add `--strict` to
+fail on drift beyond `--max-ahead`. The offline tests are `python -B scripts/test_rune_pins.py`. CI runs both the
+offline tests and the upstream check. At the 2026-12-19 audit the pins were consistent and upstream `dev` was
+about 2,100 commits ahead (it advanced from 2104 to 2106 during the audit); no bump is included here because the
+Windows gate was not run. See [docs/rune-pins.md](docs/rune-pins.md) for the policy and exact re-evaluation
+commands.
+
 1. Run `rf upstream` to read the local pin, the current GitHub `dev` commit and a comparison URL. This needs a network connection. Append `--json` for scripts. `samples`, `sample` and `api` also accept that flag.
 2. Review the proposed commit. Run `rf trial <full-sha>` in a trusted directory. This builds dependencies and executes tests, so choose code you trust. Allow space and time for two clean Rust builds.
 3. Read `build/upstream/<run>/trial.json`. Inspect `baseline/pulse/build` and `candidate/pulse/build` inside the run. Only the new candidate is repinned. Both copies come from the installed CLI. The comparison checks exact pixels, viewports and declared accessibility data. Any difference requires review and returns a failing exit status.
