@@ -4,10 +4,10 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-# The pinned Windows jump-list code needs Win32_System_Variant via AccessKit.
-# Keep accessibility enabled even when the showcase is outside the build.
-rune = { workspace = true, features = ["accessibility"] }
-rune-kit-core.workspace = true
+# Upstream default features include accessibility; the gate builds this crate on its own, so every
+# Rune Kit feature its widgets need is named here rather than borrowed from the showcase.
+rune.workspace = true
+rune-kit-core = { workspace = true, features = ["table", "shell-layout", "extra-widgets", "menu"] }
 rune-extras-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

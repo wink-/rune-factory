@@ -11,7 +11,7 @@ crate-type = ["cdylib","rlib"]
 webgl = ["rune/webgl"]
 
 [dependencies]
-rune = { workspace = true, features = ["embedded-fonts"] }
+rune.workspace = true
 rune-grid = { path = "../rune-grid", features = ["dashboard"] }
 serde_json.workspace = true
 
