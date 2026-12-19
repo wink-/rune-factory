@@ -2,13 +2,9 @@ import assert from "node:assert/strict";
 import { chromium } from "../../build/web-tools/node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
 import { serve } from "./serve.mjs";
+import { byRole } from "./role.mjs";
 
 export const round = n => Math.round(n * 10) / 10;
-// Rune exposes each control once in its semantic accessibility mirror. At Rune d8452f85 the focus proxy
-// (id rune-focus-*) also carries the focused control's role and name, so a role query finds that control
-// twice. Role queries leave the proxies out, and keep matching the page's own elements.
-export const byRole = (page, ...args) =>
-  page.getByRole(...args).and(page.locator(':not([id^="rune-focus-"])'));
 export function percentile(numbers, fraction) {
   const sorted = [...numbers].sort((a,b) => a-b);
   assert(sorted.length > 0, "No samples");

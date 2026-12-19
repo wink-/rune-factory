@@ -2,7 +2,8 @@ import { chromium } from "../../build/web-tools/node_modules/playwright/index.mj
 import assert from "node:assert/strict";
 import { mkdirSync,writeFileSync } from "node:fs";
 import { origin,editor,reader,contract,page as query,restore,loadTest,searchTest,median } from "./live-api.mjs";
-import { observeRenderer, byRole } from "./session.mjs";
+import { observeRenderer } from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 mkdirSync("output/playwright",{recursive:true});
 await contract();

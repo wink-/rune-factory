@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { open, byRole } from "./session.mjs";
+import { open } from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 export async function interactions(env) {
   const { page, until, click, initial, read, done } = await open(env, "rows=100000", { hasTouch: true });

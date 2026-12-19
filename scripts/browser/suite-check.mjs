@@ -3,7 +3,8 @@ import {writeFileSync,mkdirSync,readFileSync} from "node:fs";
 import {chromium} from "../../build/web-tools/node_modules/playwright/index.mjs";
 import {origin,editor,reader,median} from "./live-api.mjs";
 import {verify,call,rows,restore,checkExport} from "./suite-api.mjs";
-import { observeRenderer, byRole } from "./session.mjs";
+import {observeRenderer} from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 const report={};
 const filters=await verify(report);

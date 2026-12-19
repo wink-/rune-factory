@@ -4,7 +4,8 @@ import {chromium} from "../../build/web-tools/node_modules/playwright/index.mjs"
 import {origin,reader,median} from "./live-api.mjs";
 import {call} from "./suite-api.mjs";
 import {projections} from "./chart-api.mjs";
-import { observeRenderer, byRole } from "./session.mjs";
+import {observeRenderer} from "./session.mjs";
+import { byRole } from "./role.mjs";
 const projection=await projections();
 const channel=process.env.DISPATCH_BROWSER||"chrome";
 const browser=await chromium.launch({headless:true,...(channel==="chromium"?{}:{channel})});

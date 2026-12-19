@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { chromium } from "../../build/web-tools/node_modules/playwright/index.mjs";
-import { byRole } from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 const site=process.argv[2];
 assert(site, "Pass the gallery directory or its public URL");

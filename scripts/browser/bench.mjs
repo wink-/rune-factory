@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { open, percentile, round, byRole } from "./session.mjs";
+import { open, percentile, round } from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 export async function benchmark(env, rows, mode) {
   const { initial, page, read, until, click, done, binary } = await open(
