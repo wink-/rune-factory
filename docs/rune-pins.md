@@ -40,7 +40,27 @@ python -B scripts/test_rune_pins.py                     # offline fixture tests
   `--upstream-ahead` injects a commit distance for fixtures and offline reports. CI runs the offline tests and
   the upstream check (`GITHUB_TOKEN` is used for the GitHub compare API when available).
 
-## Audit at 2026-12-19
+## Pin `d8452f85`, 2026-12-19
+
+The refresh to one frozen `dev` commit was rehearsed on GitHub-hosted runners and then verified with the
+[re-evaluation gate](#re-evaluation-gate-windows-after-a-bump) on a Windows machine with an AMD Radeon RX 6600 XT.
+The record is in [verification.md](verification.md#verified-at-d8452f85-dec-19-2026).
+
+| Item | Value |
+| --- | --- |
+| Pin | `d8452f85de5887ea20a6bed4a20c79f641682170` (upstream PR [#10337](https://github.com/anomalyco/rune/pull/10337), merged 2026-12-19T16:05Z) |
+| Template pin, components pin | both the pin; `required_patches` is `[]` in both |
+| Cargo Rune references | 123 across the 6 manifests/lockfiles; all match the pin |
+| `rune pins sync --rev <pin>` | exit 0 in both workspaces on a copy of `main` at `933508a`: the two `rev`s updated, the five `[patch.crates-io]` entries removed (upstream's root manifest has none at this revision, and the five patched crates are gone from its tree), the pin files written and both lockfiles refreshed. `rune pins check` then reports "Rune pins agree" |
+| Lockfiles | `components/Cargo.lock` 450 → 124 packages and the Studio's 432 → 89, with `rune` on upstream's default features |
+| Upstream `dev` | the pin itself at the freeze (16:48Z); 19 commits further at 19:14Z; 21 commits further (`d58f7ea879c0fd0757fbf0556172a854e539e528`) when the Windows gate ran. The drift check reports a warning from then on, as it does between any two refreshes |
+| Upstream CI at the pin | the PR's checks were green (check, clippy, hygiene, wasm-check, clippy-wasm, wasm-check-companions, windows-check); `www` on the push was green and its scheduled deploy failed; android was green. The scheduled "Linux and Windows tests" fails on it: Linux shards 1–4, Windows foundation 8197 passed / 11 failed, kit-and-web-apps 3951 passed / 22 failed (among them Kit's table resize, switch focus, scroll bar, swipe row and tree tests, and `rune-kit` markdown), tools 243 passed / 1 failed, shard 2 cancelled. Every completed scheduled run in the 14 hours before failed as well. Those Kit failures did not show up in this repository's gate |
+| GitHub-hosted gate | green: the offline Windows gate with the installed CLI and skill, and the browser job in headless Chromium on the cpu renderer |
+| Windows gate | passed on one host: the offline and rendered `scripts/check.ps1`, the rendered `scripts/check-components.ps1`, `rf demo` both ways, a self-trial, the golden comparison, its re-baseline and the rerun that found no difference, and the browser checks in Chrome on WebGPU. The before/after `rf trial` stops at a compile error in the starter of `main`, a limit of the method across this API change; see the record |
+| Status | verified pin since 2026-12-19. Not covered: a screen reader, the interactive Windows shell paths, other hosts and GPUs. A lean feature set and the `app-webgl` variant are separate decisions |
+
+## Audit at 2026-12-19, pin `8aff10c`
+
 
 | Item | Value |
 | --- | --- |

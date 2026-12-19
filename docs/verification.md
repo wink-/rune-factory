@@ -75,16 +75,113 @@ npm.cmd install --ignore-scripts --no-audit --no-fund --prefix build/gallery-tes
 node --test scripts/test-gallery.cjs
 ```
 
+## Verified at `d8452f85`, Dec 19 2026
+
+The pin moved from `8aff10c` to `d8452f85de5887ea20a6bed4a20c79f641682170` in two steps: first on GitHub-hosted runners, then with the
+re-evaluation gate of [docs/rune-pins.md](rune-pins.md#re-evaluation-gate-windows-after-a-bump) on one Windows
+machine with a GPU. The full report of the second step is the [Stage B comment on issue #2](https://github.com/wink-/rune-factory/issues/2#issuecomment-7874338795).
+
+| Host | Value |
+| --- | --- |
+| Operating system | Windows 11 Home, build 26300, x64 |
+| Processor | AMD Ryzen 7 5700X (8 cores, 16 threads) |
+| Graphics | AMD Radeon RX 6600 XT, driver 32.0.21045.35002. The gate does not print the adapter it picks, and no adapter fallback appeared in any log |
+| Tools | Rust 1.99.1 (rustc 58cf8f9c3), cargo 1.99.1, PowerShell 7.6.11, Python 3.13.17 with PyYAML 6.0.5, Node 26.12.1, Chrome 159.0.8154.59 |
+| Screen reader | none running |
+| Checkout | the branch that carried this change before the golden images and this record were added; its files are those of the first two commits of this change |
+
+### On GitHub-hosted runners
+
+| `rune pins sync --rev <pin>` in the Studio workspace and in `components`, then `rune pins check` | GitHub-hosted Windows, on a copy of `main` at `933508a` | Both exit 0; the five `[patch.crates-io]` entries were removed and `required_patches` is `[]`; "Rune pins agree" |
+| fmt, `cargo check --workspace --all-targets`, clippy `-D warnings` and tests, for the root, `components` and the Studio | GitHub-hosted Windows | All pass (components 101 tests, the Studio 17) |
+| `scripts/check.ps1 -NoRender`, then `scripts/install.ps1` and `scripts/check-installed.ps1` | The `Factory checks` workflow, Windows job | Pass |
+| `scripts/check-web.ps1 -Setup` and `scripts/check-grid-element.ps1 -Setup -Quick` | The `Factory checks` workflow, browser job, headless Chromium on the cpu renderer | Pass; `app` and `app-webgl` are 22.9 MB raw each, against 18.3 and 20.7 MB at `8aff10c` |
+| Pin consistency and upstream drift | The `pins` job | Pass |
+
+### On the Windows machine, in the order of the gate
+
+| Step | Command | Exit | Time | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | `cargo +1.99.1 install --locked --git … --rev <pin> rune-cli` | 0 | 98 s | `rune 0.0.1 (d8452f85de58)` |
+| 2 | `cargo install --locked --path crates/factory-cli` | 0 | 19 s | `rf 0.3.4` with the embedded pins |
+| 3 | `rf doctor --json` | 0 | 1 s | every tool `ok` |
+| 4 | `pwsh -NoProfile -File scripts/check.ps1 -NoRender` | 0 | 502 s | the template `mode=offline status=passed`; the generated app's offline check; keyboard 22/22. A first attempt exited 1 because PyYAML was missing; installed, rerun |
+| 5 | `pwsh -NoProfile -File scripts/check.ps1` | 0 | 333 s | the template `mode=full status=passed`, 5 scenes; the generated app the same; keyboard 22/22; the component gallery with 8 sources and 12 PNGs |
+| 6 | `pwsh -NoProfile -File scripts/check-components.ps1 -FactoryCli <full path to rf.exe>` | 0 | 352 s | `build/components.json` has `rendered: true`, 37 scenes and 17 reuse checks; `components.html` links 54 renders. The script takes the full path of `rf.exe`, not a name to look up on `PATH` |
+| 7 | `rf demo desk-watch` | 0 | 89 s | `mode=scene status=passed`, the overview scene |
+| 8 | `rf demo desk-watch --no-render` | 0 | 46 s | `mode=offline status=passed`. A first attempt exited 1 because step 7 had left its project in the repository root; moved, rerun |
+| 9 | `rf trial <pin>`, with `rf` built from this change | 0 | 148 s | both sides at the new pin: `status: passed`, no changed control, no changed pixel on any scene |
+| 10 | `pwsh -NoProfile -File scripts/check.ps1 -CompareImages` | 1, as expected before the re-baseline | 192 s | 5 scenes changed, 0 missing, 0 extra; see below |
+| 11 | `python scripts/check-rune-pins.py --upstream-ref dev`, then `rf upstream --json` | 0 | 4 s | pins consistent; upstream `dev` 21 commits ahead, a drift warning |
+| 12 | `node --test scripts/test-gallery.cjs` (jsdom) | 0 | 7 s | 1 test passed |
+| 13 | `scripts/build-web.ps1 -Setup`, then `scripts/check-web.ps1 -SkipBuild -Setup -Browser chrome` | 0 | 366 s | Chrome on WebGPU: the interaction, snapshot, malformed-response and Workbench checks at 1,000, 10,000 and 100,000 rows, and the cpu and no-WebGPU cases. `app` is 22,945,604 bytes raw (8,678,926 gzipped) and `app-webgl` 22,969,561 (8,685,265) |
+| 14 | `pwsh -NoProfile -File scripts/check.ps1 -CompareImages`, after the golden images were replaced | 0 | 789 s | 0 of 2,069,760 pixels changed in each of the five pairs; no missing or extra pair; the rendered evidence `mode=full status=passed`, 5 scenes |
+
+### The before/after trial could not run
+
+`rf trial` compares the starter that the installed `rf` embeds with the same starter re-pinned to the commit it is
+given. For a picture across the two pins, `rf` was built from `main` (`933508a`, pin `8aff10c`) and given the new
+commit. The baseline rendered and passed (5 scenes, 12 gallery scenes). The re-pinned candidate stopped in
+`cargo clippy`, because the starter of `main` does not compile at the new pin: the errors are the ones this change
+fixes (`rune::accesskit` no longer exists, `Runtime::accessibility_json()` returns `rune_json::Value`, and Rune
+Kit's table items are behind the `table` feature). `trial.json` records `status: failed`, `stage: candidate
+evidence`. That is a limit of the method when a pin change needs source changes in the starter, not a rendered
+defect. No trial was run by a method that carries those changes. Follow-up: let the trial apply the starter
+changes of a branch, or compare against renders captured before the change.
+
+In its place, the baseline renders of that run (the starter at `8aff10c`) were compared by hand with the candidate
+renders of step 9: the same 5 evidence and 12 gallery scenes, no change in any viewport or declared control, and
+pixel differences on text glyph edges only. The five template images differ by the counts of the golden comparison
+below; the twelve gallery images by 96 to 5,313 pixels each, with a largest channel difference of 15. This is a
+supplementary comparison, not a passing trial.
+
+### Golden comparison and re-baseline
+
+`rf diff` against `docs/images` before the re-baseline: 5 scenes changed, 0 missing, 0 extra. Each pair was opened
+side by side with a difference overlay. Over 99.3% of the changed pixels differ by 1 to 4 levels, the largest
+connected difference is 18 pixels, and every mark lies on a text glyph edge: text antialiasing and sub-pixel
+placement, nothing else. No clipping, overlap, moved control or theme colour change was found.
+
+| Pair | Changed pixels | Of 2,069,760 | Largest channel difference | Classification |
+| --- | ---: | ---: | ---: | --- |
+| `clear` | 1,958 | 0.095% | 17 | expected |
+| `issues` | 2,356 | 0.114% | 17 | expected |
+| `light` | 3,782 | 0.183% | 17 | expected |
+| `overview` | 3,698 | 0.179% | 17 | expected |
+| `recovered` | 3,637 | 0.176% | 17 | expected |
+
+The five images in `docs/images` were then replaced by the renders of this run, in a commit of their own that names
+this host. `scripts/check.ps1 -CompareImages` was rerun on the same host with the re-baselined tree: exit 0 after
+789 s, with 0 of 2,069,760 pixels changed in each of the five pairs and no missing or extra pair. The rerun is the
+[follow-up on issue #2](https://github.com/wink-/rune-factory/issues/2#issuecomment-7876283159).
+
+### What was looked at, and what was not
+
+- Risk areas from upstream's own failing tests at this commit, in Kit's table, switch, scroll bar and tree controls:
+  not reproduced here. The gate's tests pass (54 showcase tests, 19 Print Desk tests, keyboard 22/22, 37 component
+  scenes and 17 reuse checks), and these controls were inspected in the renders: the data grid, the tree, the
+  switch, the query builder, the wizard and the Kanban board. Upstream's tests themselves were not run.
+- Images viewed side by side: the five template pairs, two gallery pairs (`library`, `activity`) and the component
+  captures named above. Not every PNG was viewed.
+- Accessibility tree: the role, name and state assertions and the accessibility tests pass. No screen reader was
+  driven, and nothing read the tree through the UI Automation bridge.
+- Web: the checks ran in Chrome on WebGPU. The focus proxy was exercised by those checks, not inspected node by
+  node, and nobody tabbed through the page by hand.
+- Not exercised: an interactive window, the tray, `rune dev`, the jump list, native menus, the clipboard, DPI and
+  multi-monitor placement.
+- One host, one GPU and one driver. A lean feature set and the `app-webgl` variant are separate decisions.
+- The two `cargo install` steps of the gate replace the machine's global `rune` and `rf` for every checkout on it.
+
 ## Rune compatibility
 
-The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
+The [starter pin](../templates/desktop-app/crates/pulse-studio/.rune-pin.json) is `d8452f85de5887ea20a6bed4a20c79f641682170`, verified on 2026-12-19 as recorded above. The records below are for earlier pins. Use `rf upstream --json` to check GitHub again. The branch changes frequently. Reproduce a particular result with the full commit below.
 
 For the standing pin policy and the deterministic consistency/drift check, see [docs/rune-pins.md](rune-pins.md).
 
 At the 2026-12-19 audit, `python scripts/check-rune-pins.py --upstream-ref dev` reported internal consistency
 `ok` and a drift warning: pin `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`, upstream `dev`
 `4cba9d5a828c16cd4b6905a7cab3fcdac2c3848e`, 2106 commits ahead. No pin bump or Windows re-evaluation was run
-in that change.
+in that change. The pin was refreshed later the same day; see the section above.
 
 ```powershell
 rf trial a3d91292c808d924c3e4035d821904a421b9bb80
@@ -118,3 +215,4 @@ The independent Round 2 report had 3,412 occurrences in 363 groups across 36 cap
 ## Limits of the evidence
 
 These checks run headlessly on one Windows host. They do not exercise a live desktop, screen reader, native clipboard, devices, other operating systems or a remote CI runner. The scene contracts cover explicitly selected accessibility nodes. Text clipping, contrast and overall visual quality still require human or agent inspection. The reports are local and unsigned. A passing template trial does not demonstrate compatibility for every downstream application.
+The `d8452f85` record above has the same limits: one host and one GPU, no screen reader, and a before/after trial that did not run.

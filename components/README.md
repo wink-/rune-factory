@@ -92,7 +92,7 @@ For a portable example that travels with a generated project, see `rf sample dat
 rune-extras = { path = "../../../rune-factory/components/rune-extras" }
 ```
 
-Match the Rune SHA and the five patches from [Cargo.toml](Cargo.toml) in the consuming workspace. Cargo takes patches from the workspace root. Check the consumer's UI lockfile after resolving the path dependency. Keep it in version control. A model-only consumer can take a path dependency on `rune-extras-core` instead. Both are local crates. Installing `rf` embeds a source index and the UI modules for reference.
+Match the Rune SHA from [Cargo.toml](Cargo.toml) in the consuming workspace. Rune `d8452f8` needs no `[patch.crates-io]` entries; an older pin does, and Cargo takes patches from the workspace root. Check the consumer's UI lockfile after resolving the path dependency. Keep it in version control. A model-only consumer can take a path dependency on `rune-extras-core` instead. Both are local crates. Installing `rf` embeds a source index and the UI modules for reference.
 
 ### Connect a grid
 
@@ -138,7 +138,7 @@ See [the complete grid definitions](showcase/src/records.rs) and [Print Desk ord
 
 ## Pinned Rune audit
 
-Checked local sources at [`8aff10c78deeaf4ed558d179a70cfb9a8c8eb007`](https://github.com/anomalyco/rune/tree/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune-kit-core/src). The table below describes that revision. Inspect `rf api Table --json`, `rf api Dock --json`, `rf api Timeline --json` and `rf api NodeGraph --json` before adapting the code to another pin. Look under `crates/rune-kit-core/src` and `crates/rune-headless/src` in its checkout.
+The table below was checked against local sources at [`8aff10c`](https://github.com/anomalyco/rune/tree/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007/crates/rune-kit-core/src), when this table was last reviewed. Rune `d8452f8`, the current pin, moves Kit's widgets behind the Cargo features `table`, `shell-layout`, `extra-widgets` and `menu`, which this library enables where it uses them; the table's rows have not been rewritten against that revision. Inspect `rf api Table --json`, `rf api Dock --json`, `rf api Timeline --json` and `rf api NodeGraph --json` before adapting the code to another pin. Look under `crates/rune-kit-core/src` and `crates/rune-headless/src` in its checkout.
 
 | Component | Built into Rune at this pin | Behavior added here |
 | --- | --- | --- |

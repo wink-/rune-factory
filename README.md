@@ -37,7 +37,7 @@ With the [prerequisites and CLI installed](#install), run `rf doctor` to check t
 
 ## Install
 
-Use Git, Rustup, PowerShell 7.3+ and, on Windows, Visual Studio C++ build tools with the MSVC Rust toolchain. The project pins Rust 1.99.1 and [Rune `8aff10c`](https://github.com/anomalyco/rune/commit/8aff10c78deeaf4ed558d179a70cfb9a8c8eb007). After a pin change, use the [matching Rune CLI](docs/quickstart.md) and rebuild `rf`. First builds need network access to fetch the pinned sources.
+Use Git, Rustup, PowerShell 7.3+ and, on Windows, Visual Studio C++ build tools with the MSVC Rust toolchain. The project pins Rust 1.99.1 and [Rune `d8452f8`](https://github.com/anomalyco/rune/commit/d8452f85de5887ea20a6bed4a20c79f641682170). After a pin change, use the [matching Rune CLI](docs/quickstart.md) and rebuild `rf`. First builds need network access to fetch the pinned sources.
 
 From this checkout, run the installer once.
 
@@ -113,7 +113,7 @@ For an active Workbench grid, [enable read-only inspection](templates/dispatch/A
 
 ## Check Rune upstream
 
-The current pins are `8aff10c78deeaf4ed558d179a70cfb9a8c8eb007` in both
+The current pins are `d8452f85de5887ea20a6bed4a20c79f641682170` in both
 [`templates/desktop-app/crates/pulse-studio/.rune-pin.json`](templates/desktop-app/crates/pulse-studio/.rune-pin.json)
 and [`components/.rune-pin.json`](components/.rune-pin.json). `scripts/check-rune-pins.py` checks that both pins
 and every Rune `rev` in the Cargo manifests and lockfiles agree:
@@ -126,9 +126,11 @@ python scripts/check-rune-pins.py --upstream-ref dev
 Upstream drift is a warning by default because a bump requires the Windows re-evaluation gate; add `--strict` to
 fail on drift beyond `--max-ahead`. The offline tests are `python -B scripts/test_rune_pins.py`. CI runs both the
 offline tests and the upstream check. At the 2026-12-19 audit the pins were consistent and upstream `dev` was
-about 2,100 commits ahead (it advanced from 2104 to 2106 during the audit); no bump is included here because the
-Windows gate was not run. See [docs/rune-pins.md](docs/rune-pins.md) for the policy and exact re-evaluation
-commands.
+about 2,100 commits ahead (it advanced from 2104 to 2106 during the audit). The pins then moved to `d8452f8`,
+checked with the offline gate and the browser checks on GitHub-hosted runners and with the Windows
+re-evaluation gate on a Windows machine with an AMD Radeon RX 6600 XT. See
+[docs/verification.md](docs/verification.md) for what that covered and what it did not, and
+[docs/rune-pins.md](docs/rune-pins.md) for the policy and the exact re-evaluation commands.
 
 1. Run `rf upstream` to read the local pin, the current GitHub `dev` commit and a comparison URL. This needs a network connection. Append `--json` for scripts. `samples`, `sample` and `api` also accept that flag.
 2. Review the proposed commit. Run `rf trial <full-sha>` in a trusted directory. This builds dependencies and executes tests, so choose code you trust. Allow space and time for two clean Rust builds.
