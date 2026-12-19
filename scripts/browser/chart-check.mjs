@@ -4,7 +4,7 @@ import {chromium} from "../../build/web-tools/node_modules/playwright/index.mjs"
 import {origin,reader,median} from "./live-api.mjs";
 import {call} from "./suite-api.mjs";
 import {projections} from "./chart-api.mjs";
-import {observeRenderer} from "./session.mjs";
+import { observeRenderer, byRole } from "./session.mjs";
 const projection=await projections();
 const channel=process.env.DISPATCH_BROWSER||"chrome";
 const browser=await chromium.launch({headless:true,...(channel==="chromium"?{}:{channel})});
@@ -27,7 +27,7 @@ const settle=async()=>page.waitForTimeout(260);
 const shot=async name=>{await settle();await page.screenshot({path:"output/playwright/charts-"+name+".png"})};
 const bounds=async (name,role="button")=>{
   await settle();
-  const b=await page.getByRole(role,{name,exact:true}).first().boundingBox();
+  const b=await byRole(page, role,{name,exact:true}).first().boundingBox();
   assert(b&&b.width>0&&b.height>0&&b.x>=-1&&b.x+b.width<=page.viewportSize().width+1,"Invalid bounds for "+name);
   return b;
 };
@@ -53,7 +53,7 @@ async function open(id,cpu=false){
   if(!cpu)await page.waitForFunction(()=>window.cpuFallback||["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
   await settle();
 }
-const apply=()=>page.getByRole("button",{name:"Apply chart",exact:true}).click();
+const apply=()=>byRole(page, "button",{name:"Apply chart",exact:true}).click();
 async function preset(n,label){
   const old=(await read()).ui.board.generation;
   await click("Configure chart "+n);

@@ -39,7 +39,8 @@ try {
     # Re-run the filtered keyboard tests so the closed case list can account for every
     # keyboard_ test, including root-level and doc-test entries.
     & "$root/scripts/check-keyboard.ps1"
-    $layout = & $rf api Cx::layout_with --rev $tools.rune --json | ConvertFrom-Json
+    # At the pinned revision Cx and El are defined in the rune-el crate; a member lookup names that crate.
+    $layout = & $rf api Cx::layout_with --crate rune-el --rev $tools.rune --json | ConvertFrom-Json
     if ($layout.matches[0].docs -notmatch 'first frame already has the right value\.' -or
         $layout.matches[0].docs -match 'keep it cheap and pure' -or !$layout.matches[0].url -or !$layout.next) {
         throw 'Expected the complete first paragraph, source link and next lookup for Cx::layout_with'
@@ -77,7 +78,8 @@ try {
         & $rf new demo-app
         Set-Location -LiteralPath demo-app
         & $rf check
-        $api = & $rf api TextInput --json | ConvertFrom-Json
+        # At the pinned revision the first plain hit for TextInput is a type alias in rune-el; the Kit widget is the struct.
+        $api = & $rf api TextInput --crate rune-kit-core --json | ConvertFrom-Json
         $pin = Get-Content crates/demo-app-studio/.rune-pin.json -Raw | ConvertFrom-Json
         if ($api.rev -cne $pin.rev -or $api.matches[0].code -cnotmatch 'struct TextInput') {
             throw 'Failed to resolve a Rune Kit API from the generated project'
@@ -86,7 +88,7 @@ try {
         if (!$preview.dry_run -or $preview.apps[0].rev -cne $pin.rev -or (Test-Path .rune-factory.json)) {
             throw 'UI discovery or profile preview failed'
         }
-        $method = & $rf api El::focusable --json | ConvertFrom-Json
+        $method = & $rf api El::focusable --crate rune-el --json | ConvertFrom-Json
         if ($method.rev -cne $pin.rev -or $method.matches[0].code -cnotmatch 'fn focusable') {
             throw 'Failed to index a method on the generated app pin'
         }

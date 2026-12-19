@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 import { chromium } from "../../build/web-tools/node_modules/playwright/index.mjs";
+import { byRole } from "./session.mjs";
 
 const site=process.argv[2];
 assert(site, "Pass the gallery directory or its public URL");
@@ -29,11 +30,11 @@ try {
     });
   }
   await page.goto(base.href);
-  const input=page.getByRole("searchbox");
+  const input=byRole(page, "searchbox");
   await input.fill("Combobox");
   await input.press("Enter");
   assert.equal(new URL(page.url()).hash,"#preferences");
-  await page.getByRole("button",{name:"confirm",exact:true}).click();
+  await byRole(page, "button",{name:"confirm",exact:true}).click();
   await page.locator("#preview").evaluate(img=>img.decode());
   assert.match(await page.locator("#preview").getAttribute("alt"),/confirm scene/);
   assert.match(await page.locator("#layout").textContent(),/button/);
@@ -45,18 +46,18 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:"output/playwright/gallery-mobile.png"});
   await page.setViewportSize({width:1280,height:900});
-  await page.getByRole("link",{name:/live grid/}).click();
-  await page.getByRole("gridcell",{name:"SH-000000",exact:true}).waitFor({timeout:60000});
+  await byRole(page, "link",{name:/live grid/}).click();
+  await byRole(page, "gridcell",{name:"SH-000000",exact:true}).waitFor({timeout:60000});
   await page.keyboard.press("Control+f");
   await page.keyboard.type("off port");
   for(const id of ["SH-000000","SH-000001"]) {
-    await page.getByRole("gridcell",{name:id,exact:true}).waitFor({state:"hidden",timeout:10000});
+    await byRole(page, "gridcell",{name:id,exact:true}).waitFor({state:"hidden",timeout:10000});
   }
-  await page.getByRole("gridcell",{name:"SH-000010",exact:true}).waitFor({timeout:10000});
+  await byRole(page, "gridcell",{name:"SH-000010",exact:true}).waitFor({timeout:10000});
   await page.keyboard.press("Control+a");
   await page.keyboard.type("SH-000042");
-  await page.getByRole("gridcell",{name:"SH-000042",exact:true}).waitFor();
-  await page.getByRole("gridcell",{name:"SH-000000",exact:true}).waitFor({state:"hidden"});
+  await byRole(page, "gridcell",{name:"SH-000042",exact:true}).waitFor();
+  await byRole(page, "gridcell",{name:"SH-000000",exact:true}).waitFor({state:"hidden"});
   assert.deepEqual(errors,[]);
   console.log("Gallery passed search, scene preview, mobile width and filtering in the live WASM grid.");
 } finally { await browser.close(); }

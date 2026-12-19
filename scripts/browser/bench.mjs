@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { open, percentile, round } from "./session.mjs";
+import { open, percentile, round, byRole } from "./session.mjs";
 
 export async function benchmark(env, rows, mode) {
   const { initial, page, read, until, click, done, binary } = await open(
@@ -7,7 +7,7 @@ export async function benchmark(env, rows, mode) {
   if (mode === "cpu") assert.equal(binary, "/app_bg.wasm");
   if (mode === "no-webgpu") assert.equal(binary, "/app-webgl_bg.wasm");
   assert.equal(initial.state.rows, rows);
-  const rowCount = () => page.getByRole("row").count();
+  const rowCount = () => byRole(page, "row").count();
   const materialized = await rowCount();
   assert(materialized > 10 && materialized < 100);
   // The CPU canvas can be interactive long before WebGL2 compiles its pipelines.
@@ -24,7 +24,7 @@ export async function benchmark(env, rows, mode) {
   const steady = await read();
   await page.waitForTimeout(400);
   const idle = (await read()).drawn - steady.drawn;
-  const topRow = () => page.getByRole("row").nth(1).innerText();
+  const topRow = () => byRole(page, "row").nth(1).innerText();
   const before = await topRow();
   await page.mouse.move(560, 420);
   await page.waitForTimeout(350);

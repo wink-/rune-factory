@@ -4,6 +4,11 @@ import { mkdirSync } from "node:fs";
 import { serve } from "./serve.mjs";
 
 export const round = n => Math.round(n * 10) / 10;
+// Rune exposes each control once in its semantic accessibility mirror. At Rune d8452f85 the focus proxy
+// (id rune-focus-*) also carries the focused control's role and name, so a role query finds that control
+// twice. Role queries leave the proxies out, and keep matching the page's own elements.
+export const byRole = (page, ...args) =>
+  page.getByRole(...args).and(page.locator(':not([id^="rune-focus-"])'));
 export function percentile(numbers, fraction) {
   const sorted = [...numbers].sort((a,b) => a-b);
   assert(sorted.length > 0, "No samples");
@@ -84,7 +89,7 @@ export async function open({ browser, url }, params, options = {}) {
   assert.match(snapshot, /grid "Shipments"/);
   // Use the accessible mirror to locate the hit point, then deliver real input to the canvas.
   async function click(role, name) {
-    const box = await page.getByRole(role, { name, exact: true }).first().boundingBox({ timeout: 3000 });
+    const box = await byRole(page, role, { name, exact: true }).first().boundingBox({ timeout: 3000 });
     assert(box, "Missing bounds for " + name);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   }

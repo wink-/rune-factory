@@ -2,7 +2,7 @@ import { chromium } from "../../build/web-tools/node_modules/playwright/index.mj
 import assert from "node:assert/strict";
 import { mkdirSync,writeFileSync } from "node:fs";
 import { origin,editor,reader,contract,page as query,restore,loadTest,searchTest,median } from "./live-api.mjs";
-import { observeRenderer } from "./session.mjs";
+import { observeRenderer, byRole } from "./session.mjs";
 
 mkdirSync("output/playwright",{recursive:true});
 await contract();
@@ -19,7 +19,7 @@ async function previewCheck(){
   try{
     await p.goto(origin+"/?probe=1",{waitUntil:"domcontentloaded"});
     const input=p.getByLabel("Access key");
-    const submit=p.getByRole("button",{name:"Open manifest"});
+    const submit=byRole(p, "button",{name:"Open manifest"});
     await input.fill("invalid");
     await submit.click();
     await p.locator("output").filter({hasText:"valid access key"}).waitFor({timeout:5000});
@@ -93,14 +93,14 @@ async function open(key) {
   await p.goto(origin+"/?probe=1");
   assert.match(await p.locator("body").ariaSnapshot(),/Access key/);
   await p.getByLabel("Access key").fill(key);
-  await p.getByRole("button",{name:"Open manifest"}).click();
+  await byRole(p, "button",{name:"Open manifest"}).click();
   await until(()=>window.readLive?.()?.meta?.connected && window.readLive().drawn>0);
   await p.waitForFunction(()=>window.cpuFallback || ["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
   await p.waitForTimeout(1200);
   const click=async(name,role="button",n=1)=>{
     // Hit the painted canvas only after animated panel and pin transitions settle.
     await p.waitForTimeout(role==="columnheader"?120:370);
-    const loc=p.getByRole(role,{name,exact:true}).first();
+    const loc=byRole(p, role,{name,exact:true}).first();
     const b=await loc.boundingBox({timeout:5000});
     assert(b && b.x>=0 && b.x+b.width<=p.viewportSize().width+1,"Missing or clipped "+name);
     await p.mouse.click(b.x+b.width/2,b.y+b.height/2,{clickCount:n});
@@ -186,7 +186,7 @@ try{
   await click("Views");
   await click("Save view");
   await p.getByLabel("Name",{exact:true}).fill("Freight audit");
-  await p.getByRole("button",{name:"Save",exact:true}).click();
+  await byRole(p, "button",{name:"Save",exact:true}).click();
   await until(()=>window.readLive().meta.views.includes("Freight audit"));
   await click("Default view");
   await until(()=>!window.readLive().ui.layout.pin_first&&!window.readLive().meta.busy);
@@ -230,7 +230,7 @@ try{
   }
   report.sortMedianMs=median(times);
   report.sortP95Ms=median(times,.95);
-  const top=()=>p.getByRole("row").nth(1).innerText();
+  const top=()=>byRole(p, "row").nth(1).innerText();
   const before=await top();
   await p.mouse.move(670,430);
   await p.waitForTimeout(400);await read();
@@ -246,7 +246,7 @@ try{
   await p.setViewportSize({width:390,height:800});
   await shot("phone");
   for(const name of ["Group","Views","Export","Sign out","Refresh","Columns"]){
-    const b=await p.getByRole("button",{name,exact:true}).first().boundingBox({timeout:2000});
+    const b=await byRole(p, "button",{name,exact:true}).first().boundingBox({timeout:2000});
     assert(b.x>=0&&b.x+b.width<=391,name+" clipped");
   }
   await p.setViewportSize({width:1440,height:900});

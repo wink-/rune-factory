@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile, readdir, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { byRole } from "./session.mjs";
 
 const playwright = process.env.RF_PLAYWRIGHT
   ? pathToFileURL(resolve(process.env.RF_PLAYWRIGHT))
@@ -57,7 +58,7 @@ async function check(browser, { width, touch, light }) {
       modules.push([response.status(), response.headers()["content-type"]]);
     }
   });
-  const role = (name, accessibleName) => page.getByRole(name, { name: accessibleName });
+  const role = (name, accessibleName) => byRole(page, name, { name: accessibleName });
   const popup = () => role("dialog", "Trade dates");
   const trigger = () => role("button", /^Trade dates:/);
   const day = (month, date) => role("gridcell", new RegExp(month + " " + date + "\\b"));
@@ -135,7 +136,7 @@ async function check(browser, { width, touch, light }) {
       await enter("Start date", "2023-12-29");
       await enter("End date", "2024-02-30");
       await tap(role("button", "Apply"));
-      await page.getByRole("alert").filter({ hasText: "Enter a real end date" }).waitFor();
+      await byRole(page, "alert").filter({ hasText: "Enter a real end date" }).waitFor();
       await showCount(6);
       await enter("End date", "2024-02-29");
       await role("status").filter({ hasText: "Selected 2023-12-29 through 2024-02-29." }).waitFor();
