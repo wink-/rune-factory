@@ -1,6 +1,6 @@
 //! Keyboard and accessibility checks for offline Runtime fixtures.
+use rune::rune_json::Value;
 use rune::{Key, KeyEvent, Runtime};
-use serde_json::Value;
 
 fn settle<S: 'static>(ui: &mut Runtime<S>) {
     ui.frame(0.);

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "../../build/web-tools/node_modules/playwright/index.mjs";
+import { byRole } from "./role.mjs";
 
 const secret = "private-fixture";
 const field = (key, title) => ({key,title,kind:"text",editable:false,width:155,options:[]});
@@ -54,12 +55,34 @@ try {
     } while (Date.now()<deadline);
     assert.fail("Timed out waiting for "+field+" = "+value);
   };
+  // Fails with the accessibility tree at the moment of the failure, the fixture's secret redacted. The
+  // tree says whether a control was missing, disabled or named differently when a wait ran out.
+  const failWithTree=async message=>{
+    const tree=(await page.locator("body").ariaSnapshot().catch(()=>"(the accessibility tree could not be read)"))
+      .split(secret).join("[redacted]");
+    throw new Error([message,"Accessibility tree at the failure:","```yaml",tree,"```"].join("\n"));
+  };
+  // Waits for a locator; on a failed wait, fails with the accessibility tree.
+  const showing=async locator=>{
+    try { await locator.waitFor(); }
+    catch (error) { await failWithTree(error.message); }
+  };
+  // A disabled control's mirror node carries aria-disabled until Rune has reflected the host's latest
+  // state, which happens on a later frame than the host reports that state. A click sent in that gap
+  // lands on a control Rune still holds disabled, and nothing happens: the Sort dialog then never
+  // appeared. Wait for the control to be enabled, then deliver real input to the canvas at its box.
   const clickRune=async name=>{
-    const box=await page.getByRole("button",{name,exact:true}).boundingBox();
+    const control=byRole(page, "button",{name,exact:true});
+    const deadline=Date.now()+9000;
+    while (!(await control.isEnabled())) {
+      if (Date.now()>deadline) await failWithTree("Timed out waiting for the button \""+name+"\" to be enabled");
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+    }
+    const box=await control.boundingBox();
     assert(box,name);
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
   };
-  const grid = page.getByRole("grid");
+  const grid = byRole(page, "grid");
   await page.goto(url);
   await grid.waitFor();
   assert.equal(await page.evaluate(()=>typeof window.inspectGrid),"undefined");
@@ -85,7 +108,7 @@ try {
   assert(retriable.commands.find(c=>c.id==="grid.export").enabled);
   assert(!JSON.stringify(retriable).includes(secret));
   await page.keyboard.press("Control+f");
-  const dialog=page.getByRole("dialog",{name:"Filter records"});
+  const dialog=byRole(page, "dialog",{name:"Filter records"});
   await dialog.waitFor();
   const search=dialog.getByLabel("Search records");
   await page.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="Search records");
@@ -116,7 +139,7 @@ try {
   await page.keyboard.press("Escape");
   await dialog.waitFor({state:"hidden"});
   await clickRune("Edit");
-  const editor=page.getByRole("dialog",{name:"Edit A1"});
+  const editor=byRole(page, "dialog",{name:"Edit A1"});
   await editor.getByLabel("Quantity").fill("94736");
   await editor.getByRole("button",{name:"Save changes"}).click();
   const saving=await waitForState("writing",true);
@@ -130,9 +153,10 @@ try {
   assert(!JSON.stringify(conflict).includes(secret));
   assert.equal(edit(conflict).disabled_reason,"Select a row");
   await clickRune("Sort");
-  const sort=page.getByRole("dialog",{name:"Sort records"});
+  const sort=byRole(page, "dialog",{name:"Sort records"});
   const addSort=sort.getByRole("button",{name:"Add sort"});
   const columns=sort.getByLabel("Column");
+  await showing(addSort);
   await addSort.click();
   assert.equal(await columns.count(),2);
   assert(await columns.last().evaluate(n=>n===document.activeElement));
@@ -153,7 +177,7 @@ try {
     assert.equal(command.disabled_reason,"Read-only access");
   }
   await clickRune("Apps");
-  const tile=page.getByRole("link",{name:/Inventory/});
+  const tile=byRole(page, "link",{name:/Inventory/});
   await tile.waitFor();
   assert.equal(new URL(page.url()).searchParams.get("inspect"),"1");
   const target=new URL(await tile.getAttribute("href"),page.url());

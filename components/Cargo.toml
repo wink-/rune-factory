@@ -11,19 +11,14 @@ edition = "2024"
 unsafe_code = "deny"
 
 [workspace.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007", default-features = false }
-rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007", default-features = false }
+rune = { git = "https://github.com/anomalyco/rune", rev = "d8452f85de5887ea20a6bed4a20c79f641682170" }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "d8452f85de5887ea20a6bed4a20c79f641682170", default-features = false }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rune-extras-core = { path = "rune-extras-core" }
 
 [patch.crates-io]
-winit = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "8aff10c78deeaf4ed558d179a70cfb9a8c8eb007" }
 
 [profile.dev]
 debug = 0

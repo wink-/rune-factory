@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "../../build/web-tools/node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
 import { serve } from "./serve.mjs";
+import { byRole } from "./role.mjs";
 
 export const round = n => Math.round(n * 10) / 10;
 export function percentile(numbers, fraction) {
@@ -84,7 +85,7 @@ export async function open({ browser, url }, params, options = {}) {
   assert.match(snapshot, /grid "Shipments"/);
   // Use the accessible mirror to locate the hit point, then deliver real input to the canvas.
   async function click(role, name) {
-    const box = await page.getByRole(role, { name, exact: true }).first().boundingBox({ timeout: 3000 });
+    const box = await byRole(page, role, { name, exact: true }).first().boundingBox({ timeout: 3000 });
     assert(box, "Missing bounds for " + name);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   }

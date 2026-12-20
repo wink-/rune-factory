@@ -12,7 +12,7 @@ This projection excludes row IDs, records, identity, search terms, field content
 
 ## Start a grid
 
-Use the component workspace's pinned Rune version. An app in another workspace also needs the relevant Rune patches from [Cargo.toml](../Cargo.toml). The [headless example](src/tests.rs) creates a million-record model with only 192 loaded records and tests layout at two widths. The [web entry](../grid-apps/src/lib.rs) shows how to connect the same view to a browser.
+Use the component workspace's pinned Rune version. An app in another workspace needs the same Rune revision from [Cargo.toml](../Cargo.toml); Rune `d8452f8` needs no `[patch.crates-io]` entries. The [headless example](src/tests.rs) creates a million-record model with only 192 loaded records and tests layout at two widths. The [web entry](../grid-apps/src/lib.rs) shows how to connect the same view to a browser.
 
 1. Build `Start` with a trusted `Schema`, initial `Query`, first `Page` with a `Summary`, `Layout`, display identity and edit capability. The schema needs a stable `id` field and a numeric metric. Row values are strings in schema order. Amounts use integer minor units.
 2. Pass `VirtualGrid::new(start)?` and `rune_grid::view` to the host. Save the app handle before starting Rune. Read `VirtualGrid::snapshot(runtime)` in the frame callback.

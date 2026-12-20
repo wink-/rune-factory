@@ -4,6 +4,7 @@ import {chromium} from "../../build/web-tools/node_modules/playwright/index.mjs"
 import {origin,editor,reader,median} from "./live-api.mjs";
 import {verify,call,rows,restore,checkExport} from "./suite-api.mjs";
 import {observeRenderer} from "./session.mjs";
+import { byRole } from "./role.mjs";
 
 const report={};
 const filters=await verify(report);
@@ -30,15 +31,15 @@ const page=await context();
 const read=()=>page.evaluate(()=>window.readGrid());
 const wait=(check,arg)=>page.waitForFunction(check,arg,{timeout:12000});
 const shot=async name=>{await page.waitForTimeout(350);await page.screenshot({path:"output/playwright/suite-"+name+".png"})};
-const button=name=>page.getByRole("button",{name,exact:true}).first();
+const button=name=>byRole(page, "button",{name,exact:true}).first();
 async function click(name,role="button"){
   await page.waitForTimeout(270);
-  const l=page.getByRole(role,{name,exact:true}).first();
+  const l=byRole(page, role,{name,exact:true}).first();
   const b=await l.boundingBox();
   assert(b&&b.width>0&&b.x>=0&&b.x+b.width<=page.viewportSize().width+1,"clipped "+name);
   await page.mouse.click(b.x+b.width/2,b.y+b.height/2);
 }
-const dialog=page.getByRole("dialog");
+const dialog=byRole(page, "dialog");
 const field=name=>dialog.getByLabel(name,{exact:true}).first();
 async function save(label="Apply"){
   await dialog.getByRole("button",{name:label,exact:true}).last().click();
@@ -49,7 +50,7 @@ async function open(id,p=page){
   await p.waitForFunction(()=>window.readGrid?.()?.ui?.loaded>0);
   await p.waitForFunction(()=>window.cpuFallback||["webgpu","webgl2","cpu"].includes(window.activeRenderer()));
   await p.waitForTimeout(1100);
-  assert((await p.getByRole("grid").count())===1);
+  assert((await byRole(p, "grid").count())===1);
 }
 async function fixture(id,count,keys,test){
   const before=(await rows(id)).rows.slice(0,count);

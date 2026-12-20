@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Moved the starter and Rune Extras to [Rune `d8452f8`](https://github.com/anomalyco/rune/commit/d8452f85de5887ea20a6bed4a20c79f641682170). Upstream no longer ships the five patched crates (`winit`, `sctk-adwaita`, `parley_engine`, `wgpu-hal`, `naga`), so `rune pins sync` removes the `[patch.crates-io]` entries and the pins record no required patches. `rune` takes upstream's default features, with `tooling` added where the gate needs it, and Rune Kit's widgets are enabled per crate (`table`, `shell-layout`, `extra-widgets`, `menu`). The template's tests read `Action`, `Role` and `Toggled` from `rune::a11y` and use `rune_json::Value`. The gate's `rf api` lookups name the crate that defines each item, and the browser checks leave Rune's focus proxies out of their role queries. Verified with the Windows re-evaluation gate on one host with an AMD Radeon RX 6600 XT, and on GitHub-hosted Windows and Chromium. The five golden images are re-baselined for text antialiasing only. The before/after `rf trial` cannot cross this API change, and a screen reader and the interactive Windows shell paths were not exercised. See [docs/verification.md](docs/verification.md).
+
 - Added `scripts/check-rune-pins.py` and offline fixture tests for the standing Rune pin rule. It validates the
   template/components pins and every Rune `rev` in the Cargo manifests/lockfiles, reports upstream `dev` drift
   with `ahead_by` and a compare URL, supports `--offline`/`--json`/`--strict`/`--max-ahead`, and runs in CI as a

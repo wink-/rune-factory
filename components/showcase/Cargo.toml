@@ -9,13 +9,13 @@ name = "rune_showcase_demo"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-rune = { workspace = true, features = ["embedded-fonts", "accessibility"] }
-rune-kit-core.workspace = true
+rune.workspace = true
+rune-kit-core = { workspace = true, features = ["shell-layout"] }
 rune-extras = { path = "../rune-extras" }
 serde_json.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-rune = { workspace = true, features = ["tooling", "png", "x11", "wayland-csd-frame", "metal-backend"] }
+rune = { workspace = true, features = ["tooling"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"

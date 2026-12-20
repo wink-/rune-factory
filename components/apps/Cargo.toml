@@ -5,8 +5,8 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-rune = { workspace = true, features = ["tooling", "embedded-fonts", "png", "accessibility", "x11", "wayland-csd-frame", "metal-backend"] }
-rune-kit-core = { workspace = true, features = ["chart"] }
+rune = { workspace = true, features = ["tooling"] }
+rune-kit-core = { workspace = true, features = ["chart", "table"] }
 rune-extras = { path = "../rune-extras" }
 workbench-core = { path = "../../crates/workbench-core" }
 

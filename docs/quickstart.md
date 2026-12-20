@@ -11,7 +11,7 @@ Try [the gallery](https://wink-.github.io/rune-factory/) in your browser, or bui
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy
-cargo +1.99.1 install --locked --git https://github.com/anomalyco/rune --rev 8aff10c78deeaf4ed558d179a70cfb9a8c8eb007 rune-cli
+cargo +1.99.1 install --locked --git https://github.com/anomalyco/rune --rev d8452f85de5887ea20a6bed4a20c79f641682170 rune-cli
 .\rf.exe doctor
 .\rf.exe demo desk-watch
 ```

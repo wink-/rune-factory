@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Save as tests/accessibility.rs in a Rune app with accessibility enabled.
-use rune::accesskit::{Action, Role, Toggled};
+use rune::a11y::{Action, Role, Toggled};
 use rune::{Current, Cx, El, Env, Key, KeyEvent, LiveRegion, Mods, Runtime, col, el, text};
 
 fn settings(on: &bool, _: &mut Cx<bool>) -> El {

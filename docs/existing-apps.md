@@ -48,8 +48,9 @@ The commands run `cargo check --locked` and `cargo test --locked` respectively. 
 
 ```powershell
 rf api El --manifest-path crates/editor/Cargo.toml --limit 5 --json
-rf api El::focusable --manifest-path crates/editor/Cargo.toml
-rf api Cx --methods --manifest-path crates/editor/Cargo.toml
+rf api El::focusable --crate rune-el --manifest-path crates/editor/Cargo.toml
+rf api Cx --methods --crate rune-el --manifest-path crates/editor/Cargo.toml
+rf api TextInput --crate rune-kit-core --manifest-path crates/editor/Cargo.toml
 rf api Runtime::accessibility_tree --manifest-path crates/editor/Cargo.toml
 rf api --diff dbe04be337a7072e7ed16dee5e01a266c13c2b87..8aff10c78deeaf4ed558d179a70cfb9a8c8eb007 --json
 rf samples accessibility
@@ -57,7 +58,7 @@ rf sample accessibility --json
 rf extras form --json
 ```
 
-An adopted profile or a single excluded UI workspace can resolve the pin automatically. Explicit `--manifest-path` or `--rev <full-sha>` controls lookup. Sources come from Git objects in Cargo's cached checkouts. Plain identifier search covers Rune crates and examples. Use `--include-docs` for comment hits. Method lookup defaults to the `rune` crate. Use `--crate rune-kit-core` to select another crate.
+An adopted profile or a single excluded UI workspace can resolve the pin automatically. Explicit `--manifest-path` or `--rev <full-sha>` controls lookup. Sources come from Git objects in Cargo's cached checkouts. Plain identifier search covers Rune crates and examples. Use `--include-docs` for comment hits. Method lookup defaults to the `rune` crate. Use `--crate` to select another crate: at the pinned revision `El`, `Cx` and `Tx` are defined in `rune-el`, and Rune Kit's widgets such as `TextInput` in `rune-kit-core`. A plain identifier such as `El` needs no crate; it searches every Rune crate.
 
 Method results include the first documentation paragraph, declared `cfg` and `cfg_attr` annotations on methods and their impl blocks, a source link and a suggested next lookup. The index does not evaluate build conditions. The offline index reads public inherent methods, free functions, named type declarations and recognized Rune setter and forwarding macros. API comparisons use two full cached SHAs. JSON includes source links, signatures, skipped files and change counts. `--limit N` limits each diff category. Conditional compilation, private modules, duplicate names, trait methods, re-exports, field changes, inline modules and other macros can affect the actual API. Verify the pinned implementation before claiming a breaking change.
 

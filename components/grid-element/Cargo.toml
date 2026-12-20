@@ -9,7 +9,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 rune-extras = { path = "../rune-extras", default-features = false, features = ["grid"] }
-rune = { workspace = true, features = ["embedded-fonts"] }
+rune.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
