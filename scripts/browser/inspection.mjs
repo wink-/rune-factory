@@ -55,8 +55,30 @@ try {
     } while (Date.now()<deadline);
     assert.fail("Timed out waiting for "+field+" = "+value);
   };
+  // Fails with the accessibility tree at the moment of the failure, the fixture's secret redacted. The
+  // tree says whether a control was missing, disabled or named differently when a wait ran out.
+  const failWithTree=async message=>{
+    const tree=(await page.locator("body").ariaSnapshot().catch(()=>"(the accessibility tree could not be read)"))
+      .split(secret).join("[redacted]");
+    throw new Error([message,"Accessibility tree at the failure:","```yaml",tree,"```"].join("\n"));
+  };
+  // Waits for a locator; on a failed wait, fails with the accessibility tree.
+  const showing=async locator=>{
+    try { await locator.waitFor(); }
+    catch (error) { await failWithTree(error.message); }
+  };
+  // A disabled control's mirror node carries aria-disabled until Rune has reflected the host's latest
+  // state, which happens on a later frame than the host reports that state. A click sent in that gap
+  // lands on a control Rune still holds disabled, and nothing happens: the Sort dialog then never
+  // appeared. Wait for the control to be enabled, then deliver real input to the canvas at its box.
   const clickRune=async name=>{
-    const box=await byRole(page, "button",{name,exact:true}).boundingBox();
+    const control=byRole(page, "button",{name,exact:true});
+    const deadline=Date.now()+9000;
+    while (!(await control.isEnabled())) {
+      if (Date.now()>deadline) await failWithTree("Timed out waiting for the button \""+name+"\" to be enabled");
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+    }
+    const box=await control.boundingBox();
     assert(box,name);
     await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
   };
@@ -134,6 +156,7 @@ try {
   const sort=byRole(page, "dialog",{name:"Sort records"});
   const addSort=sort.getByRole("button",{name:"Add sort"});
   const columns=sort.getByLabel("Column");
+  await showing(addSort);
   await addSort.click();
   assert.equal(await columns.count(),2);
   assert(await columns.last().evaluate(n=>n===document.activeElement));
