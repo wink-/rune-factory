@@ -54,8 +54,8 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ),
     (
         "trial",
-        "<40-digit-commit>",
-        "Build and compare two copies of the starter using trusted dependency code.",
+        "<40-digit-commit> [--starter-patch FILE]\nrf trial --compare BEFORE AFTER",
+        "Build and compare two copies of the starter using trusted dependency code. --starter-patch applies a `git diff` of templates/desktop-app to the candidate before it is repinned, for a pin that needs changes in the starter. --compare takes two app folders that were built earlier, each with build/evidence.json, build/gallery.json and their PNGs, and compares them without a build. Across two pins the comparison is a report to read: any changed pixel fails it.",
     ),
     (
         "check",
