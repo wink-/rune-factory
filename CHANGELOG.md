@@ -11,6 +11,12 @@
   `README.md` and `docs/rune-pins.md`; the 2026-12-19 audit found pin `8aff10c` consistent and about 2,100
   commits behind upstream `dev` (`4cba9d5b` at the latest audit query).
 
+- Added `rf trial <commit> --starter-patch FILE`, which applies a `git diff` of `templates/desktop-app` to the
+  candidate before it is repinned, so that a trial can cross a pin that needs changes in the starter; and
+  `rf trial --compare BEFORE AFTER`, which compares two app folders that were built earlier without a build.
+  The docs now say that across two pins the comparison is a report to read: it fails on any changed pixel. Both
+  options are tested on fixtures; the patched trial has not run on a Windows machine with a GPU.
+
 ## 0.3.4
 
 - Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.

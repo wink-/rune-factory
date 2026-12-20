@@ -93,6 +93,13 @@ Also run the visual Desktop matrix (`rf demo desk-watch` with rendering, `rf gal
 and inspect the PNGs. Record the results in [verification.md](verification.md). Do not start an interactive
 desktop, tray loop, or `rune dev`; use the headless `--no-render`/`--snap`/`--tree` entry points.
 
+`rf trial` compares exact pixels, so across two pins it is a report to read and not a gate to pass: a pin that
+redraws text changes pixels on every scene, and `trial.json` then says `failed` with each changed pair named.
+When the new pin needs changes in the starter, build `rf` from the base commit and give the trial the branch's
+diff of the starter: `rf trial <new-sha> --starter-patch starter.patch`, with `starter.patch` from
+`git diff --binary <base>..<head> -- templates/desktop-app`. The candidate is patched and then repinned.
+`rf trial --compare BEFORE AFTER` compares two app folders that were built earlier, and builds nothing.
+
 ## Not run on this Linux host
 
 - `rf doctor`, the component grid, `rf demo`/benchmark smoke, `rf trial`, and any Desktop visual checks: these

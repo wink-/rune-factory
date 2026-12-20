@@ -126,8 +126,10 @@ commit. The baseline rendered and passed (5 scenes, 12 gallery scenes). The re-p
 fixes (`rune::accesskit` no longer exists, `Runtime::accessibility_json()` returns `rune_json::Value`, and Rune
 Kit's table items are behind the `table` feature). `trial.json` records `status: failed`, `stage: candidate
 evidence`. That is a limit of the method when a pin change needs source changes in the starter, not a rendered
-defect. No trial was run by a method that carries those changes. Follow-up: let the trial apply the starter
-changes of a branch, or compare against renders captured before the change.
+defect. No trial was run by a method that carries those changes. Two such methods exist since, and neither has
+run on this host for this pin: `rf trial <pin> --starter-patch FILE` applies the branch's diff of the starter to
+the candidate before it is repinned, and `rf trial --compare BEFORE AFTER` compares two app folders that were
+built earlier. See [rune-pins.md](rune-pins.md#re-evaluation-gate-windows-after-a-bump).
 
 In its place, the baseline renders of that run (the starter at `8aff10c`) were compared by hand with the candidate
 renders of step 9: the same 5 evidence and 12 gallery scenes, no change in any viewport or declared control, and
@@ -188,6 +190,8 @@ rf trial a3d91292c808d924c3e4035d821904a421b9bb80
 ```
 
 The trial creates two clean copies of the CLI's starter under `build/upstream/<run>`. Read `trial.json` there and `build/evidence.json`, `build/gallery.json` and `build/gallery.html` inside each copy. The trial updates the candidate through Rune's pin tooling. It leaves the working project's manifests, lockfiles and reviewed images untouched.
+
+For a pin that needs changes in the starter, pass them with `--starter-patch FILE`, a `git diff --binary <base>..<head> -- templates/desktop-app` of the branch, with `rf` built from `<base>`: the candidate is patched and then repinned. `rf trial --compare BEFORE AFTER` compares two app folders that were built earlier, and builds nothing. Across two pins the comparison is a report to read: it fails on any changed pixel.
 
 | Candidate | Observed on this host |
 | --- | --- |
