@@ -240,3 +240,67 @@ fn unknown_flags_identify_the_command_and_token_before_any_work() {
     }
     assert!(tmp.path().read_dir().unwrap().next().is_none());
 }
+
+#[test]
+fn trial_compares_finished_apps_without_a_build_and_rejects_bad_arguments() {
+    let tmp = tempdir().unwrap();
+    let p = tmp.path();
+    let rev = "0123456789abcdef0123456789abcdef01234567";
+    for side in ["a", "b"] {
+        let app = p.join(side);
+        fs::create_dir_all(app.join("build/runs/one")).unwrap();
+        write_png(&app.join("build/runs/one/overview.png"), 0);
+        let scene = json!({"scene":"overview","viewport":[1,1],"controls":{},"png":"build/runs/one/overview.png"});
+        for file in ["evidence", "gallery"] {
+            fs::write(
+                app.join(format!("build/{file}.json")),
+                serde_json::to_vec(&json!({"status":"passed","rune":rev,"scenes":[scene]}))
+                    .unwrap(),
+            )
+            .unwrap();
+        }
+    }
+    let out = rf(p, &["trial", "--compare", "a", "b"]);
+    assert!(out.status.success(), "{out:?}");
+    let runs: Vec<_> = fs::read_dir(p.join("build/upstream"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    assert_eq!(runs.len(), 1);
+    let report: Value =
+        serde_json::from_slice(&fs::read(runs[0].join("trial.json")).unwrap()).unwrap();
+    assert_eq!(report["status"], "passed");
+    assert_eq!(report["baseline"]["rev"], rev);
+    assert_eq!(report["stage"], "complete");
+    write_png(&p.join("b/build/runs/one/overview.png"), 1);
+    let out = rf(p, &["trial", "--compare", "a", "b"]);
+    assert!(!out.status.success(), "{out:?}");
+    assert!(
+        String::from_utf8(out.stderr)
+            .unwrap()
+            .contains("1 scene(s) changed")
+    );
+    for (args, message) in [
+        (vec!["trial", "--compare", "a"], "expected two directories"),
+        (
+            vec!["trial", "--compare", "a", "b", "--starter-patch", "x.patch"],
+            "does not apply to --compare",
+        ),
+        (
+            vec!["trial", "--starter-patch"],
+            "--starter-patch requires a value",
+        ),
+        (vec!["trial", "--bogus"], "unknown option --bogus for trial"),
+        (vec!["trial"], "expected one 40-digit commit"),
+    ] {
+        let out = rf(p, &args);
+        assert!(
+            !out.status.success() && out.stdout.is_empty(),
+            "{args:?} {out:?}"
+        );
+        assert!(
+            String::from_utf8(out.stderr).unwrap().contains(message),
+            "{args:?}"
+        );
+    }
+}

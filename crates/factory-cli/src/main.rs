@@ -100,7 +100,7 @@ fn run() -> Result<()> {
         ["sample", id] => samples::show(id, machine)?,
         ["api", name, options @ ..] => source::api(name, options, machine)?,
         ["upstream", options @ ..] => source::upstream(options, machine)?,
-        ["trial", sha] => trial::run(sha)?,
+        ["trial", args @ ..] => trial::run(args)?,
         ["check"] => app_script("check.ps1", &["-Fast"])?,
         ["inspect", options @ ..] => inspect::show(&root, options, machine)?,
         ["verify"] => app_script("check.ps1", &[])?,
