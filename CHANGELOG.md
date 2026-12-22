@@ -17,6 +17,11 @@
   The docs now say that across two pins the comparison is a report to read: it fails on any changed pixel. Both
   options are tested on fixtures; the patched trial has not run on a Windows machine with a GPU.
 
+- Added the `Rune pin drift` workflow, which runs the pin check against upstream `dev` every Monday at 07:00 UTC and
+  keeps one issue up to date with the distance, the pin's age and the compare link while `dev` is more than 250
+  commits ahead, and closes it when it is not. `scripts/pin-drift-issue.py` holds the logic and is tested offline; a
+  consistency error leaves the issues alone and fails the run. The workflow reminds and bumps nothing.
+
 ## 0.3.4
 
 - Added an inclusive date range picker to Rune Extras with strict civil-date entry, a keyboard calendar, presets, and explicit Apply. The fictional Trade log runs in the desktop showcase and as a local WASM demo.
