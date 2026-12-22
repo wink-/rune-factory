@@ -48,7 +48,7 @@ async function save(label="Apply"){
 async function open(id,p=page){
   await p.goto(base+"&app="+id);
   await p.waitForFunction(()=>window.readGrid?.()?.ui?.loaded>0);
-  await p.waitForFunction(()=>window.cpuFallback||["webgpu","webgl2","cpu"].includes(window.activeRenderer()));
+  await p.waitForFunction(()=>window.cpuFallback||["webgpu","cpu"].includes(window.activeRenderer()));
   await p.waitForTimeout(1100);
   assert((await byRole(p, "grid").count())===1);
 }
@@ -79,16 +79,16 @@ async function startup(mode){
         }).observe({type:"element",buffered:true});
       }
     });
-    const dest=base+"&app=dispatch"+(mode==="webgl"?"&renderer=webgl":"");
+    const dest=base+"&app=dispatch";
     await p.goto(dest,{waitUntil:"domcontentloaded"});
     await p.waitForFunction(()=>window.readGrid?.()?.ui?.first==="SH-000000");
-    if(mode!=="no-gpu")await p.waitForFunction(()=>window.cpuFallback||["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
+    if(mode!=="no-gpu")await p.waitForFunction(()=>window.cpuFallback||window.activeRenderer()==="webgpu",null,{timeout:90000});
     const data=await p.evaluate(()=>({
       previewMs:window.gridPreviewMs||null,firstMs:Math.round(window.readGrid().firstDraw),renderer:window.activeRenderer(),readyMs:Math.round(performance.now()),
       modules:performance.getEntriesByType("resource").filter(r=>r.name.endsWith(".wasm")).map(r=>[new URL(r.name).pathname,r.encodedBodySize])
     }));
     assert.equal(data.modules.length,1);
-    assert.equal(data.modules[0][0],mode==="webgl"?"/suite-webgl_bg.wasm":"/suite_bg.wasm");
+    assert.equal(data.modules[0][0],"/suite_bg.wasm");
     if(mode==="no-gpu")assert.equal(data.renderer,"cpu");
     if(mode==="auto"){
       const times=[];
@@ -246,12 +246,11 @@ try{
   assert.equal(await page.evaluate(()=>sessionStorage.getItem("dispatch.session")),null);
   if(process.argv.includes("--fallbacks")){
     report.noGpu=await startup("no-gpu");
-    report.webgl=await startup("webgl");
   }
   assert.deepEqual(errors,[]);
   console.log(report);
   writeFileSync("build/suite-results.json",JSON.stringify(report,null,2)+"\n");
-  if(process.argv.includes("--strict"))assert(report.cold.firstMs<300&&report.cold.reloadMedianMs<120&&report.sortMedianMs<40&&report.memoryMiB<20&&report.bytes<3e6&&(!report.webgl||report.webgl.renderer==="webgl2"&&report.webgl.readyMs<3000));
+  if(process.argv.includes("--strict"))assert(report.cold.firstMs<300&&report.cold.reloadMedianMs<120&&report.sortMedianMs<40&&report.memoryMiB<20&&report.bytes<3e6);
 } catch(e){
   console.error(errors.slice(0,4));await shot("error");throw e;
 }finally{await browser.close()}

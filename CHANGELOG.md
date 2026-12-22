@@ -11,6 +11,12 @@
   `README.md` and `docs/rune-pins.md`; the 2026-12-19 audit found pin `8aff10c` consistent and about 2,100
   commits behind upstream `dev` (`4cba9d5b` at the latest audit query).
 
+- Retired the `app-webgl` and `suite-webgl` builds. At the pinned Rune revision `rune/webgl` is an empty feature and the
+  web platform has no WebGL path, so the second build was the first by another name: a browser without WebGPU draws on
+  the CPU canvas from the same module. `scripts/build-web.ps1` builds once; the Dispatch and gallery packages carry one
+  module; the three loaders fetch one module, without an adapter probe first. `?renderer=webgl` is no longer read, and the
+  browser checks keep their no-WebGPU case, which must draw on the CPU.
+
 - Added `rf trial <commit> --starter-patch FILE`, which applies a `git diff` of `templates/desktop-app` to the
   candidate before it is repinned, so that a trial can cross a pin that needs changes in the starter; and
   `rf trial --compare BEFORE AFTER`, which compares two app folders that were built earlier without a build.

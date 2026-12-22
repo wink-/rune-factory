@@ -29,19 +29,16 @@ try {
     Set-Content "$outDir/Cargo.toml" $manifest -NoNewline
     Set-Content "$outDir/.gitignore" @('/target/','/.env','/storage/')
     $public = [IO.Directory]::CreateDirectory("$outDir/public").FullName
-    foreach ($path in 'snippets','suite.js','suite-webgl.js','suite_bg.wasm','suite-webgl_bg.wasm','app.js','app-webgl.js','app_bg.wasm','app-webgl_bg.wasm','Inter-Regular.ttf','Inter-Medium.ttf','Inter-SemiBold.ttf','Inter-LICENSE.txt','IBMPlexMono-LICENSE.txt') {
+    foreach ($path in 'snippets','suite.js','suite_bg.wasm','app.js','app_bg.wasm','Inter-Regular.ttf','Inter-Medium.ttf','Inter-SemiBold.ttf','Inter-LICENSE.txt','IBMPlexMono-LICENSE.txt') {
         Copy-Item -Recurse -Force -LiteralPath "$root/build/web-grid/$path" -Destination $public
     }
     Get-ChildItem -File "$server/web" | Copy-Item -Destination $public -Force
     if ($Delivery) {
         $target = "$root/build/size-target"
-        foreach ($bundle in 'app','app-webgl') {
-            $features = if ($bundle -eq 'app-webgl') { @('--features','web-grid/webgl,grid-apps/webgl') } else { @() }
-            cargo build --manifest-path components/Cargo.toml --locked --target-dir $target --profile delivery -p web-grid -p grid-apps --target wasm32-unknown-unknown --jobs 5 @features
-            foreach ($package in 'web_grid','grid_apps') {
-                $outName = if ($package -eq 'web_grid') { $bundle } else { $bundle.Replace('app','suite') }
-                & "$root/build/web-tools/bin/wasm-bindgen" --target web --out-name $outName --out-dir $public --remove-name-section --no-typescript "$target/wasm32-unknown-unknown/delivery/$package.wasm"
-            }
+        cargo build --manifest-path components/Cargo.toml --locked --target-dir $target --profile delivery -p web-grid -p grid-apps --target wasm32-unknown-unknown --jobs 5
+        foreach ($package in 'web_grid','grid_apps') {
+            $outName = if ($package -eq 'web_grid') { 'app' } else { 'suite' }
+            & "$root/build/web-tools/bin/wasm-bindgen" --target web --out-name $outName --out-dir $public --remove-name-section --no-typescript "$target/wasm32-unknown-unknown/delivery/$package.wasm"
         }
     }
     foreach ($file in Get-ChildItem $public -File -Recurse) {

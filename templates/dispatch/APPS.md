@@ -23,7 +23,7 @@ All sample records are synthetic. The two simulated feeds write to the database 
 - Use Filter for search and up to 16 conditions. All conditions must match. One of takes up to 40 comma-separated values. Sort accepts multiple priorities, with ID breaking ties. Group accepts up to 100 buckets. Subtotals opens a bucket and Collapse returns to the parent query.
 - Columns controls order, widths, visibility and left pinning. Keys changes shortcuts. Views saves the active query and layout. Preferences follow the account and app. Ctrl/Cmd+F filters, Ctrl/Cmd+G jumps and F2 edits.
 - Export queues a CSV of all matching rows and fields in query order. The original [paged Dispatch](README.md#use-the-grid) offers rectangular paste, undo, frozen rows and page-only CSV/XLSX. Both use the same shipments and versions.
-- The grid uses Rune and Kit Table. The browser host implements authentication, app selection, dialogs, networking and file downloads. An authorized read-only preview can appear during compilation. It honors column visibility. When WebGPU is absent the Workbench loader defaults to CPU rendering. Append `&renderer=webgl` to an app URL to test the larger WebGL2-capable module.
+- The grid uses Rune and Kit Table. The browser host implements authentication, app selection, dialogs, networking and file downloads. An authorized read-only preview can appear during compilation. It honors column visibility. When WebGPU is absent the Workbench loader defaults to CPU rendering.
 
 ## Inspect the grid
 

@@ -5,23 +5,21 @@ import { byRole } from "./role.mjs";
 export async function benchmark(env, rows, mode) {
   const { initial, page, read, until, click, done, binary } = await open(
     env, "rows=" + rows + (mode === "cpu" ? "&renderer=cpu" : ""), { noWebGPU: mode === "no-webgpu" });
-  if (mode === "cpu") assert.equal(binary, "/app_bg.wasm");
-  if (mode === "no-webgpu") assert.equal(binary, "/app-webgl_bg.wasm");
+  assert.equal(binary, "/app_bg.wasm"); // One module serves every host.
   assert.equal(initial.state.rows, rows);
   const rowCount = () => byRole(page, "row").count();
   const materialized = await rowCount();
   assert(materialized > 10 && materialized < 100);
-  // The CPU canvas can be interactive long before WebGL2 compiles its pipelines.
+  // The CPU canvas can be interactive before the GPU renderer takes over.
   // Measure the selected renderer only after takeover or Rune's explicit fallback.
   if (mode !== "cpu") {
-    await until(() => window.cpuFallback || ["webgpu", "webgl2"].includes(window.activeRenderer()),
-      undefined, 90000);
+    await until(() => window.cpuFallback || window.activeRenderer() === "webgpu", undefined, 90000);
   }
   const rendererObservedMs = await page.evaluate(() => performance.now());
   await page.waitForTimeout(1200);
   const renderer = await page.evaluate(() => window.activeRenderer());
   if (mode === "cpu") assert.equal(renderer, "cpu");
-  if (mode === "no-webgpu") assert(["webgl2", "cpu"].includes(renderer));
+  if (mode === "no-webgpu") assert.equal(renderer, "cpu");
   const steady = await read();
   await page.waitForTimeout(400);
   const idle = (await read()).drawn - steady.drawn;

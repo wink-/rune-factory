@@ -57,7 +57,7 @@ async function startup(mode="auto") {
   await p.waitForFunction(()=>window.readLive?.()?.drawn>0);
   const draw=await p.evaluate(()=>window.readLive().firstMs);
   if(mode!=="cpu") {
-    await p.waitForFunction(()=>window.cpuFallback || ["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
+    await p.waitForFunction(()=>window.cpuFallback || window.activeRenderer()==="webgpu",null,{timeout:90000});
   }
   const renderer=await p.evaluate(()=>window.activeRenderer());
   const readyMs=await p.evaluate(()=>Math.round(performance.now()*10)/10);
@@ -67,10 +67,9 @@ async function startup(mode="auto") {
   assert.equal(headers["content-encoding"],"br");
   const bytes=await p.evaluate(()=>performance.getEntriesByType("resource").find(e=>e.name.endsWith(".wasm")).encodedBodySize);
   assert(bytes>0);
-  if(mode==="cpu")assert.equal(renderer,"cpu");
-  if(mode==="no-webgpu")assert(["webgl2","cpu"].includes(renderer));
+  if(mode!=="auto")assert.equal(renderer,"cpu");
   const module=new URL(modules[0].url()).pathname;
-  if(mode==="no-webgpu")assert.equal(module,"/app-webgl_bg.wasm");
+  assert.equal(module,"/app_bg.wasm");
   const previewMs=await p.evaluate(()=>window.firstShipment || null);
   assert.equal(await p.locator("#opening").count(),0);
   await p.close();
@@ -96,7 +95,7 @@ async function open(key) {
   await p.getByLabel("Access key").fill(key);
   await byRole(p, "button",{name:"Open manifest"}).click();
   await until(()=>window.readLive?.()?.meta?.connected && window.readLive().drawn>0);
-  await p.waitForFunction(()=>window.cpuFallback || ["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
+  await p.waitForFunction(()=>window.cpuFallback || window.activeRenderer()==="webgpu",null,{timeout:90000});
   await p.waitForTimeout(1200);
   const click=async(name,role="button",n=1)=>{
     // Hit the painted canvas only after animated panel and pin transitions settle.

@@ -171,7 +171,7 @@ this host. `scripts/check.ps1 -CompareImages` was rerun on the same host with th
   node, and nobody tabbed through the page by hand.
 - Not exercised: an interactive window, the tray, `rune dev`, the jump list, native menus, the clipboard, DPI and
   multi-monitor placement.
-- One host, one GPU and one driver. A lean feature set and the `app-webgl` variant are separate decisions.
+- One host, one GPU and one driver. A lean feature set is a separate decision. The `app-webgl` variant was retired after this run: at this pin it was the same build by another name.
 - The two `cargo install` steps of the gate replace the machine's global `rune` and `rf` for every checkout on it.
 
 ## Rune compatibility

@@ -10,12 +10,10 @@ const cpu = renderer === "cpu";
 if (cpu) window.RUNE_CPU_FIRST = "only";
 
 async function load() {
-  // Rune probes the device after CPU startup. A second adapter request here serializes cold starts.
-  const useGL = renderer === "webgl" || (!cpu && !navigator.gpu?.requestAdapter);
-  const bundle = useGL ? "app-webgl" : "app";
+  // One module serves every host. Rune probes the device after CPU startup; a second adapter request here serializes cold starts.
   const [api, binary] = await Promise.all([
-    import("./" + bundle + ".js"),
-    WebAssembly.compileStreaming(fetch("./" + bundle + "_bg.wasm")),
+    import("./app.js"),
+    WebAssembly.compileStreaming(fetch("./app_bg.wasm")),
   ]);
   const wasm = await api.default({ module_or_path: binary });
   return { api, wasm };
