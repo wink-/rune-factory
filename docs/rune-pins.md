@@ -59,6 +59,55 @@ The record is in [verification.md](verification.md#verified-at-d8452f85-dec-19-2
 | Windows gate | passed on one host: the offline and rendered `scripts/check.ps1`, the rendered `scripts/check-components.ps1`, `rf demo` both ways, a self-trial, the golden comparison, its re-baseline and the rerun that found no difference, and the browser checks in Chrome on WebGPU. The before/after `rf trial` stops at a compile error in the starter of `main`, a limit of the method across this API change; see the record |
 | Status | verified pin since 2026-12-19. Not covered: a screen reader, the interactive Windows shell paths, other hosts and GPUs. A lean feature set and the `app-webgl` variant are separate decisions |
 
+## Lean feature set, measured 2026-12-22
+
+The defaults stay. Dropping what nothing in this repository uses was measured on a branch that was not kept,
+with this repository's own Windows and browser jobs on GitHub-hosted runners:
+
+| Bundle | WASM, raw | WASM, gzip |
+| --- | --- | --- |
+| `app` | 22,953,764 → 22,517,739 bytes (−1.90%) | 8,637,326 → 8,475,420 (−1.87%) |
+| `suite` | 22,972,506 → 22,540,605 bytes (−1.88%) | 8,639,943 → 8,479,655 (−1.86%) |
+
+The raw figures are of the files `scripts/build-web.ps1` writes; the gzip figures are of the same files
+compressed at level 6.
+
+What was dropped: fifteen of the sixty-four default entries of Rune's manifest at the pin, with what they pull:
+`media`, `web-video`, `windows-media`, `macos-media`, `bmp`, `gif`, `ico`, `jpeg`, `icc`, `pdf-preview`, `webp`,
+`spellcheck`, `hunspell`, `macos-standard-menus` and `web-browser`. Nothing here uses them: the only image
+assets are PNG, and no source, template or check plays media, spell-checks, opens a web view or reads a PDF.
+
+What the measurement showed:
+
+- **The offline Windows gate and the browser job passed** on the leaner set: the template, a generated app and
+  the components through `scripts/check.ps1 -NoRender`, and the grid, interaction and inspector checks in
+  headless Chromium on the cpu renderer.
+- **Only the dropped families changed.** `cargo tree -e features` before and after, on the Windows and the
+  WebAssembly target: three packages leave (`rune-media-av`, `rune-media-surface`, `rune-spell`), nothing is
+  turned on, and every feature that goes off belongs to the families above, 57 in 18 packages on Windows and
+  73 in 19 on WebAssembly, where `web-sys` also loses the bindings they used. The text, GPU, damage and shader
+  features that were kept are all still resolved. The two lockfiles lose `rune-spell` and `rune-hunspell`.
+- **It buys under 2%.** Of the 4.65 MB between the 22.95 MB of the defaults and the 18.3 MB of the seven-feature
+  set at `8aff10c`, this cut recovers 0.44 MB. The rest is in the rendering, accessibility and layout features
+  that were kept on purpose because they can move a pixel.
+
+Why it is not taken:
+
+- **An explicit list to maintain.** Cargo lets a dependent turn `default` off but not subtract from it, and it
+  refuses a sub-crate's default (`rune-core/default`) in a dependent's `features`. The cut is therefore
+  `default-features = false` with 38 names in each manifest, plus `tooling` in the Studio's. The names have to
+  be re-derived from upstream's manifest at every pin bump, and a new default feature upstream would arrive
+  unenabled without anyone noticing.
+- **It changes what a generated app can do.** No JPEG, WebP, GIF or ICO decoding, no media playback, no spell
+  check and no PDF preview in every app made from the template.
+- **One run is still owed.** A rendered run on a Windows machine with a GPU, `scripts/check.ps1
+  -CompareImages`, was not made on the leaner set; the hosted jobs draw on the cpu renderer.
+
+A cut that wants more than this has to take features that can move a pixel, one at a time, each with the
+golden comparison. To repeat the measurement: rewrite the `rune` dependency of `components/Cargo.toml` and of
+the Studio manifest to `default-features = false` and the kept names, run `cargo metadata` in both to prune the
+lockfiles, then `scripts/build-web.ps1` and `scripts/check-web.ps1`.
+
 ## Audit at 2026-12-19, pin `8aff10c`
 
 
