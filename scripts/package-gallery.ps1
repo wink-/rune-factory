@@ -19,17 +19,15 @@ try {
     [IO.File]::WriteAllText($index, $guide.Replace('<html lang="en">','<html lang="en" data-demo="dispatch">'))
     $files = [ordered]@{ 'index.html' = $index; 'LICENSE' = "$repo/LICENSE" }
     $web = "$repo/build/web-grid"
-    foreach ($path in 'index.html','start.js','app.js','app_bg.wasm','app-webgl.js','app-webgl_bg.wasm',
+    foreach ($path in 'index.html','start.js','app.js','app_bg.wasm',
         'Inter-Regular.ttf','Inter-Medium.ttf','Inter-SemiBold.ttf','Inter-LICENSE.txt','IBMPlexMono-LICENSE.txt') {
         $files["dispatch/$path"] = Join-Path $web $path
     }
-    # Only include generated JS imported by the two standalone Dispatch modules.
-    foreach ($module in 'app.js','app-webgl.js') {
-        $js = Get-Content -Raw -LiteralPath (Join-Path $web $module)
-        foreach ($match in [regex]::Matches($js, '["'']\./(snippets/[a-zA-Z0-9_./-]+\.js)["'']')) {
-            $path = $match.Groups[1].Value
-            $files["dispatch/$path"] = Join-Path $web $path
-        }
+    # Only include generated JS imported by the standalone Dispatch module.
+    $js = Get-Content -Raw -LiteralPath (Join-Path $web 'app.js')
+    foreach ($match in [regex]::Matches($js, '["'']\./(snippets/[a-zA-Z0-9_./-]+\.js)["'']')) {
+        $path = $match.Groups[1].Value
+        $files["dispatch/$path"] = Join-Path $web $path
     }
     $result = New-VerifiedArchive -OutDir $out -BaseName $name -Files $files -Workspaces @("$repo/components") -Target wasm32-unknown-unknown -Check {
         param($extracted)

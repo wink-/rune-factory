@@ -51,7 +51,7 @@ async function open(id,cpu=false){
   await page.goto(origin+"/apps.html?probe=1&app="+id+(cpu?"&renderer=cpu":""),{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.readGrid?.()?.ui?.board?.generation,null,{timeout:30000});
   await ready();
-  if(!cpu)await page.waitForFunction(()=>window.cpuFallback||["webgpu","webgl2"].includes(window.activeRenderer()),null,{timeout:90000});
+  if(!cpu)await page.waitForFunction(()=>window.cpuFallback||window.activeRenderer()==="webgpu",null,{timeout:90000});
   await settle();
 }
 const apply=()=>byRole(page, "button",{name:"Apply chart",exact:true}).click();

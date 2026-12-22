@@ -26,14 +26,12 @@ try {
         throw 'Run scripts/build-web.ps1 -Setup to install the WASM target and matching local CLI.'
     }
     $out = [IO.Directory]::CreateDirectory("$repo/build/web-grid").FullName
-    foreach ($name in 'app','app-webgl') {
-        $features = if ($name -eq 'app-webgl') { @('--features','web-grid/webgl,grid-apps/webgl') } else { @() }
-        cargo build --locked --target $target --profile browser -p web-grid -p grid-apps @features
-        foreach ($package in 'web_grid','grid_apps') {
-            $module = Join-Path $packages.target_directory "$target/browser/$package.wasm"
-            $bundle = if ($package -eq 'web_grid') { $name } else { $name.Replace('app','suite') }
-            & $bindgen --target web --out-name $bundle --out-dir $out --remove-name-section --no-typescript $module
-        }
+    # One build serves every host: with WebGPU Rune draws on the GPU, without it on the CPU canvas.
+    cargo build --locked --target $target --profile browser -p web-grid -p grid-apps
+    foreach ($package in 'web_grid','grid_apps') {
+        $module = Join-Path $packages.target_directory "$target/browser/$package.wasm"
+        $bundle = if ($package -eq 'web_grid') { 'app' } else { 'suite' }
+        & $bindgen --target web --out-name $bundle --out-dir $out --remove-name-section --no-typescript $module
     }
     Copy-Item -LiteralPath web-grid/index.html,web-grid/start.js -Destination $out
     foreach ($face in 'Regular','Medium','SemiBold') {

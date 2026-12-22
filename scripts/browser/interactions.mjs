@@ -12,7 +12,7 @@ export async function interactions(env) {
     await page.screenshot({ path: "output/playwright/" + name + ".png" });
   };
   assert.equal(initial.state.total, 100000);
-  await until(() => window.cpuFallback || ["webgpu", "webgl2"].includes(window.activeRenderer()),
+  await until(() => window.cpuFallback || window.activeRenderer() === "webgpu",
     undefined, 90000);
   await page.waitForTimeout(1000);
   const renderer = await page.evaluate(() => window.activeRenderer());

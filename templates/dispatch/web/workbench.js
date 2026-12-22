@@ -53,10 +53,9 @@ function home(user){
 }
 async function engine(){
   const renderer=params.get("renderer");
-  // Rune can start directly on the CPU. Keep the slower WebGL2 path opt-in when WebGPU is absent.
-  if(renderer==="cpu" || (!navigator.gpu?.requestAdapter&&renderer!=="webgl"))window.RUNE_CPU_FIRST="only";
-  const name=renderer==="webgl"?"suite-webgl":"suite";
-  const [api,binary]=await Promise.all([import("./"+name+".js"),WebAssembly.compileStreaming(fetch("./"+name+"_bg.wasm"))]);
+  // Rune can start directly on the CPU, and does when WebGPU is absent. One module serves both.
+  if(renderer==="cpu" || !navigator.gpu?.requestAdapter)window.RUNE_CPU_FIRST="only";
+  const [api,binary]=await Promise.all([import("./suite.js"),WebAssembly.compileStreaming(fetch("./suite_bg.wasm"))]);
   return {api,wasm:await api.default({module_or_path:binary})};
 }
 // Present the authorized first window during cold compilation. Honor hidden columns.

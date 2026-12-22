@@ -34,7 +34,7 @@ Open [Dispatch](http://127.0.0.1:8088/) and use Ctrl+F to find `SH-000042`. Clic
 
 A Laravel Rust application can serve the contents of `build/web-grid/` as a directory under its public asset path. Keep the relative paths, including both JS/WASM pairs, `snippets/`, the three Inter font files and the font licenses. The build uses the pinned Rune source and a matching local wasm-bindgen CLI. The host does not need Rust, Node or a running Rune process to serve these static files.
 
-Use HTTPS outside localhost. Send `application/wasm` for WASM and a JavaScript MIME type for modules. Enable gzip or Brotli. The filenames are stable, so deploy each release together under a versioned path or revalidate the assets. Allow font loads and module imports from that origin. The loader chooses one WASM download per navigation. The WebGL2-capable bundle is selected if the adapter probe cannot find hardware WebGPU. Rune starts with a CPU canvas while it tries to initialize the device.
+Use HTTPS outside localhost. Send `application/wasm` for WASM and a JavaScript MIME type for modules. Enable gzip or Brotli. The filenames are stable, so deploy each release together under a versioned path or revalidate the assets. Allow font loads and module imports from that origin. The loader chooses one WASM download per navigation. There is one bundle: with WebGPU Rune draws on the GPU, without it on the CPU canvas. Rune starts with a CPU canvas while it tries to initialize the device.
 
 With `?source=api`, supply a GET route at `./api/shipments` relative to the page. For example, mounting the page at `/dispatch/` puts the route at `/dispatch/api/shipments`. Return a JSON array like this one.
 

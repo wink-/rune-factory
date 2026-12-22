@@ -7,9 +7,6 @@ publish = false
 [lib]
 crate-type = ["cdylib","rlib"]
 
-[features]
-webgl = ["rune/webgl"]
-
 [dependencies]
 rune.workspace = true
 rune-grid = { path = "../rune-grid", features = ["dashboard"] }

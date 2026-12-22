@@ -22,12 +22,9 @@ export async function serve(port = 0) {
     }
   }
   load();
-  const bytes = {};
-  for (const name of ["app", "app-webgl"]) {
-    const wasm = files.get("/" + name + "_bg.wasm");
-    if (!wasm) throw new Error("Run scripts/build-web.ps1 first");
-    bytes[name] = { raw: wasm.raw.length, gzip: wasm.gzip.length };
-  }
+  const wasm = files.get("/app_bg.wasm");
+  if (!wasm) throw new Error("Run scripts/build-web.ps1 first");
+  const bytes = { app: { raw: wasm.raw.length, gzip: wasm.gzip.length } };
   // A host only needs a same-origin route returning these typed fields.
   const shipments = JSON.stringify([
     { id: "WH-012", client: "North Loop", destination: "Montréal", mode: "Air",

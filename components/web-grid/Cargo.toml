@@ -7,9 +7,6 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[features]
-webgl = ["rune/webgl"]
-
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
