@@ -15,6 +15,9 @@ Always-on engineering and agent-harness rules for `rune-factory`. Keep all Rust 
 - **Policy:** Factory tracks a full 40-character Rune **`dev` SHA**, not a release tag, because upstream moves faster than tags and `rf trial` needs a full commit. External apps may choose their own pin policy.
 - **Single source of truth:** `templates/desktop-app/crates/pulse-studio/.rune-pin.json` is canonical for templates and generated projects. `components/.rune-pin.json` mirrors it. Both pins, the Rune `rev` entries in `components/Cargo.toml` and the Studio manifest, their lockfiles, and the CLI-embedded pins must change together.
 - **Check:** `python scripts/check-rune-pins.py --offline` validates pin/Cargo consistency. `python scripts/check-rune-pins.py --upstream-ref dev` reports upstream drift; drift is a warning by default because a bump requires the Windows re-evaluation gate. Add `--strict` to fail on drift beyond `--max-ahead`. Tests: `python -B scripts/test_rune_pins.py` (offline).
+  A weekly workflow, `Rune pin drift`, keeps one issue up to date with the distance while `dev` is more than 250
+  commits ahead (`scripts/pin-drift-issue.py`, tests `python -B scripts/test_pin_drift_issue.py`). It is a reminder,
+  not a gate.
 - **Re-evaluation gate (Windows):** after a bump, rebuild the matching Rune CLI and `rf`, run `rf doctor`, `scripts/check.ps1`, `scripts/check-components.ps1`, a benchmark/demo smoke (`rf demo desk-watch --no-render`), and `rf trial <new-sha>`; record evidence in `docs/verification.md`. Do not fake these checks on Linux. See `docs/rune-pins.md`.
 
 ## Builder vs. Holdout Isolation

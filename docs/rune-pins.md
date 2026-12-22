@@ -43,6 +43,14 @@ python -B scripts/test_rune_pins.py                     # offline fixture tests
 - **No network in tests.** `--offline` skips a non-SHA upstream ref; a full SHA can be compared offline.
   `--upstream-ahead` injects a commit distance for fixtures and offline reports. CI runs the offline tests and
   the upstream check (`GITHUB_TOKEN` is used for the GitHub compare API when available).
+- **Weekly reminder.** The `Rune pin drift` workflow (`.github/workflows/rune-pin-drift.yml`) runs the check against
+  `dev` every Monday at 07:00 UTC with `--max-ahead 250`. `scripts/pin-drift-issue.py` reads its report and keeps one
+  issue up to date: opened or edited in place, with the distance, the pin's age and the compare link, while the
+  drift is beyond the threshold; closed, with a comment, when it is not. The issue is found again by a marker in its
+  body, so there is never more than one. Runs are queued one at a time, so a dispatch cannot overlap the schedule
+  and open a second. A consistency error leaves the issues alone and fails the run. It reminds
+  and bumps nothing: a bump still needs the gate below. `workflow_dispatch` takes `max-ahead` and `dry-run`. Tests:
+  `python -B scripts/test_pin_drift_issue.py` (offline).
 
 ## Pin `d8452f85`, 2026-12-19
 

@@ -136,6 +136,11 @@ re-evaluation gate on a Windows machine with an AMD Radeon RX 6600 XT. See
 [docs/verification.md](docs/verification.md) for what that covered and what it did not, and
 [docs/rune-pins.md](docs/rune-pins.md) for the policy and the exact re-evaluation commands.
 
+A weekly reminder keeps that distance visible. The `Rune pin drift` workflow runs the check against `dev` every Monday
+at 07:00 UTC with `--max-ahead 250`, and `scripts/pin-drift-issue.py` keeps one issue up to date with the distance,
+the pin's age and the compare link: opened or edited while `dev` is further ahead than that, closed when it is not.
+It reminds and bumps nothing; a bump still needs the gate. `python -B scripts/test_pin_drift_issue.py` tests it offline.
+
 1. Run `rf upstream` to read the local pin, the current GitHub `dev` commit and a comparison URL. This needs a network connection. Append `--json` for scripts. `samples`, `sample` and `api` also accept that flag.
 2. Review the proposed commit. Run `rf trial <full-sha>` in a trusted directory. This builds dependencies and executes tests, so choose code you trust. Allow space and time for two clean Rust builds.
 3. Read `build/upstream/<run>/trial.json`. Inspect `baseline/pulse/build` and `candidate/pulse/build` inside the run. Only the new candidate is repinned. Both copies come from the installed CLI. The comparison checks exact pixels, viewports and declared accessibility data. Any difference requires review and returns a failing exit status.

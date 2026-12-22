@@ -1,0 +1,52 @@
+name: Rune pin drift
+# Weekly reminder: how far upstream Rune `dev` has moved from the pinned commit, kept in one issue that is
+# edited in place while the distance is beyond a threshold and closed when it is not. It reminds. It does
+# not bump a pin, and it is not the Windows re-evaluation gate.
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Mondays, 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      max-ahead:
+        description: Open or update the issue when dev is more than this many commits ahead of the pin
+        default: '250'
+      dry-run:
+        description: Print what would be written, and write nothing
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+# One run at a time, whatever triggered it: two that overlapped could both find no drift issue and each
+# open one.
+concurrency:
+  group: rune-pin-drift
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Measure how far upstream dev has moved
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAX_AHEAD: ${{ inputs.max-ahead || '250' }}
+        run: |
+          mkdir -p build
+          code=0
+          python scripts/check-rune-pins.py --upstream-ref dev --max-ahead "$MAX_AHEAD" --json > build/pin-drift.json || code=$?
+          # 0: within the threshold. 1: drift, or a consistency error; the report says which. Only a usage error stops here.
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+      - name: Keep one issue up to date
+        # `shell: bash` runs with pipefail, so a failure of the script is the step's and not `tee`'s.
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
+        run: python scripts/pin-drift-issue.py build/pin-drift.json $( [ "$DRY_RUN" = "true" ] && echo --dry-run ) | tee -a "$GITHUB_STEP_SUMMARY"

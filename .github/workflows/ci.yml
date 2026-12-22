@@ -94,6 +94,8 @@ jobs:
           python-version: '3.13'
       - name: Test the pin-drift check offline
         run: python -B scripts/test_rune_pins.py
+      - name: Test the drift reminder offline
+        run: python -B scripts/test_pin_drift_issue.py
       - name: Check Rune pin consistency and upstream drift
         env:
           GITHUB_TOKEN: ${{ github.token }}
