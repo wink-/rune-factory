@@ -43,7 +43,8 @@ python -B scripts/test_rune_pins.py                     # offline fixture tests
   `dev` every Monday at 07:00 UTC with `--max-ahead 250`. `scripts/pin-drift-issue.py` reads its report and keeps one
   issue up to date: opened or edited in place, with the distance, the pin's age and the compare link, while the
   drift is beyond the threshold; closed, with a comment, when it is not. The issue is found again by a marker in its
-  body, so there is never more than one. A consistency error leaves the issues alone and fails the run. It reminds
+  body, so there is never more than one. Runs are queued one at a time, so a dispatch cannot overlap the schedule
+  and open a second. A consistency error leaves the issues alone and fails the run. It reminds
   and bumps nothing: a bump still needs the gate below. `workflow_dispatch` takes `max-ahead` and `dry-run`. Tests:
   `python -B scripts/test_pin_drift_issue.py` (offline).
 

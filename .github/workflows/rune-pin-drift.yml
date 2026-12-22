@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
   issues: write
+# One run at a time, whatever triggered it: two that overlapped could both find no drift issue and each
+# open one.
+concurrency:
+  group: rune-pin-drift
+  cancel-in-progress: false
 jobs:
   remind:
     runs-on: ubuntu-latest

@@ -179,6 +179,11 @@ class DriftIssueTests(unittest.TestCase):
             self.apply(github, report("ok"))
         self.assertEqual(github.writes()[0][2], {"state": "closed"})
 
+    def test_the_workflow_never_runs_twice_at_once(self):
+        # Two runs that overlapped could both find no drift issue and each open one; the workflow queues them.
+        workflow = (SCRIPT.parents[1] / ".github/workflows/rune-pin-drift.yml").read_text(encoding="utf-8")
+        self.assertIn("\nconcurrency:\n  group: rune-pin-drift\n  cancel-in-progress: false\n", workflow)
+
     def test_the_rune_repository_comes_from_the_compare_link(self):
         self.assertEqual(drift.rune_repository(report("drift")), "anomalyco/rune")
         self.assertEqual(drift.rune_repository(report("error")), "anomalyco/rune")
