@@ -116,7 +116,10 @@ For an active Workbench grid, [enable read-only inspection](templates/dispatch/A
 The current pins are `d8452f85de5887ea20a6bed4a20c79f641682170` in both
 [`templates/desktop-app/crates/pulse-studio/.rune-pin.json`](templates/desktop-app/crates/pulse-studio/.rune-pin.json)
 and [`components/.rune-pin.json`](components/.rune-pin.json). `scripts/check-rune-pins.py` checks that both pins
-and every Rune `rev` in the Cargo manifests and lockfiles agree:
+and every Rune `rev` in the Cargo manifests and lockfiles agree. The Cargo files are read as TOML: a dependency
+is found wherever Cargo lets one be declared, on one line or as a table, and a `branch`, a `tag` or a commit
+SHA in a comment is not a pin; each lockfile is read by its `[[package]]` sources. The script needs Python 3.11
+or later:
 
 ```sh
 python scripts/check-rune-pins.py --offline
