@@ -44,6 +44,8 @@ jobs:
           # 0: within the threshold. 1: drift, or a consistency error; the report says which. Only a usage error stops here.
           if [ "$code" -gt 1 ]; then exit "$code"; fi
       - name: Keep one issue up to date
+        # `shell: bash` runs with pipefail, so a failure of the script is the step's and not `tee`'s.
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry-run || false }}

@@ -3,7 +3,13 @@
 from datetime import datetime, timezone
 import importlib.util
 import json
+import os
 from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -183,6 +189,30 @@ class DriftIssueTests(unittest.TestCase):
         # Two runs that overlapped could both find no drift issue and each open one; the workflow queues them.
         workflow = (SCRIPT.parents[1] / ".github/workflows/rune-pin-drift.yml").read_text(encoding="utf-8")
         self.assertIn("\nconcurrency:\n  group: rune-pin-drift\n  cancel-in-progress: false\n", workflow)
+
+    def reminder_step(self) -> str:
+        workflow = (SCRIPT.parents[1] / ".github/workflows/rune-pin-drift.yml").read_text(encoding="utf-8")
+        return next(block for block in workflow.split("\n      - ") if "pin-drift-issue.py" in block)
+
+    def test_the_reminder_step_declares_the_bash_shell(self):
+        # The step pipes the script into the step summary. The default shell of a step is `bash -e` without
+        # pipefail, and a pipeline then has the status of `tee`; `shell: bash` adds pipefail.
+        self.assertRegex(self.reminder_step(), r"(?m)^        shell: bash$")
+
+    @unittest.skipIf(sys.platform == "win32" or not shutil.which("bash"), "the demonstration needs bash")
+    def test_a_pipe_into_tee_masks_a_failure_unless_pipefail(self):
+        # The step's own command line, with a script that fails, under the default shell and under `shell: bash`.
+        run = re.search(r"(?m)^        run: (.*)$", self.reminder_step()).group(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "python"
+            stub.write_text("#!/bin/sh\necho 'error: the reminder failed' >&2\nexit 1\n", encoding="utf-8")
+            stub.chmod(0o755)
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ.get("PATH", ""), DRY_RUN="false", GITHUB_STEP_SUMMARY=str(Path(tmp) / "summary.md"))
+            masked = subprocess.run(["bash", "-e", "-c", run], env=env, capture_output=True, encoding="utf-8", errors="replace")
+            propagated = subprocess.run(["bash", "-eo", "pipefail", "-c", run], env=env, capture_output=True, encoding="utf-8", errors="replace")
+        self.assertEqual(masked.returncode, 0, "the default shell no longer masks a failure, so this demonstration needs a new premise")
+        self.assertEqual(propagated.returncode, 1)
+        self.assertIn("error: the reminder failed", propagated.stderr)
 
     def test_the_rune_repository_comes_from_the_compare_link(self):
         self.assertEqual(drift.rune_repository(report("drift")), "anomalyco/rune")
