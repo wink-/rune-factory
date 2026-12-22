@@ -5,8 +5,9 @@
 - `scripts/check-rune-pins.py` reads the Cargo manifests and lockfiles as TOML instead of scanning lines, a
   finding of the automated review of #3. A dependency written as a table with its `rev` on its own line is no
   longer reported as having no SHA, and `rev = "dev"` no longer passes because a trailing comment holds the
-  pin. A dependency that follows a branch or a tag, or names no revision, is named with its table; lockfile
-  packages are read by the `rev` of their source. The script needs Python 3.11 or later. On this repository
+  pin. A dependency that follows a branch or a tag, or names no revision, is named with its table, and the
+  replacement of a `[patch]` table is a reference like any other; lockfile packages are read by the `rev` of
+  their source and by the commit each resolved to. The script needs Python 3.11 or later. On this repository
   the count is what it was: 123 references across 6 files.
 
 - Moved the starter and Rune Extras to [Rune `d8452f8`](https://github.com/anomalyco/rune/commit/d8452f85de5887ea20a6bed4a20c79f641682170). Upstream no longer ships the five patched crates (`winit`, `sctk-adwaita`, `parley_engine`, `wgpu-hal`, `naga`), so `rune pins sync` removes the `[patch.crates-io]` entries and the pins record no required patches. `rune` takes upstream's default features, with `tooling` added where the gate needs it, and Rune Kit's widgets are enabled per crate (`table`, `shell-layout`, `extra-widgets`, `menu`). The template's tests read `Action`, `Role` and `Toggled` from `rune::a11y` and use `rune_json::Value`. The gate's `rf api` lookups name the crate that defines each item, and the browser checks leave Rune's focus proxies out of their role queries. Verified with the Windows re-evaluation gate on one host with an AMD Radeon RX 6600 XT, and on GitHub-hosted Windows and Chromium. The five golden images are re-baselined for text antialiasing only. The before/after `rf trial` cannot cross this API change, and a screen reader and the interactive Windows shell paths were not exercised. See [docs/verification.md](docs/verification.md).

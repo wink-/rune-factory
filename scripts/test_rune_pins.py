@@ -278,6 +278,50 @@ class PinCheckTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertTrue(any("Cargo.toml: invalid TOML" in issue for issue in report["issues"]), report["issues"])
 
+    # The automated review of #6 found two references the line scan caught and the first TOML reading did not.
+
+    def test_a_patch_replacement_from_the_rune_repository_is_a_reference_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_repo(root, manifest=cargo_text(PIN) + '\n[patch.crates-io]\nrune = { git = "' + RUNE + '", rev = "' + PIN + '" }\n')
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 0, report["issues"])
+            self.assertEqual(report["cargo"]["rune_refs"], 10)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_repo(root, manifest=cargo_text(PIN) + '\n[patch.crates-io]\nrune = { git = "' + RUNE + '", rev = "' + OTHER + '" }\n')
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 1)
+            self.assertTrue(any("patch.crates-io.rune: Rune rev " + OTHER + " differs from canonical pin " + PIN in issue for issue in report["issues"]), report["issues"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_repo(root, manifest=cargo_text(PIN) + '\n[patch.crates-io]\nrune = { git = "' + RUNE + '", branch = "dev" }\n')
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 1)
+            self.assertTrue(any("patch.crates-io.rune follows branch dev" in issue for issue in report["issues"]), report["issues"])
+
+    def test_a_lockfile_is_checked_by_the_commit_it_resolved_to(self):
+        # `?rev=<pin>#<other>`: the rev asked for is the pin; what Cargo resolved to, and builds, is not.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_repo(root, lock_source="git+" + RUNE + "?rev=" + PIN + "#" + OTHER)
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 1)
+            self.assertTrue(any("package rune 0.0.1 is locked to " + OTHER + ", not the canonical pin " + PIN in issue for issue in report["issues"]), report["issues"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Wrong the same way twice is one issue a lockfile, not two.
+            make_repo(root, lock_source="git+" + RUNE + "?rev=" + OTHER + "#" + OTHER)
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 1)
+            self.assertEqual([issue for issue in report["issues"] if "package rune 0.0.1" in issue and "is locked to" in issue], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # A source whose query names nothing takes its commit from after the `#`.
+            make_repo(root, lock_source="git+" + RUNE + "#" + PIN)
+            code, report = self.run_check(root, "--offline")
+            self.assertEqual(code, 0, report["issues"])
+
     def test_help_mentions_usage(self):
         output = StringIO()
         with redirect_stdout(output), self.assertRaises(SystemExit) as raised:

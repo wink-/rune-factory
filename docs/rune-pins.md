@@ -33,9 +33,10 @@ python -B scripts/test_rune_pins.py                     # offline fixture tests
 
 - **Consistency errors always fail** (exit 1): missing/invalid pin files, mismatched pins, mismatched Cargo
   `rev` entries, or a Rune reference without a full SHA. The Cargo files are read as TOML: a dependency is
-  found wherever Cargo lets one be declared, on one line or as a table with `rev` on its own; a `branch`, a
-  `tag` or a commit SHA in a comment is not a pin; each lockfile is read by the `rev` of its `[[package]]`
-  sources. The script needs Python 3.11 or later.
+  found wherever Cargo lets one be declared, on one line, as a table with `rev` on its own or as the
+  replacement of a `[patch]` table; a `branch`, a `tag` or a commit SHA in a comment is not a pin; each
+  lockfile is read by its `[[package]]` sources, by the `rev` each asks for and by the commit each resolved
+  to. The script needs Python 3.11 or later.
 - **Upstream drift is a warning by default** because a bump requires the Windows gate. The report includes the
   canonical pin, both pin files, the number of Cargo Rune references, the upstream SHA, `ahead_by`, and a compare
   URL. `--strict` makes drift beyond `--max-ahead` exit 1. `--json` emits one report.

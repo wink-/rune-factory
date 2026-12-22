@@ -8,10 +8,11 @@ moves quickly, and a bump is a Windows re-evaluation gate, not something this sc
 
 The Cargo files are read as TOML, never as lines. A dependency on the Rune repository is found
 wherever Cargo lets one be declared (``dependencies``, ``dev-dependencies``,
-``build-dependencies``, under ``workspace`` or a target, or a ``patch`` table), whether it is
-written on one line or as a table with ``rev`` on its own; a lockfile is read by its
-``[[package]]`` tables and the ``rev`` of each source. What counts is the ``rev`` field: a
-comment holding a commit SHA is nothing, and ``branch`` or ``tag`` is not a pin.
+``build-dependencies``, under ``workspace`` or a target, or as the replacement of a ``patch``
+table), whether it is written on one line or as a table with ``rev`` on its own; a lockfile is
+read by its ``[[package]]`` tables, by the ``rev`` of each source and by the commit that source
+resolved to after the ``#``. What counts is the ``rev`` field: a comment holding a commit SHA is
+nothing, and ``branch`` or ``tag`` is not a pin.
 
 Examples:
   python scripts/check-rune-pins.py --offline
@@ -127,18 +128,19 @@ def load_pins(root: Path, pin_paths: list[str], canonical: str, expected_repo: s
 
 
 DEPENDENCY_SECTIONS = ("dependencies", "dev-dependencies", "build-dependencies")
-SHA_KEYS = ("rev", "branch", "tag")
 
 
 class Ref:
-    """One reference to the Rune repository: where it is declared, and how it names its commit."""
+    """One reference to the Rune repository: where it is declared, how it names its commit, and, for a
+    lockfile package, the commit Cargo resolved it to (what follows the ``#`` of its source)."""
 
-    __slots__ = ("where", "rev", "follows")
+    __slots__ = ("where", "rev", "follows", "locked")
 
-    def __init__(self, where: str, rev: str | None, follows: str | None) -> None:
+    def __init__(self, where: str, rev: str | None, follows: str | None, locked: str | None = None) -> None:
         self.where = where
         self.rev = rev
         self.follows = follows  # "branch dev" or "tag v1.0", when a name is followed instead of a revision
+        self.locked = locked
 
 
 def read_toml(path: Path) -> dict[str, Any]:
@@ -171,11 +173,42 @@ def is_rune(url: str) -> bool:
     return repo_url(url) == RUNE_REPO
 
 
+def query_of(text: str) -> dict[str, Any]:
+    """The parameters of the query of a URL or of a lockfile source, in the shape of a dependency spec."""
+    return {key: values[0] for key, values in urllib.parse.parse_qs(text).items()}
+
+
+def dependency_refs(prefix: str, table: dict[str, Any]) -> list[Ref]:
+    """The entries of a dependency table that pull their crate from the Rune repository."""
+    refs: list[Ref] = []
+    for name, spec in table.items():
+        if isinstance(spec, dict) and isinstance(spec.get("git"), str) and is_rune(spec["git"]):
+            rev, follows = revision_of(spec)
+            refs.append(Ref(f"{prefix}{name}", rev, follows))
+    return refs
+
+
+def patch_refs(prefix: str, patch: dict[str, Any]) -> list[Ref]:
+    """The references to the Rune repository in a ``[patch]`` table: a source that is the repository, and
+    a replacement dependency pulled from it, whatever source that replacement patches."""
+    refs: list[Ref] = []
+    for source, replacements in patch.items():
+        if not isinstance(source, str):
+            continue
+        base, _, query = source.partition("?")
+        if is_rune(base):
+            rev, follows = revision_of(query_of(query))
+            refs.append(Ref(f"{prefix}{base}", rev, follows))
+        if isinstance(replacements, dict):
+            refs.extend(dependency_refs(f"{prefix}{base}.", replacements))
+    return refs
+
+
 def manifest_refs(doc: dict[str, Any]) -> list[Ref]:
     """Every dependency on the Rune repository a manifest declares, with the table it is declared in."""
     refs: list[Ref] = []
-    targets = doc.get("target")
     roots = [("", doc), ("workspace.", doc.get("workspace"))]
+    targets = doc.get("target")
     if isinstance(targets, dict):
         roots.extend((f"target.{name}.", table) for name, table in targets.items())
     for prefix, root in roots:
@@ -183,41 +216,33 @@ def manifest_refs(doc: dict[str, Any]) -> list[Ref]:
             continue
         for section in DEPENDENCY_SECTIONS:
             table = root.get(section)
-            if not isinstance(table, dict):
-                continue
-            for name, spec in table.items():
-                if isinstance(spec, dict) and isinstance(spec.get("git"), str) and is_rune(spec["git"]):
-                    rev, follows = revision_of(spec)
-                    refs.append(Ref(f"{prefix}{section}.{name}", rev, follows))
-    patch = doc.get("patch")
-    if isinstance(patch, dict):
-        for url in patch:
-            if not isinstance(url, str):
-                continue
-            base, _, query = url.partition("?")
-            if is_rune(base):
-                rev, follows = revision_of({k: v[0] for k, v in urllib.parse.parse_qs(query).items()})
-                refs.append(Ref(f"patch.{url}", rev, follows))
+            if isinstance(table, dict):
+                refs.extend(dependency_refs(f"{prefix}{section}.", table))
+        patch = root.get("patch")
+        if isinstance(patch, dict):
+            refs.extend(patch_refs(f"{prefix}patch.", patch))
     return refs
 
 
 def lockfile_refs(doc: dict[str, Any]) -> list[Ref]:
     """Every package a lockfile locks to the Rune repository, by its source."""
     refs: list[Ref] = []
-    for package in doc.get("package", []) if isinstance(doc.get("package"), list) else []:
+    packages = doc.get("package")
+    for package in packages if isinstance(packages, list) else []:
         if not isinstance(package, dict) or not isinstance(package.get("source"), str):
             continue
         source = package["source"]
+        # `git+https://github.com/anomalyco/rune?rev=<sha>` and, after a `#`, the commit Cargo resolved to.
         if not source.startswith("git+"):
             continue
-        # `git+https://github.com/anomalyco/rune?rev=<sha>` and, after a `#`, the commit Cargo resolved to.
-        base, _, query = source[4:].partition("#")[0].partition("?")
-        if not is_rune(base):
+        url, _, query = source[4:].partition("#")[0].partition("?")
+        if not is_rune(url):
             continue
-        rev, follows = revision_of({k: v[0] for k, v in urllib.parse.parse_qs(query).items()})
+        locked = source.rpartition("#")[2] or None
+        rev, follows = revision_of(query_of(query))
         name = package.get("name", "?")
         version = package.get("version", "?")
-        refs.append(Ref(f"package {name} {version}", rev, follows))
+        refs.append(Ref(f"package {name} {version}", rev, follows, locked))
     return refs
 
 
@@ -244,18 +269,31 @@ def check_cargo(root: Path, cargo_paths: list[str], canonical_rev: str | None) -
         files.append({"path": relative, "rune_refs": len(refs)})
         for ref in refs:
             total += 1
-            if ref.rev is None and ref.follows is None:
+            # A source with no query names its commit after the `#`.
+            rev = ref.rev if ref.rev is not None or ref.follows is not None else ref.locked
+            if rev is None and ref.follows is None:
                 issues.append(f"{relative}: {ref.where} names no revision: carry the pin as rev")
-            elif ref.rev is None:
+                continue
+            if rev is None:
                 issues.append(f"{relative}: {ref.where} follows {ref.follows}, not a full commit SHA")
-            elif not FULL_SHA_RE.fullmatch(ref.rev):
+            elif not FULL_SHA_RE.fullmatch(rev):
                 issues.append(
-                    f"{relative}: {ref.where}: Rune rev {ref.rev} is not a full 40-character lowercase commit SHA"
+                    f"{relative}: {ref.where}: Rune rev {rev} is not a full 40-character lowercase commit SHA"
                 )
             elif ref.follows is not None:
                 issues.append(f"{relative}: {ref.where} gives a rev and {ref.follows}; keep the rev alone")
-            elif canonical_rev is not None and ref.rev != canonical_rev:
-                issues.append(f"{relative}: {ref.where}: Rune rev {ref.rev} differs from canonical pin {canonical_rev}")
+            elif canonical_rev is not None and rev != canonical_rev:
+                issues.append(f"{relative}: {ref.where}: Rune rev {rev} differs from canonical pin {canonical_rev}")
+            # What a lockfile resolved to is what gets built, so it must be the pin even where the rev is.
+            locked = ref.locked
+            if locked is None or ref.follows is not None or locked == rev:
+                continue
+            if not FULL_SHA_RE.fullmatch(locked):
+                issues.append(
+                    f"{relative}: {ref.where} is locked to {locked}, not a full 40-character lowercase commit SHA"
+                )
+            elif canonical_rev is not None and locked != canonical_rev:
+                issues.append(f"{relative}: {ref.where} is locked to {locked}, not the canonical pin {canonical_rev}")
     if total == 0:
         issues.append("no Rune references found in the checked Cargo files")
     return files, total, issues
