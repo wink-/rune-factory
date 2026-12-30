@@ -1,5 +1,7 @@
 # Rune Factory
 
+> **Status: parked / retired (2026-12-30).** Rune Factory is no longer under active maintenance. New UI work in the lab uses Blood's first-party `pkg/ui`, which ports Rune's UI model into Blood; Rust+Rune remains upstream for Rune itself (including OpenCode Desktop). The Rune pin is frozen, the weekly drift reminder is disabled, and the repository is kept as a reference for Rust+Rune apps, components and tests.
+
 Build Rust desktop and browser apps with [Anomaly's Rune](https://github.com/anomalyco/rune), then check their behavior and appearance headlessly.
 
 [Browse the gallery](https://wink-.github.io/rune-factory/) · [Try the live grid](https://wink-.github.io/rune-factory/dispatch/?renderer=cpu) · [Windows quickstart](docs/quickstart.md) · [Download](https://github.com/wink-/rune-factory/releases/latest)

@@ -1,5 +1,7 @@
 # Rune pin policy and drift gate
 
+> **Status: parked (2026-12-30).** This repository is retired; the Rune pin is frozen, the drift reminder workflow is disabled, and the standing rule below no longer triggers re-evaluations here. Blood `pkg/ui` is the lab's forward UI path.
+
 ## Standing rule
 
 > **Any Rune SHA/pin bump in our stack triggers a rune-factory re-evaluation.** — approved by Oracle, 2026-12-19.
